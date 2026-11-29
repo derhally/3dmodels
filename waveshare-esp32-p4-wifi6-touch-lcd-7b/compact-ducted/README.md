@@ -36,6 +36,9 @@ USB-C port and how the files were made.
   keeps the duct short: the speaker sits forward and leaves 11 mm between its
   back and the USB-C connector in the middle of the back wall, for the
   connector's ribbon to bend. `duct.roof_angle` in `params.yaml` sets it.
+- Four screw lugs reach out either side of the duct to floor bosses at x ±25 mm,
+  past the standoffs, so each M3 screw can be driven straight down with the
+  speaker already fitted (`duct.lug_x`).
 - The mouth butts against the inside of the front lip, behind 5 vertical slots.
 - Sound never enters the rest of the enclosure. That keeps the case from
   buzzing and keeps the speaker away from the mics.
