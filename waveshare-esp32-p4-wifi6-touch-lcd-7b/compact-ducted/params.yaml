@@ -20,6 +20,8 @@ duct:
                          # 11 mm behind the centred USB socket for its ribbon to bend
   speaker_margin: 1.0    # extra room above the speaker face, along the slope
   lug: [9.0, 2.5]        # screw lug size and thickness, either side of the duct
+  lug_x: 25.0            # screw hole centres either side, out past the speaker standoffs
+                         # (x 18.4, r 2.5) so a screwdriver reaches them from above
   lug_height: 4.0        # lug underside above the floor (boss height)
   lug_hole: 3.4          # M3 x 8 into a 2.5 mm pilot in the floor boss
   lug_pilot: 2.5

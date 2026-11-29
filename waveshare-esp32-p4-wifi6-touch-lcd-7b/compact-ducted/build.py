@@ -123,13 +123,15 @@ for ex, ey in ears:
 
 lug_w, lug_t = du["lug"]
 z_lug = wall + du["lug_height"]
-lug_spots = [(sx * (xo + lug_w / 2), ly) for sx in (-1, 1) for ly in (wall + 6, Yf - 6)]
+# screw holes out past the speaker standoffs, so a screwdriver reaches them from above
+lug_x = max(xo + lug_w / 2, du["lug_x"])
+lug_spots = [(sx * lug_x, ly) for sx in (-1, 1) for ly in (wall + 6, Yf - 6)]
 for lx, ly in lug_spots:
     # 45 deg lead-in on the front side: printed mouth-down, each lug grows out of
     # the duct wall instead of starting in mid-air
     sx = math.copysign(1, lx)
-    x_in, x_out = sx * (xo - 1), sx * (xo + lug_w)
-    outline = [(x_in, ly - lug_w / 2 - lug_w - 1), (x_out, ly - lug_w / 2),
+    x_in, x_out = sx * (xo - 1), lx + sx * lug_w / 2
+    outline = [(x_in, ly - lug_w / 2 - abs(x_out - x_in)), (x_out, ly - lug_w / 2),
                (x_out, ly + lug_w / 2), (x_in, ly + lug_w / 2)]
     lug = extrude(Plane.XY.offset(z_lug) * Polygon(*outline, align=None), amount=lug_t)
     lug &= Pos(0, wall, 0) * Box(4 * xo, Yf, 400, align=(CENTER, MIN, CENTER))
