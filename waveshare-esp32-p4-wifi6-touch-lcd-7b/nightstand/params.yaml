@@ -102,7 +102,10 @@ base:
   speaker_gasket: 1.0    # speaker face below the tower lid: foam tape on the face's rim,
                          # compressed to this, seals it to the grille and stops rattles
   tower_boss_d: 5.5      # tower lid screw bosses in the tower's four corners
-  speaker_pilot_depth: 4.5  # M2 x 6 through the 2.83 ear: 3.2 into the post, 1.3 spare
+  speaker_bracket: {w: 7.0, drop: 2.0}  # under each speaker ear, out of the tower's side wall
+                         # (was a 37 mm free-standing post that could snap): 7 wide front to
+                         # back, square for this far below the ear, then 45 deg to the wall
+  speaker_pilot_depth: 4.5  # M2 x 6 through the 2.83 ear: 3.2 into the bracket, 1.3 spare
   pilot: 2.5             # M3 self-tapping
   pilot_depth: 6.5
 
@@ -160,7 +163,7 @@ case_snap:               # front plate to back shell: firmer than `snap` (the fi
 
 usb_port:                # the cable's own screw-on USB-C socket in the tower's back wall, under
                          # the speaker
-  x: 0.0                 # centred, between the speaker posts
+  x: 0.0                 # centred, between the speaker brackets
   z: 9.4                 # centre height
   screw_body: [13.0, 7.0, 19.5]  # body behind the flange, stand-in only: depth from the seller
                          # drawing (19.5 front face to the ribbon's strain relief, taken from the

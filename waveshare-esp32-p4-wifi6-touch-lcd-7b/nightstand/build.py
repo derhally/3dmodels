@@ -428,13 +428,15 @@ def build_base():
                    ba["tower_corner_r"])
     base += tower
     base -= Pos(0, Y_tw, z_fi) * Box(2 * x_ti, Y_back - bw - Y_tw, z_tl, align=(CENTER, MIN, MIN))
-    # speaker posts from the floor to its ears, a pilot for the ear screw in each
+    # speaker brackets: each ear sits on a bracket growing out of the tower's side wall,
+    # 45 deg underneath so it prints without supports, a pilot for the ear screw in each
+    bk = ba["speaker_bracket"]
     for ex, ey in ears:
-        base += Pos(ex, Y_sc + ey, z_fi - 0.01) * Cylinder(sp["standoff_d"] / 2, z_ear - z_fi + 0.01,
-                                                          align=(CENTER, CENTER, MIN))
-        if sp["spigot_d"]:
-            base += Pos(ex, Y_sc + ey, z_ear - 0.01) * Cylinder(sp["spigot_d"] / 2, sp["spigot_h"] + 0.01,
-                                                               align=(CENTER, CENTER, MIN))
+        xa, xw = abs(ex) - sp["standoff_d"] / 2, x_ti + 0.5   # inner face, into the wall
+        prof = Polygon((xa, z_ear), (xw, z_ear), (xw, z_ear - bk["drop"] - (xw - xa)),
+                       (xa, z_ear - bk["drop"]), align=None)
+        br = extrude(Plane.XZ.offset(-(Y_sc + ey)) * prof, amount=bk["w"] / 2, both=True)
+        base += mirror(br, Plane.YZ) if ex < 0 else br
         base -= Pos(ex, Y_sc + ey, z_ear + 0.01) * Cylinder(sp["pilot"] / 2, ba["speaker_pilot_depth"] + 0.01,
                                                            align=(CENTER, CENTER, MAX))
     # tower lid screw bosses in the four corners
