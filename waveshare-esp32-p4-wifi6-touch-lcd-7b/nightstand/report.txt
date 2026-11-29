@@ -11,11 +11,11 @@ front_plate (face down): 188.2 x 120.0 x 20.6, 1 solid, vol 45.7 cm3, fits, over
 back_shell (back panel down): 188.2 x 120.0 x 20.9, 1 solid, vol 78.1 cm3, fits, overhangs: 0
 case_hinge (outer face down, teeth up): 30.5 x 23.5 x 27.1, 1 solid, vol 7.2 cm3, fits, overhangs: 0
 knob (flat face down, pocket up): 23.9 x 24.0 x 9.0, 1 solid, vol 3.4 cm3, fits, overhangs: 0
-base (upright): 160.0 x 100.9 x 50.0, 1 solid, vol 85.3 cm3, fits, overhangs: 10
+base (upright): 160.0 x 100.9 x 50.0, 1 solid, vol 85.2 cm3, fits, overhangs: 10
     90.0 deg, 78.54 mm2 at (-74.0, -44.5, 1.0)
     90.0 deg, 78.54 mm2 at (66.0, -44.5, 1.0)
-    90.0 deg, 78.54 mm2 at (-74.0, 36.4, 1.0)
-    90.0 deg, 78.54 mm2 at (66.0, 36.4, 1.0)
+    90.0 deg, 78.54 mm2 at (-74.0, 36.5, 1.0)
+    90.0 deg, 78.54 mm2 at (66.0, 36.5, 1.0)
     90.0 deg, 18.7 mm2 at (6.8, 49.0, 13.8)
     72.0 deg, 15.21 mm2 at (-9.9, 49.0, 13.6)
     72.0 deg, 15.21 mm2 at (9.9, 49.0, 13.6)

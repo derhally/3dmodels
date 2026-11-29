@@ -34,7 +34,7 @@ they're weighed. Print the hinge test and the snap test first.
 | Back shell | Closed box behind the plate: vents and a wire pass in its back panel |
 | Case hinge | Bracket screwed to the shell's back from inside: carries the case knuckle and its teeth |
 | Knob | Knurled thumb knob holding the M4 bolt's head |
-| Base | Floor, outer walls, the tower's walls, the two speaker posts, the tower lid screw bosses, the USB-C connector's pocket |
+| Base | Floor, outer walls, the tower's walls, the two speaker brackets, the tower lid screw bosses, the USB-C connector's pocket |
 | Deck lid | Top of the deck and wings; snaps onto the base |
 | Tower lid | Closes the tower: speaker grille, the tower knuckle with its teeth and the captured nut |
 | Clamp tabs (4) | The shared display clamps |
@@ -47,8 +47,9 @@ they're weighed. Print the hinge test and the snap test first.
   knob about 1.5 turns, the case knuckle slides 1 mm off the teeth, tilt, and
   tighten. The case falls forward under its own weight (about 0.1 N m), which the
   teeth hold.
-- **Sound.** The speaker lies face up on two posts, each ear screwed down with
-  an M2 × 6, and the tower lid presses on it through a foam gasket round the
+- **Sound.** The speaker lies face up, each ear screwed down with an M2 × 6 onto
+  a short bracket growing out of the tower's side wall (45° underneath, so it
+  prints without supports and has no tall post to snap), and the tower lid presses on it through a foam gasket round the
   cone opening on its face. Its sound goes straight up through 3 slots, 4 mm
   wide with 4.4 mm bars, running front to back. Each slot is cut to length to
   stay over the Ø25 mm cone opening; the longest is 22 mm. The slots start 2 mm
@@ -58,7 +59,7 @@ they're weighed. Print the hinge test and the snap test first.
   the stand doesn't tip more easily.
 - **Wires.** One cable does it all: a screw-on USB-C socket, a flat ribbon
   (7.9 × 1.5 mm, 300 mm long) and a 90° plug with an 11 × 11 mm head. The socket
-  is centred in the tower's back wall, between the speaker posts. The ribbon
+  is centred in the tower's back wall, between the speaker brackets. The ribbon
   runs forward along the floor, up the inside of the tower front, and out
   through a wire pass near its top, 14 mm left of centre. A matching pass in
   the case's back panel faces it across the 1.5 mm gap. Inside the case the
@@ -100,7 +101,7 @@ they're weighed. Print the hinge test and the snap test first.
 | 4 | M2.5 × 6 screw | Clamp tabs into the display's standoffs |
 | 7 | M3 × 8 pan-head screw | 4 clamp tabs into the plate's columns, 3 case hinge bracket from inside the case |
 | 4 | M3 × 8 countersunk (90°) screw | Tower lid into the base |
-| 2 | M2 × 6 self-tapping screw | Speaker ears onto their posts |
+| 2 | M2 × 6 self-tapping screw | Speaker ears onto their brackets |
 | 4 | Stick-on rubber foot, 10 mm | In the 1 mm recesses under the base, 10 mm in from the corners |
 
 ## Printing
@@ -128,7 +129,7 @@ and blind pilots that face down end in a 90° point.
    pass, with the ribbon following flat. Pass the speaker lead's plug out
    through the same two holes into the case.
 3. Stick the foam tape round the cone opening on the speaker's face. Set the
-   speaker face up on the two posts and screw each ear down with an M2 × 6.
+   speaker face up on the two brackets and screw each ear down with an M2 × 6.
 4. Snap the deck lid onto the base.
 5. Put the M4 nut into the pocket in the tower knuckle's left face, then screw
    the tower lid down (4 × M3 countersunk). It presses on the speaker through
@@ -151,7 +152,7 @@ and blind pilots that face down end in a 90° point.
   (1.8 N at 30°), and about 0.8 N forward (1.0 N at 30°). If it rocks, the deck
   and wings are empty and can take ballast.
 - **Speaker screws.** The ears take M2 × 6 self-tapping screws into Ø1.6 mm
-  pilots in the posts. This fit hasn't been confirmed by a print yet.
+  pilots in the brackets. This fit hasn't been confirmed by a print yet.
 - **Speaker cone.** The grille is centred on the speaker's single cone; its
   Ø25 mm opening is measured.
 - **Hinge.** Print the hinge test before the full parts, at 0.12 mm layers if you can.
