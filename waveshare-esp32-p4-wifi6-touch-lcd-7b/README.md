@@ -47,8 +47,9 @@ side sections and a step checklist. Download it and open it in a browser.
   and are spliced inside to the right-angle cable that plugs into the board's
   USB-C port. Don't plug that PH2.0 into the board's 4-pin headers: they're
   I2C/UART/CAN/RS485, not USB.
-- **Mics.** A 7-hole cluster in the bezel under each of the board's two
-  rear-facing MEMS mics.
+- **Mics.** Holes in the bezel under each of the board's two rear-facing
+  MEMS mics: a 7-hole cluster on the chin stand, a row of 5 on the compact and
+  nightstand, where the glass sits closer to the bottom edge.
 
 ## Folders
 

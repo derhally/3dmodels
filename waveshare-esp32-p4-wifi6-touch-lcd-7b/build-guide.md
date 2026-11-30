@@ -186,7 +186,7 @@ power it, use a USB-A to USB-C cable.
 |---|---|
 | **Power switch** | It ends up inside the case. Leave it on before closing up. |
 | **RESET / BOOT** | These are inside too. Flashing over USB normally works without them. |
-| **Microphones** | The two mics face into the case. A 7-hole cluster in the bezel under each one lets sound in. |
+| **Microphones** | The two mics face into the case. Holes in the bezel under each one let sound in: a 7-hole cluster on the chin stand, a row of 5 on the compact and nightstand. |
 | **Duct (compact)** | The speaker's sound stays inside the duct and comes out a 26 × 14 mm mouth, behind 5 slots in the front lip. That keeps the case from buzzing and keeps the speaker away from the mics. |
 | **Vents** | Vertical slots near the top of the back wall let warm air out. |
 
