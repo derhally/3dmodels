@@ -133,7 +133,9 @@ for lx, ly in lug_spots:
     x_in, x_out = sx * (xo - 1), lx + sx * lug_w / 2
     outline = [(x_in, ly - lug_w / 2 - abs(x_out - x_in)), (x_out, ly - lug_w / 2),
                (x_out, ly + lug_w / 2), (x_in, ly + lug_w / 2)]
-    lug = extrude(Plane.XY.offset(z_lug) * Polygon(*outline, align=None), amount=lug_t)
+    # dir pins the extrusion upward: the mirrored outline on the left winds the other way,
+    # which flipped those lugs 2.5 mm down into their floor bosses and lifted the duct
+    lug = extrude(Plane.XY.offset(z_lug) * Polygon(*outline, align=None), amount=lug_t, dir=(0, 0, 1))
     lug &= Pos(0, wall, 0) * Box(4 * xo, Yf, 400, align=(CENTER, MIN, CENTER))
     # printed mouth-down, "up" is toward the speaker end (+Y)
     duct += lug - teardrop(Plane.XY.offset(z_lug), (lx, ly, z_lug), du["lug_hole"] / 2, 3 * lug_t,

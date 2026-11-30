@@ -5,6 +5,12 @@
 enclosure:
   border: 16.3           # even frame on all four sides of the window
 
+mic_holes:               # the 7-hole cluster 5 below the glass reached within 0.5 of the plate's
+                         # bottom edge (Zeid, 2026-11-30): one row of holes, as on the nightstand
+  layout: row
+  count: 5               # 1.2 mm holes at the shared 2.0 pitch, centred on each mic
+  row_s: 3.9             # row centre above the plate's bottom edge, midway to the glass pocket (7.8)
+
 clamps:
   column_s: 6.0          # columns beside the pocket: 7 across x 6 along the slope,
   column_shift: 0.5      # nudged away from the PCB's RESET button
