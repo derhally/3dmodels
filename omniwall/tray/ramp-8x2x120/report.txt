@@ -1,0 +1,11 @@
+ramp: the front inside corners keep a small crease where the floor meets them (the cove fillet fails there)
+tray_ramp_8x2x120 (ramp): 202.9 wide, 120 deep, back wall 50.5 tall and 10.075 thick; pockets at x [25.25, 50.65, 76.05, 101.45, 126.85, 152.25, 177.65], hook bottoms z 3.30, seat z 46.40, gable eaves z 46.15
+tray: 202.90 x 120.00 x 50.50 mm, volume 180805.5 mm3, 232 faces, solids 1, valid True, max edge tolerance 4.5e-05
+measured: 14 gable faces in the pockets (expect 14), z 46.130 to 47.875 (eaves 46.150, the hook's top corners at 46.400, ridge 47.875)
+hooks vs tray: 0.000 mm3 over 7 Slot hook 2Us (ridges 0.40 tall, room for 0.48 in a seated hook's notch: overlap only if taller); with the hooks 0.1 higher 0.000 mm3 (more: the hooks' tops bear on the gables)
+tray_ramp_8x2x120_print: 202.9 x 120.0 x 50.5, faces 232, flattest face pointing down 45.0 deg from vertical, overhangs flatter than 45 deg: 0
+hooks plate: 7 Slot hook 2Us flat (11.2 x 45.8 x 2.95), 20.0 mm apart, own settings {'layer_height': '0.12', 'wall_generator': 'arachne', 'wall_loops': '5'}
+plate tray_ramp_8x2x120: 202.9 x 120.0 on the 330 x 320 bed
+plate tray_ramp_8x2x120 hooks: 198.1 x 45.8 on the 330 x 320 bed
+tray_ramp_8x2x120_all_parts.3mf: tray on one plate, 202.9 wide
+pocket coupon (test-prints): 16.0 x 10.1 x 50.5, overhangs flatter than 45 deg: 0

@@ -292,13 +292,31 @@ def tolerance(s):
     return max(BRep_Tool.Tolerance_s(e.wrapped) for e in s.edges())
 
 
+HOOK = U.get("hooks", "bridge_hook_1u")   # the hooks drawn in the assembly and checked against the pockets
+HOOK_NAME = {"bridge_hook_1u": "Bridge hook 1U", "slot_hook_2u": "Slot hook 2U"}[HOOK]
+
+
 def hooks():
+    if HOOK == "slot_hook_2u":
+        # One per hook column, its dovetail front's top at the seat (the shelf
+        # hangs on it), its front running down through both rows' pockets.
+        hk = slot_hook_2u(panel, ROOT)
+        s1 = panel["slot_hook_1u"]
+        front = hk & Pos(0, s1["panel_front_y"] + 50, 0) * Box(20, 100, 200)
+        top = front.bounding_box().max.Z
+        out = []
+        for xc in hook_cols:
+            h = Pos(xc - cx, -s1["panel_front_y"], seat_z - top) * hk
+            h.label = "hook"
+            out.append(h)
+        return out
     hk = bridge_hook(panel, ROOT)
     out = []
-    for xc in hook_cols:
-        h = Pos(xc - cx, -hook["panel_front_y"], hook_z0) * hk
-        h.label = "hook"
-        out.append(h)
+    for r in range(TR["rows"]):          # a hook in every row: the pocket channel runs through them all
+        for xc in hook_cols:
+            h = Pos(xc - cx, -hook["panel_front_y"], hook_z0 + r * pitch) * hk
+            h.label = "hook"
+            out.append(h)
     return out
 
 
@@ -371,7 +389,7 @@ log(f"measured: {len(roof)} gable faces in the pockets (expect {2 * len(hook_col
 hks = hooks()
 interf = sum(overlap(body, k) for k in hks)
 raised = sum(overlap(body, Pos(0, 0, 0.1) * k) for k in hks)
-log(f"hooks vs tray: {interf:.3f} mm3 over {len(hks)} Bridge hook 1Us (ridges {pk['ridge']['height']:.2f} tall, room for "
+log(f"hooks vs tray: {interf:.3f} mm3 over {len(hks)} {HOOK_NAME}s (ridges {pk['ridge']['height']:.2f} tall, room for "
     f"{dv['notch']['depth'] + pk['side_clearance']:.2f} in a seated hook's notch: overlap only if taller); "
     f"with the hooks 0.1 higher {raised:.3f} mm3 (more: the hooks' tops bear on the gables)")
 if len(parts) == 2:
@@ -401,11 +419,35 @@ gap = bambu_object_gap(TEMPLATE)
 widths = [p.bounding_box().size.X for _, p in printed]
 x = -(sum(widths) + gap * (len(printed) - 1)) / 2
 objs = []
+
 for (label, p), wd in zip(printed, widths):
     # print.<part> in params.yaml: that part's own Bambu Studio settings (such as the dish's finer layers)
     objs.append((label, Pos(x + wd / 2, 0, 0) * p, {k: str(v) for k, v in P.get("print", {}).get(label, {}).items()}))
     x += wd + gap
-write_bambu_project([(NAME, objs)], HERE / "print" / f"{NAME}_all_parts.3mf", template=TEMPLATE)
+plates = [(NAME, objs)]
+if P.get("hook_plate"):
+    # A second plate with the hooks this part hangs on, lying on their flat
+    # side as ../hook/build_hooks.py prints them, with that script's settings
+    # (../hook/params.yaml) as each hook's own (the plate's process stays 0.20).
+    hp = P["hook_plate"]
+    hpr = yaml.safe_load((ROOT / "hook" / "params.yaml").read_text())["print"]
+    own = {k: str(v) for k, v in {**hpr["project"], **(hpr.get(HOOK) or {})}.items() if k != "print_settings_id"}
+    one = hks[0]
+    flat = Rot(Y=-90) * Pos(-one.bounding_box().min.X, 0, 0) * one
+    flat = to_bed(Rot(0, 0, 90) * flat)        # long side along y, so a row of them fits across the bed
+    n = len(hks)
+    fx, fy = flat.bounding_box().size.X, flat.bounding_box().size.Y
+    x0 = -(n * fx + (n - 1) * hp["gap"]) / 2 + fx / 2
+    plates.append((f"{NAME} hooks", [(f"{HOOK_NAME} {i + 1}", Pos(x0 + i * (fx + hp["gap"]), 0, 0) * flat, own) for i in range(n)]))
+    log(f"hooks plate: {n} {HOOK_NAME}s flat ({fx:.1f} x {fy:.1f} x {flat.bounding_box().size.Z:.2f}), {hp['gap']} mm apart, "
+        f"own settings {own}")
+bed_w, bed_d = bambu_bed(bambu_config(TEMPLATE))
+for pname, pobjs in plates:      # Bambu Studio silently drops objects off the plate when slicing
+    bbs = [o[1].bounding_box() for o in pobjs]
+    span = (max(b.max.X for b in bbs) - min(b.min.X for b in bbs), max(b.max.Y for b in bbs) - min(b.min.Y for b in bbs))
+    assert span[0] <= bed_w - 10 and span[1] <= bed_d - 10, f"{pname}: {span[0]:.1f} x {span[1]:.1f} doesn't fit the {bed_w:g} x {bed_d:g} bed"
+    log(f"plate {pname}: {span[0]:.1f} x {span[1]:.1f} on the {bed_w:g} x {bed_d:g} bed")
+write_bambu_project(plates, HERE / "print" / f"{NAME}_all_parts.3mf", template=TEMPLATE)
 log(f"{NAME}_all_parts.3mf: {', '.join(l for l, _ in printed)} on one plate, {sum(widths) + gap * (len(printed) - 1):.1f} wide")
 
 # Pocket test print: the back wall round the first pocket, upright like the tray.

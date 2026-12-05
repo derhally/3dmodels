@@ -1,0 +1,29 @@
+# Shelf: the Ramp 8 cells wide and 120 deep (Zeid asked 2026-12-04: "a shelf
+# similar to the ramp, around 120 mm deep and 8 cells wide"). Two rows tall so
+# the hooks in both rows carry the 120 mm cantilever: the lever arm on the hook
+# heads is ~32 mm instead of ~14 with one row, under half the pull per hook.
+# Everything not set here comes from ../params.yaml.
+unit:
+  style: ramp
+  file_prefix: tray_ramp_8x2x120
+  hooks: slot_hook_2u      # given (Zeid, 2026-12-04): hangs on Slot hook 2Us, one per column through both rows (7); two Bridge or Slot hook 1Us per column also fit
+
+tray:
+  cells: 8                 # given (Zeid): 8 cells wide = 202.9, seven hook pockets
+  rows: 2                  # assumed: 2 rows (50.5 back) for the deep cantilever; one channel per column, hooks in both rows
+  depth: 120               # given (Zeid): ~120 deep
+  side_s_start: 112.0      # side walls stay tall almost to the front, so they carry the front lip like gussets
+  side_s_end: 40.0         # derived: one S from the 50.5 back down to the lip
+
+ramp:
+  lip: 25.0                # FEA 2026-12-04: the front wall is a beam between the side walls (tilted floor: 3 kg spread sagged 0.44 mm at the front centre, 1.9 with a 10 lip)
+  back_floor: 2.4          # assumed
+  front_floor: 2.4         # given (Zeid, 2026-12-04: "level it"): a level floor, 2.4 all the way (FEA, 3 kg spread: 0.36 mm at the front centre, 0.67 worst mid-floor; 3.0 thick only gets 0.63)
+  back_cove: 8.0           # assumed
+
+hook_plate:                # Zeid, 2026-12-04: "include some anchors in the bambu file ... we want to use the slot hook 2U": a second plate in the 3MF with the hooks
+  gap: 20.0                # assumed: between hooks on their plate (each 2.95 tall lying flat)
+
+print:                     # Bambu Studio settings on top of the template (bambu/project_settings.config)
+  tray:
+    wall_loops: 3          # assumed: a load-bearing shelf (the FEA above used 2 walls, so 3 only adds margin); README: 3+ walls

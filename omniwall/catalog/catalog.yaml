@@ -412,6 +412,33 @@ parts:
       - omniwall/tray/ramp-6x1x65/print/tray_ramp_6x1x65_print.step
       - omniwall/tray/ramp-6x1x65/step/tray_ramp_6x1x65_assembly.step
 
+  - id: tray-ramp-8x2x120
+    kind: assembly
+    category: trays
+    name: Ramp shelf 8×2
+    folder: omniwall/tray/ramp-8x2x120
+    front: [0, 1, 0]
+    status: design
+    summary: A 120 mm deep shelf eight cells wide, built like the Ramp tray and stiffened for real loads.
+    how: >-
+      Two rows tall, so hooks in both rows carry the deep cantilever. The 25 mm
+      front lip works as a beam between side walls that stay tall almost to the
+      front: FEA of the printed part gives 0.36 mm sag at the front with 3 kg
+      spread over the level floor. Its 3MF carries a second plate with the 7
+      Slot hook 2Us it hangs on.
+    specs:
+      Size: 202.9 × 120 × 50.5 mm (W × D × H)
+      Lip: 25 mm
+      Floor: level, 2.4 mm, R8 into the back wall
+      Hooks: 7 Slot hook 2Us (one per column, both rows), or 2 Bridge/Slot hook 1Us per column
+      Grid: 8 × 2 cells
+    print: Upright, as it hangs. No supports. PETG, 0.2 mm layers, 3 walls; hooks on plate 2 at 0.12 mm, 5 walls (all set in the 3MF).
+    downloads:
+      - omniwall/tray/ramp-8x2x120/print/tray_ramp_8x2x120_all_parts.3mf
+      - omniwall/tray/ramp-8x2x120/print/tray_ramp_8x2x120_print.stl
+      - omniwall/tray/ramp-8x2x120/print/tray_ramp_8x2x120_print.step
+      - omniwall/tray/ramp-8x2x120/step/tray_ramp_8x2x120_assembly.step
+
   - id: tray-dish-3x1x65
     kind: assembly
     category: trays
