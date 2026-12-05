@@ -48,7 +48,7 @@ cove:                      # flat floor, every wall coved into it
 ramp:                      # the floor tilts back toward the wall, a low bead at the front
   lip: 10.0                # assumed (9.4 in the drawing: the lip round needs 1.1 of straight wall under it)
   back_floor: 2.4          # assumed: floor at the back wall
-  front_floor: 7.4         # assumed: floor where it meets the front wall (6.0 deg tilt), 2.6 below the lip
+  front_floor: 2.4         # given (Zeid, 2026-12-05: "level them"): level floor (was 7.4, a 6.0 deg tilt to the wall)
   bead_round: 1.4          # assumed: floor curves up into the front wall, leaving 1.2 straight under the lip
   back_cove: 10.0          # assumed
   side_cove: 1.2           # assumed: under the bead round, so the coves stay inside the walls

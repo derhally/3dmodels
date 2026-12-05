@@ -16,8 +16,8 @@ Four trays, picked from five concepts
 | Tray | Folder, file prefix | W × D × H, mm | Lip | Inside | Hook columns |
 |---|---|---|---|---|---|
 | Cove 3 × 1 | [`cove-3x1x65/`](cove-3x1x65/), `tray_cove_3x1x65_*` | 75.9 × 65 × 25.1 | 14.2 | flat 3 mm floor, R10 cove into every wall | 2 |
-| Ramp 3 × 1 | [`ramp-3x1x65/`](ramp-3x1x65/), `tray_ramp_3x1x65_*` | 75.9 × 65 × 25.1 | 10 | floor tilts 6° down to the back wall, R10 into it, 2.6 mm bead at the front | 2 |
-| Ramp 6 × 1 | [`ramp-6x1x65/`](ramp-6x1x65/), `tray_ramp_6x1x65_*` | 152.1 × 65 × 25.1 | 7.5 | the Ramp with less scoop: 3° tilt, R5 into the back wall | 5 |
+| Ramp 3 × 1 | [`ramp-3x1x65/`](ramp-3x1x65/), `tray_ramp_3x1x65_*` | 75.9 × 65 × 25.1 | 10 | level 2.4 mm floor (tilted 6° until 2026-12-05), R10 into the back wall, a round bead into the front wall | 2 |
+| Ramp 6 × 1 | [`ramp-6x1x65/`](ramp-6x1x65/), `tray_ramp_6x1x65_*` | 152.1 × 65 × 25.1 | 7.5 | the Ramp with less scoop: level floor (3° tilt until 2026-12-05), R5 into the back wall | 5 |
 | Shelf 8 × 2 (Ramp) | [`ramp-8x2x120/`](ramp-8x2x120/), `tray_ramp_8x2x120_*` | 202.9 × 120 × 50.5 | 25 | a deep shelf built like the Ramp: level 2.4 mm floor, R8 into the back wall, two rows tall, side walls tall almost to the front | 7 (Slot hook 2U) |
 | Lift-out dish 3 × 1 | [`dish-3x1x65/`](dish-3x1x65/), `tray_dish_3x1x65_*` | cradle 75.9 × 65 × 25.1, dish 70.3 × 51.7 × 12.6 | cradle 7, dish 15 | loose dish with R7.5 coves and a 3 mm pour dip in its front lip, 0.4 mm clearance in the cradle | 2 |
 
@@ -34,7 +34,7 @@ tilt. It prints with 3 walls (set in its 3MF), and its 3MF has a second plate
 with the 7 Slot hook 2Us it hangs on (flat, 0.12 mm layers, 5 walls, as
 `../hook/` prints them).
 
-The Ramp's front inside corners keep a small crease where the tilted floor
+The Ramps' front inside corners keep a small crease where the floor
 meets the rounded corners (the cove fillet fails there).
 
 ## Hardware

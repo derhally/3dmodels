@@ -368,16 +368,16 @@ parts:
     folder: omniwall/tray/ramp-3x1x65
     front: [0, 1, 0]
     status: design
-    summary: The floor tilts down toward the wall, so parts gather at the back and stay put.
+    summary: A level floor that curves up into the back wall, so small parts sweep out along the curve.
     how: >-
-      The floor drops 6° from a low bead at the front lip to the back wall and
-      curves up into it with a 10 mm radius, so small parts roll to the back and
-      sweep out along the curve. The lip is 10 mm, the bead 2.6 mm below it.
-      Hangs like the other trays, on two hook columns.
+      The level floor curves up into the back wall with a 10 mm radius and
+      rounds up into the 10 mm front lip, so small parts sweep out along the
+      curve. (Until 2026-12-05 the floor tilted 6° toward the wall.) Hangs like
+      the other trays, on two hook columns.
     specs:
       Size: 75.9 × 65 × 25.1 mm (W × D × H)
       Lip: 10 mm
-      Floor: 2.4 mm at the back, 7.4 mm at the front (6°), R10 into the back wall
+      Floor: level, 2.4 mm, R10 into the back wall
       Hooks: 2 columns, Bridge hook 1U or Slot hook 1U
       Grid: 3 × 1 cells
     print: Upright, as it hangs. No supports. PLA or PETG, 0.2 mm layers.
@@ -394,15 +394,15 @@ parts:
     folder: omniwall/tray/ramp-6x1x65
     front: [0, 1, 0]
     status: design
-    summary: The Ramp six cells wide, with a gentler slope and a lower lip.
+    summary: The Ramp six cells wide, with a smaller curve and a lower lip.
     how: >-
-      Half the 3-cell Ramp's tilt (3°) and half its curve into the back wall
-      (5 mm), with the lip lowered to 7.5 mm so the front bead stays 2.6 mm
-      high. Hangs on five hook columns.
+      A level floor with half the 3-cell Ramp's curve into the back wall (5 mm)
+      and a 7.5 mm lip. (Until 2026-12-05 the floor tilted 3° toward the wall.)
+      Hangs on five hook columns.
     specs:
       Size: 152.1 × 65 × 25.1 mm (W × D × H)
       Lip: 7.5 mm
-      Floor: 2.4 mm at the back, 4.9 mm at the front (3°), R5 into the back wall
+      Floor: level, 2.4 mm, R5 into the back wall
       Hooks: 5 columns, Bridge hook 1U or Slot hook 1U
       Grid: 6 × 1 cells
     print: Upright, as it hangs. No supports. PLA or PETG, 0.2 mm layers.
