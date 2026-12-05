@@ -696,6 +696,34 @@ parts:
       - omniwall/neiko/caliper-6in/print/caliper_holder_print.step
       - omniwall/neiko/caliper-6in/step/caliper_holder_assembly.step
 
+  - id: impact-driver-holder-milwaukee-m18
+    kind: assembly
+    category: tool-holders
+    name: Impact driver holder (Milwaukee M18 3650-20)
+    folder: omniwall/milwaukee/m18-impact-driver
+    front: [0, 1, 0]
+    status: design
+    summary: >-
+      A cradle that a Milwaukee M18 compact brushless impact driver hangs in on its
+      side, shaped to the driver's own outline.
+    how: >-
+      The driver slides in from the front. One arm cups the trigger and the bottom
+      of the trigger guard, the other runs up the back of the grip to the head, and
+      the grip narrows below the trigger so it can't drop through. The outline was
+      traced from a photo and scaled to caliper measurements, with 0.8 mm clearance.
+      Idea from Kyle Yannelli's Honeycomb Storage Wall mount (MakerWorld 437092).
+    specs:
+      Size: 101.3 × 57.8 × 50.5 mm (W × D × H)
+      Tool: Milwaukee M18 compact brushless 1/4" hex impact driver (3650-20)
+      Hooks: 3 columns × 2 rows, Bridge hook 1U or Slot hook 1U
+      Grid: 4 × 2 cells
+    print: Upright, as it hangs. No supports. PLA or PETG, 0.2 mm layers, 4 walls.
+    downloads:
+      - omniwall/milwaukee/m18-impact-driver/print/m18_impact_holder_all_parts.3mf
+      - omniwall/milwaukee/m18-impact-driver/print/m18_impact_holder_print.stl
+      - omniwall/milwaukee/m18-impact-driver/print/m18_impact_holder_print.step
+      - omniwall/milwaukee/m18-impact-driver/step/m18_impact_holder_assembly.step
+
   - id: bin-label
     kind: label
     category: labels

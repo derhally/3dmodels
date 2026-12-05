@@ -1,0 +1,62 @@
+# Omniwall holder for Zeid's Milwaukee M18 compact brushless 1/4" impact driver (3650-20) (option A, side-on, Zeid 2026-12-05).
+# Idea from "Milwaukee M18 Impact Driver Honeycomb Storage Wall" by Kyle Yannelli
+# (https://makerworld.com/en/models/437092, CC BY-SA 4.0): a cradle shaped to the driver's side outline.
+# His outline didn't fit Zeid's 3650-20, so the outline here is traced from Zeid's driver (see README.md).
+# Build with: build.py. All sizes in mm.
+# Source tags: hsw (read from his 3MF), measured (Zeid's calipers), assumed (chosen for the design),
+# derived (computed).
+# Coordinates as the tool bins: x across from the left face, y out from the panel
+# face (back face at y = 0), z up from the bottom (on the bed).
+
+unit:
+  file_prefix: m18_impact_holder
+
+cradle:                      # the driver's side outline round its grip, carried straight out from the wall (as the HSW mount works)
+  outline: traced_3650_outline.json  # traced: Zeid's 3650-20 from a photo on letter paper, scaled to his calipers (G1 46.2, G2 43.7); x along the tool, nose to -x, y up
+  band: [-50.0, 10.76, 47.0, 50.2]   # derived: the block the arms are cut from (x0, y0, x1, y1 in the outline's coordinates): from 7 mm in front
+                                     # of the trigger to 7 mm behind the grip, from 7 mm under the trigger to just under the head's front
+  band_round: 4.0            # assumed: the block's top corners, seen from the front
+  bottom: 10.76              # = band y0: the bed
+  front: 57.8                # derived: arms' front faces out from the panel face (tool_face + 36, as the HSW arms reach past the tool's side)
+  tool_face: 21.8            # derived: the driver's near side out from the panel = 1 + battery_width/2 - grip_width/2, so a battery
+                             # clears the panel by 1 and the head (2.1 in = 53.3 wide, Milwaukee spec) clears the plate
+  trace_smooth: 1.5          # assumed: sigma (mm along the outline) that smooths the photo trace's pixel steps before the cut
+  fit_clearance: 0.8         # assumed: added round the outline on each side; the photo trace is good to about 1 mm
+  smooth: 1.5                # assumed: radius that rounds the outline's corners (must exceed front_round)
+  front_round: 1.0           # assumed: arms' front edges
+  bed_chamfer: 0.5           # print lesson (2026-10-20): 45 deg on the bed edges, against elephant's foot
+
+tool:                        # stand-in for the driver (checks and the assembly): the traced outline in three slabs
+  grip_width: 34.4           # Zeid's calipers (2026-12-05): the handle's thickness side to side
+  head_width: 53.3           # Milwaukee spec for the 3650-20: 2.1 in
+  battery_width: 76.0        # assumed: M18 compact pack, side to side
+  head_bottom: 53.8          # traced: outline y where the head starts (above it the head's width applies)
+  battery_top: -35.9         # traced: outline y where the battery foot starts
+
+holder:
+  cells: 4                   # derived: the cradle is 90.7 across, 4 cells (101.3) leaves 5.3 each side
+  rows: 2                    # derived: the cradle is 41.8 tall, 2 rows (50.5)
+  gap: 0.3                   # as the drawers, trays and bins: width = cells x pitch - gap
+  back_front_wall: 2.0       # as the trays and bins: solid in front of the pocket floor
+  top_round: 3.0             # assumed: plate's top corners seen from the front
+  edge_round: 0.8            # assumed: plate's front edges
+
+pocket:                      # as the trays, bins and caliper holder: upright pocket with a 45 deg gable top
+  spine_clearance: 0.15
+  flank_gap: 0.1
+  ridge_height: 0.40         # print-tested upright (Zeid, 2026-10-21)
+  ridges_every_row: true
+
+print:                       # Bambu Studio settings written into the 3MF, on top of ../../../bambu/project_settings.config
+  project:
+    sparse_infill_density: 15%      # as the wire stripper and caliper holders
+    sparse_infill_pattern: zig-zag  # as the bins
+    seam_position: back             # as the bins
+    wall_generator: arachne         # as the bins
+    wall_loops: 4                   # as the wire stripper and caliper holders: the arms carry the driver
+    layer_height: 0.2               # AGENTS.md
+  holder: {}
+
+coupon:
+  half_width: 8.0            # as the bins: pocket coupon, the back plate round one pocket, upright
+  slice: 8.0                 # fit coupon: the cradle's front 8 mm laid flat, to drop the driver into by hand

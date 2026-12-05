@@ -1,0 +1,18 @@
+m18_impact_holder: 101.3 wide x 50.5 tall plate (4 cells x 2 rows), 10.075 thick; arms out to y 57.8, driver's side at y 21.8; overall 101.30 x 57.80 x 50.50, volume 113918.8 mm3, 125 faces, valid True, max edge tolerance 2.2e-05
+pockets at x [25.25, 50.65, 76.05], hook bottoms z [3.3, 28.7], seat z 46.40
+    arm x 59.66 to 100.65, z 0.00 to 39.44, outline area 830.9 mm2
+    arm x 3.65 to 19.46, z 0.00 to 39.44, outline area 477.3 mm2
+    opening at z 1: [48.83]
+    opening at z 10: [61.01]
+    opening at z 20: [65.29]
+    opening at z 30: [63.92]
+    opening at z 38: [79.37]
+driver stand-in (widths assumed): 107.2 x 76.0 x 217.6, y 1.00 to 77.00, z -110.42 to 107.22
+driver vs holder: overlap 0.0000 mm3; grip's room to the arms 0.795 on sections of the solid (fit_clearance 0.8); head to the plate 2.275; battery to the panel face 1.000
+smoothed trace (sigma 1.5) vs the raw trace: at most 0.93 apart; room from the raw trace to the arms 0.303
+hooks vs holder: 0.000 mm3 over 6 Bridge hook 1Us (ridges 0.40 tall, room for 0.48 in a seated hook's notch: overlap only if taller)
+hooks vs driver: 0.000 mm3
+m18_impact_holder_print: 101.3 x 57.8 x 50.5, faces 125, overhangs flatter than 45 deg: 0
+m18_impact_holder_all_parts.3mf: the holder, upright
+m18_impact_holder_pocket_coupon_print: 16.0 x 10.1 x 50.5, faces 41, overhangs flatter than 45 deg: 0
+m18_impact_holder_fit_coupon_print: 97.0 x 39.4 x 8.0, faces 12, overhangs flatter than 45 deg: 0
