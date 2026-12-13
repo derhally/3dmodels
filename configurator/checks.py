@@ -55,6 +55,11 @@ def evaluate(kind, report, cfg=None, ok=True, error=""):
         elif faces:
             notes.append(f"{part}: only the hull slot's roof (a 0.4 mm bridge)")
     add("Prints without supports", worst, "; ".join(notes) or "no face flatter than 45° on any part")
+    for l in lines:
+        m = re.match(r"\S+_case_print: side wall hexagons: (\d+) tops are flat bridges of ([\d.]+) mm \((\d+) hexagons ([\d.]+) across flats", l)
+        if m:
+            add("Hexagon side walls", "ok" if float(m.group(2)) <= 8 else "warn",
+                f"{m.group(3)} hexagons {m.group(4)} mm across; as the case prints, the top of each is a {m.group(2)} mm bridge")
 
     # hooks: the builders model the Bridge hook 1U seated in every pocket
     for l in lines:

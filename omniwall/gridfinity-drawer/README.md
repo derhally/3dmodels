@@ -15,8 +15,8 @@ yet.** Print the stop test first (see below).
 | [`1/`](1/) | 1 row (sleeve) | 177.5 × 228.6 × 25.1 | 20.6 | 2U with a lip | 6 Slot hook 1U (too short for a 2U) |
 | [`2/`](2/) | 2 rows (sleeve) | 177.5 × 228.6 × 50.5 | 46.0 | 5U with a lip, 6U without | 6 Slot hook 2U |
 | [`3/`](3/) | 3 rows (sleeve) | 177.5 × 228.6 × 75.9 | 71.4 | 9U with a lip, 10U without | 6 Slot hook 2U, top two rows |
-| [`1-1-1-1/`](1-1-1-1/) | 1, 1, 1, 1 | 177.5 × 228.6 × 101.3 | 21.25 each | 2U with a lip | 6 Slot hook 2U (top two rows) and 6 Slot hook 1U (bottom row) |
-| [`1-1-2-2/`](1-1-2-2/) | 1, 1, 2, 2 | 177.5 × 228.6 × 152.1 | 21.25 and 46.65 | 2U with a lip / 5U with a lip, 6U without | 12 Slot hook 2U, top two and bottom two rows |
+| [`1-1-1-1/`](1-1-1-1/) | 1, 1, 1, 1 | 177.5 × 228.6 × 101.3 | 21.07 each | 2U with a lip | 6 Slot hook 2U (top two rows) and 6 Slot hook 1U (bottom row) |
+| [`1-1-2-2/`](1-1-2-2/) | 1, 1, 2, 2 | 177.5 × 228.6 × 152.1 | 21.07 and 46.47 | 2U with a lip / 5U with a lip, 6U without | 12 Slot hook 2U, top two and bottom two rows |
 
 Every drawer is 172.0 wide and 218.0 long (220.4 with the label holder), 168 ×
 210 inside. A size is a folder whose `params.yaml` sets `unit.bays`, the
@@ -32,12 +32,19 @@ case wall (2.4), the sliding gap (0.35) and the drawer wall (2.0). Five units
 deep plus the back plate (10.075), the rear wall and the 6 mm front plate make
 228.6 from the panel.
 
-In a cabinet every bay is rows × 25.4 − 3.65 tall, whatever the mix, so a 1-row
-drawer fits any 1-row bay of any cabinet. The shelves are 3.0 thick (Zeid,
-2026-12-13; they were 1.6). What the bays and the shelves leave over is split
-between the roof and the floor (2.0 each with two drawers, 2.65 with four). A
-sleeve keeps a 2.0 roof and floor, so its bay is rows × 25.4 − 4.3 and its
-drawer is 0.65 lower than a cabinet's: the two do not swap.
+In a cabinet every bay is rows × 25.4 − 3.825 tall, whatever the mix, so a
+1-row drawer fits any 1-row bay of any cabinet. The shelves are 3.0 thick
+(Zeid, 2026-12-13; they were 1.6). What the bays and the shelves leave over is
+split between the roof and the floor: 3.0 each with four drawers, so a
+4-drawer cabinet is 3 mm all round except its 2.4 side walls (2.175 with two
+drawers, 2.59 with three, 3.825 with six). A sleeve keeps a 2.0 roof and
+floor, so its bay is rows × 25.4 − 4.3 and its drawer is 0.475 lower than a
+cabinet's: the two do not swap. A 1-row sleeve with a 3.0 roof and floor would
+no longer take 2U bins with a lip.
+
+The side walls stay 2.4 at 7 cells: 177.5 less the 168.0 of four Gridfinity
+units leaves 4.75 a side for the case wall, the 0.35 sliding gap and the 2.0
+drawer wall.
 
 The thicker shelves cost the cabinet drawers one bin size. A drawer tilts out
 past its stop only with about 1 mm of air over its back-row bins, so a 1-row
@@ -89,9 +96,21 @@ nose-down (the bumps hold), lifted 1.8 to 2.5° and pulled out (free at 2.0 to
 `drawer.floor: flat` in a size folder (or "Drawer floor: Flat" in the
 configurator) leaves out the baseplate: the drawer gets a plain floor 3.5 mm
 thick (the stop groove, its 45° gable and a 0.8 skin), 1.75 mm lower than the
-baseplate's ridge tops. Inside, to the top of the side walls: 15.75, 41.15 and
-66.55 mm in a cabinet's 1-, 2- and 3-row drawers. Width, depth and the stop do
+baseplate's ridge tops. Inside, to the top of the side walls: 15.58, 40.98 and
+66.38 mm in a cabinet's 1-, 2- and 3-row drawers. Width, depth and the stop do
 not change, so a flat drawer and a Gridfinity drawer fit the same case.
+
+## Hexagon side walls
+
+`sides.pattern` in a size folder (or "Side walls" in the configurator) cuts
+hexagons through the case's two side walls (Zeid, 2026-12-13). `bays` puts a
+field of 7 mm hexagons beside each drawer and leaves the wall solid where a
+shelf, the roof or the floor joins it; `whole` runs 10 mm hexagons over the
+whole side and cuts into about half of each shelf joint. The drawers stay
+closed. The hexagons' flats face the back and the front, so as the case prints
+on its back each one has upright sides, four 30° slopes and one bridge across
+its top (4.0 mm, or 5.8 mm for `whole`). A build takes two to three times as
+long, and the case STEP grows from 0.9 to 6.5 MB. Not printed yet.
 
 ## How it hangs
 

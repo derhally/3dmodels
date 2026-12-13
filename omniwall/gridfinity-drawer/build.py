@@ -44,11 +44,13 @@ _export_step = export_step
 
 
 def export_step(shape, path):
-    """build123d 0.13 refuses to write some labelled shapes to STEP; retry as a plain solid."""
+    """STEP without pcurves (the curves' copies in each face's own coordinates, which a reader
+    works out again): a case with hexagon side walls is 6.5 MB this way instead of 18.
+    build123d 0.13 refuses to write some labelled shapes to STEP; retry as a plain solid."""
     try:
-        return _export_step(shape, path)
+        return _export_step(shape, path, write_pcurves=False)
     except RuntimeError:
-        return _export_step(Solid(shape.wrapped), path)
+        return _export_step(Solid(shape.wrapped), path, write_pcurves=False)
 
 
 U, GF, BAY, DR, ST, FT = (P[k] for k in ("unit", "gridfinity", "bay", "drawer", "stop", "fit_test"))
@@ -335,6 +337,45 @@ def hull_slot(pockets):
     return ring
 
 
+def hex_cells(y0, y1, z0, z1, a, rib):
+    """Centres (y, z) of hexagons `a` across their flats, `rib` apart, filling the box y0..y1,
+    z0..z1 as a honeycomb centred in it. Flats face -y and +y: printed on its back the case
+    grows along y, so every hexagon has upright sides, 30 deg slopes and one short bridge."""
+    py, r = a + rib, a / math.sqrt(3)
+    pz = py * math.sqrt(3) / 2
+    if z1 - z0 < 2 * r or y1 - y0 < a:
+        return []
+    nz, ny = int((z1 - z0 - 2 * r) // pz) + 1, int((y1 - y0 - a) // py) + 1
+    zc0 = (z0 + z1) / 2 - (nz - 1) * pz / 2
+    out = []
+    for i in range(nz):
+        n = ny - (i % 2)
+        yc0 = (y0 + y1) / 2 - (n - 1) * py / 2
+        out += [(yc0 + j * py, zc0 + i * pz) for j in range(n)]
+    return out
+
+
+SD = P["sides"]
+assert SD["pattern"] in ("none", "bays", "whole"), f"sides.pattern {SD['pattern']}: none, bays or whole"
+HEX_A = SD["hex_whole"] if SD["pattern"] == "whole" else SD["hex"]
+HEX_CELLS = []                                       # hexagon centres (y, z) on each side wall
+if SD["pattern"] == "bays":
+    for _zb, _bh, _ in BAYS:
+        HEX_CELLS += hex_cells(PLATE_T + SD["edge_depth"], D - SD["edge_depth"], _zb + SD["edge_bay"], _zb + _bh - SD["edge_bay"], HEX_A, SD["rib"])
+elif SD["pattern"] == "whole":
+    HEX_CELLS = hex_cells(PLATE_T + SD["edge_depth"], D - SD["edge_depth"], SD["edge_whole"], H - SD["edge_whole"], HEX_A, SD["rib_whole"])
+
+
+def side_hexagons():
+    """The hexagon cut-outs of both side walls as prisms, through the wall thickness only
+    (a shelf behind a hexagon of pattern whole keeps its end)."""
+    r = HEX_A / math.sqrt(3)
+    unit = Polygon(*[(r * math.cos(math.radians(90 + 60 * k)), r * math.sin(math.radians(90 + 60 * k))) for k in range(6)], align=None)
+    one = extrude(Plane.YZ.offset(-1) * unit, SIDE + 1, dir=(1, 0, 0))      # x -1 .. SIDE, centred on y = z = 0
+    left = [Pos(0, y, z) * one for y, z in HEX_CELLS]
+    return left + [Pos(W - SIDE + 1, y, z) * one for y, z in HEX_CELLS]
+
+
 def case():
     """The case: back plate with the hook pockets, side walls, roof, floor and a shelf between
     bays. Every bay floor carries the stop bumps; every bay ceiling rises toward its front edge."""
@@ -352,6 +393,8 @@ def case():
     for pv in pockets:
         b -= pv
     b = solid(b - hull_slot(pockets))
+    if HEX_CELLS:
+        b = solid(b.cut(*side_hexagons()))
     b.label = "case"
     return b
 
@@ -582,6 +625,11 @@ for part, stem, out in parts:
     export_stl(part, str(out / f"{stem}.stl"))
     bad = bad_faces(part)
     bb = part.bounding_box()
+    if HEX_CELLS and (part is cp or part is ctp):              # the hexagons' tops as printed: short bridges, counted apart
+        span = HEX_A / math.sqrt(3)
+        tops = [q for q in bad if q[0] > 89 and abs(q[1] - span * SIDE) < 0.02 * span * SIDE]
+        bad = [q for q in bad if q not in tops]
+        log(f"{stem}: side wall hexagons: {len(tops)} tops are flat bridges of {span:.1f} mm ({2 * len(HEX_CELLS)} hexagons {HEX_A:g} across flats in the case, pattern {SD['pattern']})")
     log(f"{stem}: {bb.size.X:.1f} x {bb.size.Y:.1f} x {bb.size.Z:.1f}, faces {len(part.faces())}, overhangs flatter than 45 deg: {len(bad)}")
     for q in sorted(bad, key=lambda t: -t[1])[:10]:
         log(f"    {q[0]:.1f} deg from vertical, area {q[1]} mm2, at ({q[2].X:.1f}, {q[2].Y:.1f}, {q[2].Z:.1f})")

@@ -344,7 +344,7 @@ types:
         default: 0
         unit: drawers
         allowed: "(ones + 2 * twos + 3 * threes <= 6) & (ones + twos + threes >= 1)"
-        note: 72 mm tall inside a cabinet. Takes 9U bins with a lip or 10U without. The shelves between drawers are 3 mm thick. The case can be 6 rows tall in all, so the three counts limit each other. One drawer alone makes a sleeve, whose drawer is 0.65 mm lower than a cabinet's.
+        note: 72 mm tall inside a cabinet. Takes 9U bins with a lip or 10U without. The shelves between drawers are 3 mm thick, and so are the roof and floor of a 4-drawer cabinet. The case can be 6 rows tall in all, so the three counts limit each other. One drawer alone makes a sleeve, whose drawer is 0.5 mm lower than a cabinet's.
       - id: order
         label: Tall drawers
         kind: choice
@@ -360,6 +360,15 @@ types:
           - {id: gridfinity, label: Gridfinity base}
           - {id: flat, label: Flat, set: {drawer: {floor: flat}}, in_name: _flat}   # Zeid, 2026-12-13
         note: Gridfinity base moulds the baseplate into every drawer floor. Flat leaves a plain 3.5 mm floor for loose parts, 1.75 mm lower than the baseplate. Both kinds of drawer fit the same case, so a cabinet can mix them (build it once each way and print the drawers you want from each).
+      - id: sides
+        label: Side walls
+        kind: choice
+        default: solid
+        choices:    # Zeid, 2026-12-13: "can we make the sides a hexagon pattern?"
+          - {id: solid, label: Solid}
+          - {id: bays, label: Hexagons, set: {sides: {pattern: bays}}, in_name: _hex}
+          - {id: whole, label: Honeycomb, set: {sides: {pattern: whole}}, in_name: _honeycomb}
+        note: Hexagons cuts a field of 7 mm hexagons through the case's side walls beside each drawer and leaves the wall solid where a shelf joins it. Honeycomb runs 10 mm hexagons over the whole side, which cuts into about half of each shelf joint. The drawers stay closed either way. A build with hexagons takes two to three times as long.
       - id: hook_parts
         label: Hooks
         kind: choice

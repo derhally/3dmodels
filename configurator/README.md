@@ -26,7 +26,8 @@ holds (6 rows in all at most) and which end the tall ones go; that becomes
 `unit.bays` in `omniwall/gridfinity-drawer`. Its checks: every drawer height
 slides, stops and lifts out, a lifted drawer clears the one above, and a rough
 wall load sum (a caution over 50 N per top hook; no hook is pull-tested yet). Drawer floor
-picks the moulded Gridfinity base or a flat floor (`drawer.floor`). It hangs
+picks the moulded Gridfinity base or a flat floor (`drawer.floor`). Side walls
+picks solid walls or hexagon cut-outs (`sides.pattern`). It hangs
 on Slot hook 2Us by default (a 1-row sleeve on Slot hook 1Us, being too short for a 2U).
 
 Back channels: every builder takes a `channels` count (`bin`, `tray` or `unit`
