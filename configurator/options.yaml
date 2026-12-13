@@ -262,7 +262,7 @@ types:
     fields:
       - {id: cells, label: Width, kind: int, min: 3, max: 8, default: 8, unit: cells, set: {tray: {cells: "= cells"}}}
       - {id: depth, label: Depth, kind: number, min: 80, max: 150, step: 1, default: 120, unit: mm, set: {tray: {depth: "= depth"}},
-         note: "The 25 mm front lip was sized by simulation for 8 cells wide and 120 deep (3 kg spread over it sags the front 0.4 mm). Deeper than 120 has not been simulated or printed."}
+         note: "Simulated at 8 cells wide with 3 kg spread over the floor: 120 deep sags 0.3 mm at the front and 0.6 mm in the middle of the floor, 150 deep 0.4 mm and 1.0 mm. Only 8 cells by 120 deep is printed."}   # fea.py in the project files, 2026-12-13: 0.342 / 0.634 and 0.431 / 1.038 (the 150 run stopped at the solver's iteration limit, residual 1.6e-7)
       - id: channels
         label: Back channels
         kind: int
