@@ -365,10 +365,10 @@ types:
         kind: choice
         default: bays
         choices:    # Zeid, 2026-12-13: "can we make the sides a hexagon pattern?"; he picked the field per bay
-          - {id: bays, label: Hexagons, set: {sides: {pattern: bays}}}
-          - {id: whole, label: Honeycomb, set: {sides: {pattern: whole}}, in_name: _honeycomb}
+          - {id: bays, label: Honeycomb per drawer, set: {sides: {pattern: bays}}}
+          - {id: whole, label: Honeycomb over the whole side, set: {sides: {pattern: whole}}, in_name: _honeycomb}
           - {id: solid, label: Solid, set: {sides: {pattern: none}}, in_name: _solid}
-        note: Hexagons cuts a field of 7 mm hexagons through the case's side walls beside each drawer and leaves the wall solid where a shelf joins it. Honeycomb runs 10 mm hexagons over the whole side, which cuts into about half of each shelf joint. The drawers stay closed either way. A build with hexagons takes two to three times as long.
+        note: Both are honeycombs cut through the case's side walls. Per drawer puts a field of 7 mm hexagons beside each drawer and leaves the wall solid where a shelf joins it. Over the whole side runs 10 mm hexagons across the side, which cuts into about half of each shelf joint. The drawers stay closed either way. A build with hexagons takes two to three times as long.
       - id: hook_parts
         label: Hooks
         kind: choice
