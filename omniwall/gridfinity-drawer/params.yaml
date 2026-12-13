@@ -1,0 +1,61 @@
+# Omniwall deep Gridfinity drawer (own design, 2026-12-13): a drawer about 230 mm
+# deep that does not tilt and holds Gridfinity bins on a baseplate moulded into
+# its floor (Zeid, 2026-12-13). Panel, hook and pocket values come from
+# ../panel.yaml; the scoop pull, its snap pins and the label holder come from
+# ../arc-drawer/params.yaml (scoop_pins:, handle:, label:), so the arc drawer's
+# printed scoop, pins and labels fit this drawer too. All sizes in mm.
+# Source tags: given (Zeid), spec (Gridfinity), derived, assumed (chosen; test prints check it).
+#
+# Why 7 cells: Omniwall widths step by 25.4 and Gridfinity by 42. 7 cells are
+# 177.5 outside and 4 Gridfinity units are 168.0 inside; the 4.75 left on each
+# side is one case wall (2.4), the sliding gap (0.35) and the drawer wall (2.0).
+# Other pairs: 4 cells / 2 units (8.65 per side), 9 / 5 (9.15), 12 / 7 (5.25).
+
+unit:
+  cells: 7                 # derived: best match for 4 Gridfinity units (see above)
+  gap: 0.3                 # as the arc drawer: width = cells x pitch - gap, so units tile
+  file_prefix: gridfinity_drawer
+
+gridfinity:
+  pitch: 42.0              # spec: grid
+  across: 4                # derived: units across the drawer
+  deep: 5                  # given (Zeid: "around 230 mm" deep): 5 units make the case 228.7 from the panel
+  pocket_bottom: 36.3      # spec: baseplate pocket, flat bottom (corner radius 1.15)
+  bottom_chamfer: 0.7      # spec: 45 deg, bottom of the pocket wall
+  straight: 1.8            # spec: vertical part of the pocket wall
+  top_chamfer: 2.15        # spec: 45 deg to the full 42 opening; cut short by ridge_flat
+  corner_radius: 4.0       # spec: pocket corners at the 42 opening (each chamfer changes it by its height)
+  ridge_flat: 0.4          # assumed: ridge tops are this wide instead of a knife edge (one extrusion line); the profile is 4.45 tall instead of 4.65, and a bin's 4.75 foot still stands on the pocket floor
+  bin_clearance: 0.5       # spec: a bin is n x 42 - 0.5 wide
+  height_unit: 7.0         # spec: bin height per unit
+  lip: 4.4                 # spec: stacking lip on top of a bin
+
+bay:                       # the space a drawer slides in; the case (sleeve or cabinet) is built round it
+  side: 2.4                # assumed: case side wall (5 to 6 wall lines); no track groove in it, so it can be thinner than the arc drawer's 3.2
+  cut: 2.55                # assumed: bay height = rows x pitch - cut (cabinet with 1.6 shelves: 2 x 25.4 - 2.55 = 48.25 takes 6U bins with a lip)
+  back_clearance: 0.5      # as the arc drawer: closed drawer back to the back plate
+  roof_relief_height: 0.8  # assumed: the roof's underside rises this much toward its front edge...
+  roof_relief_length: 24.0 # ...over this length, so the tallest bins in the back row (1.05 under the roof) clear it when the front is lifted to take the drawer out. It ends 11 in front of where the open drawer's rear bears on the roof
+
+drawer:
+  side_clearance: 0.35     # assumed: per side to the case walls (arc drawer 0.3; this drawer is 3 times as long)
+  top_gap: 0.5             # as the arc drawer: drawer top below the bay roof. Its rear top edge bears on the roof when the open drawer tips
+  wall: 2.0                # as the arc drawer: side walls
+  rear_wall: 2.0           # as the arc drawer
+  front_thickness: 6.0     # as the arc drawer: takes the scoop's 2 mm recess and the pin heads
+  floor_skin: 0.8          # assumed: solid floor under the baseplate pockets (4 layers)
+  wall_drop: 2.0           # derived: side walls this far below the drawer's top in front of rear_full, so they pass under the roof's front edge when the front is lifted 2 deg (needs 1.5)
+  rear_full: 6.0           # assumed: the rear wall and this much of the side walls stay full height; they bear on the roof when the open drawer tips. Kept short: lifting the front 2.5 deg raises a point 8 mm from the rear by 0.35, inside the 0.5 top gap
+  corner_radius: 4.0       # as the arc drawer (Zeid, 2026-10-17): front plate's top two corners
+  bed_chamfer: 0.6         # assumed: 45 deg on the outside bottom edges, so first-layer squish cannot rub in the bay
+
+stop:                      # floor stop: bumps on the bay floor, grooves with a tooth under the drawer. Pull to the stop; lift the front to take the drawer out
+  inside: 43.5             # assumed: drawer length still in the bay at the stop: just under one bin row (42 + rear wall 2), so rows 1 to 4 are clear of the roof
+  bump_height: 1.0         # assumed: bump on the bay floor (test print). 1.2 needed 2.4 deg of lift, which put the tallest back-row bins into the roof
+  bump_width: 2.4          # assumed: across; its rear end is a 90 deg V nose
+  bump_length: 4.0         # assumed: nose tip to the top of its front ramp
+  bump_from_front: 9.0     # assumed: nose tip behind the bay's front edge; the bump ends 4.0 behind the edge and the groove's closed end is 3.0 into the back of the 6.0 front plate, so neither shows. Further forward = less lift needed
+  groove_width: 3.0        # assumed: groove under each inner Gridfinity ridge line (the ridge above it is 4.3 wide)
+  groove_depth: 1.2        # assumed: 0.2 over the bump; its ceiling is a 45 deg gable so it prints on the bed without a bridge
+  groove_past_bump: 1.0    # assumed: groove's closed front end beyond the bump's front, drawer closed
+  tooth_length: 3.0        # assumed: full-depth length of each tooth behind its V notch; a 45 deg ramp behind it lets the drawer ride over the bumps going in
