@@ -56,6 +56,7 @@ drawer:
   wall: 2.0                # as the arc drawer: side walls
   rear_wall: 2.0           # as the arc drawer
   front_thickness: 6.0     # as the arc drawer: takes the scoop's 2 mm recess and the pin heads
+  floor: gridfinity        # gridfinity = the baseplate moulded into the floor; flat = a plain flat floor for loose parts (Zeid, 2026-12-13: "is there a way to turn off the gridfinity base on drawers?"). The flat floor is 3.5 thick (derived: the stop groove 1.2, its 45 deg gable 1.5, floor_skin), 1.75 lower than the baseplate's ridge tops. Width, depth and stop are the same, so either drawer fits either case
   floor_skin: 0.8          # assumed: solid floor under the baseplate pockets (4 layers)
   wall_drop: 2.0           # derived: side walls this far below the drawer's top in front of rear_full, so they pass under the roof's front edge when the front is lifted 2 deg (needs 1.5)
   rear_full: 6.0           # assumed: the rear wall and this much of the side walls stay full height; they bear on the roof when the open drawer tips. Kept short: lifting the front 2.5 deg raises a point 8 mm from the rear by 0.35, inside the 0.5 top gap

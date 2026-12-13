@@ -77,6 +77,15 @@ the back row: sliding level (no overlap), pulled past the stop level and tipped
 nose-down (the bumps hold), lifted 1.8 to 2.5° and pulled out (free at 2.0 to
 2.2°), and lifted out under the closed drawer above.
 
+## Flat drawer floor
+
+`drawer.floor: flat` in a size folder (or "Drawer floor: Flat" in the
+configurator) leaves out the baseplate: the drawer gets a plain floor 3.5 mm
+thick (the stop groove, its 45° gable and a 0.8 skin), 1.75 mm lower than the
+baseplate's ridge tops. Inside, to the top of the side walls: 16.85, 42.25 and
+67.65 mm in a cabinet's 1-, 2- and 3-row drawers. Width, depth and the stop do
+not change, so a flat drawer and a Gridfinity drawer fit the same case.
+
 ## How it hangs
 
 Hook pockets as the arc drawer housing's (it prints on its back the same way):

@@ -108,7 +108,7 @@ def evaluate(kind, report, cfg=None, ok=True, error=""):
     # Gridfinity drawers: each drawer height slides, stops and lifts out; bins and wall load for information
     gf = {}
     for l in lines:
-        m = re.match(r"(\d)-row drawer with the tallest bins in its back row, level, closed to the stop: worst overlap ([\d.]+) mm3", l)
+        m = re.match(r"(\d)-row drawer (?:with the tallest bins in its back row|empty), level, closed to the stop: worst overlap ([\d.]+) mm3", l)
         if m:
             gf.setdefault(m.group(1), {})["slide"] = float(m.group(2))
         m = re.match(r"(\d)-row drawer pulled level .* least overlap with the bumps ([\d.]+) mm3; tipped .* pulled 0.3 past: ([\d.]+) mm3", l)
@@ -120,11 +120,15 @@ def evaluate(kind, report, cfg=None, ok=True, error=""):
         m = re.match(r"(\d)-row drawer: .* takes bins (\d+)U with lip .* or (\d+)U without", l)
         if m:
             gf.setdefault(m.group(1), {})["bins"] = (m.group(2), m.group(3))
+        m = re.match(r"(\d)-row drawer: .* flat floor ([\d.]+) thick, ([\d.]+) deep inside to the top of the side walls, ([\d.]+) from the floor to the roof", l)
+        if m:
+            gf.setdefault(m.group(1), {})["flat"] = (m.group(3), m.group(4))
     if gf:
         ks = sorted(gf)
         hit = max(gf[k].get("slide", 0) for k in ks)
         add("Drawers slide freely", "ok" if hit < 0.01 else "fail",
-            "level from closed to the stop, with the tallest bins in the back row: no overlap" if hit < 0.01 else f"overlap {hit:.1f} mm³ on the way out")
+            ("level from closed to the stop: no overlap" if any(gf[k].get("flat") for k in ks)
+             else "level from closed to the stop, with the tallest bins in the back row: no overlap") if hit < 0.01 else f"overlap {hit:.1f} mm³ on the way out")
         hold = min(gf[k].get("stop", 0) for k in ks)
         add("Stop holds", "ok" if hold > 0.3 else "fail",                # one bump alone overlaps 0.48 mm3 at 0.2 past (2 units across)
             "the floor bumps catch the drawer's teeth, level and tipped nose-down" if hold > 0.3 else "a drawer slides past its stop")
@@ -135,7 +139,10 @@ def evaluate(kind, report, cfg=None, ok=True, error=""):
         bare = [l.split(":")[0] for l in lines if re.match(r"\d-row drawer: no label holder", l)]
         if bare:
             add("Label holder", "warn", "none on the " + " and ".join(bare) + ": its front has no room beside the scoop at this width")
-        add("Bins", "ok", "; ".join(f"{k}-row drawer: {gf[k]['bins'][0]}U with a lip, {gf[k]['bins'][1]}U without" for k in ks if gf[k].get("bins")))
+        if any(gf[k].get("bins") for k in ks):
+            add("Bins", "ok", "; ".join(f"{k}-row drawer: {gf[k]['bins'][0]}U with a lip, {gf[k]['bins'][1]}U without" for k in ks if gf[k].get("bins")))
+        if any(gf[k].get("flat") for k in ks):
+            add("Flat floor", "ok", "; ".join(f"{k}-row drawer: {gf[k]['flat'][0]} mm deep to the top of its side walls, {gf[k]['flat'][1]} mm to the roof" for k in ks if gf[k].get("flat")))
     over = [float(m.group(1)) for l in lines for m in [re.match(r"drawer \d+ lifted .* under drawer \d+ .*: worst overlap ([\d.]+) mm3", l)] if m]
     if over:
         add("Clears the drawer above", "ok" if max(over) < 0.01 else "fail",

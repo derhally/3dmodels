@@ -138,7 +138,12 @@ gx0, gy0 = x0 + DR["wall"], y_back + DR["rear_wall"]  # grid origin (rear left c
 y_plate = gy0 + GY                                   # back of the front plate
 D = y_plate + DR["front_thickness"]                  # case depth = drawer front face, closed
 PROF = GF["bottom_chamfer"] + GF["straight"] + GF["top_chamfer"] - GF["ridge_flat"] / 2   # baseplate profile height
-z_grid = DR["floor_skin"] + PROF                     # top of the ridges
+FLAT = DR["floor"] == "flat"                         # a flat drawer floor in place of the moulded baseplate (Zeid, 2026-12-13)
+assert DR["floor"] in ("gridfinity", "flat"), f"drawer.floor {DR['floor']}: gridfinity or flat"
+# Top of the drawer floor: the baseplate's ridge tops, or a flat floor just thick enough for the
+# stop grooves under it (groove, its 45 deg gable, then the floor skin). Width, depth and the
+# grooves stay the same either way, so both kinds of drawer fit the same case.
+z_grid = DR["floor_skin"] + (ST["groove_depth"] + ST["groove_width"] / 2 if FLAT else PROF)
 TRAVEL = D - y_back - ST["inside"]                   # pull to the stop
 assert abs((x1 - x0) - (GX + 2 * DR["wall"])) < 1e-6, "the grid must fill the drawer from wall to wall"
 
@@ -171,13 +176,14 @@ _FLOOR = []
 
 
 def floor_block():
-    """The bottom of every drawer up to the ridge tops, built once: floor skin, baseplate pockets,
-    the stop grooves with their teeth and the 45 deg bed chamfers."""
+    """The bottom of every drawer up to the ridge tops (or the flat floor's top), built once: floor
+    skin, baseplate pockets unless the floor is flat, the stop grooves with their teeth and the
+    45 deg bed chamfers."""
     if _FLOOR:
         return _FLOOR[0]
     b = box(x0, y_back, 0, x1, D, z_grid)
-    pkt = grid_pocket()
-    for i in range(ACROSS):
+    pkt = None if FLAT else grid_pocket()
+    for i in range(ACROSS if pkt else 0):
         for j in range(GF["deep"]):
             b -= Pos(gx0 + (i + 0.5) * GF["pitch"], gy0 + (j + 0.5) * GF["pitch"], DR["floor_skin"]) * pkt
     c = DR["bed_chamfer"]                           # 45 deg on the outside bottom edges
@@ -477,9 +483,13 @@ for rows, bh in KINDS:
     u_lip = int((room - GF["lip"] - 0.3) // GF["height_unit"])
     u_no = int((room - 0.3) // GF["height_unit"])
     b1 = bin_standin(u_lip) if u_lip * 7 + 4.4 >= u_no * 7 else bin_standin(u_no, lip=False)   # the taller of the two
-    back_row = [Pos(gx0 + (i + 0.5) * GF["pitch"], gy0 + 0.5 * GF["pitch"], DR["floor_skin"]) * b1 for i in range(ACROSS)]
-    log(f"{tag}: {ht:.2f} tall in a {bh:.2f} bay; takes bins {u_lip}U with lip ({u_lip * 7 + 4.4:.1f}) or {u_no}U without ({u_no * 7}), "
-        f"{room:.2f} from pocket floor to roof; a bin in a pocket overlaps the drawer {overlap(back_row[0], d):.3f} mm3")
+    back_row = [] if FLAT else [Pos(gx0 + (i + 0.5) * GF["pitch"], gy0 + 0.5 * GF["pitch"], DR["floor_skin"]) * b1 for i in range(ACROSS)]
+    if FLAT:
+        log(f"{tag}: {ht:.2f} tall in a {bh:.2f} bay; flat floor {z_grid:.2f} thick, {ht - z_grid - DR['wall_drop']:.2f} deep inside to the top of "
+            f"the side walls, {bh - z_grid:.2f} from the floor to the roof")
+    else:
+        log(f"{tag}: {ht:.2f} tall in a {bh:.2f} bay; takes bins {u_lip}U with lip ({u_lip * 7 + 4.4:.1f}) or {u_no}U without ({u_no * 7}), "
+            f"{room:.2f} from pocket floor to roof; a bin in a pocket overlaps the drawer {overlap(back_row[0], d):.3f} mm3")
     load = Compound(children=[d, *back_row])
     at = lambda s_, t, a=0.0: Pos(0, 0, zb) * moved(s_, t, a)
     slide = [overlap(probe, at(load, t)) for t in (0, 40, 90, 140, TRAVEL - 0.05)]
@@ -490,7 +500,7 @@ for rows, bh in KINDS:
     for ang in ST["lift_check"]:
         lifts[ang] = max(overlap(probe, at(load, TRAVEL + e, ang)) for e in (-1, 0, 2, 4, 6, 9, 12, 20, 40))
     free = [a for a, v in lifts.items() if v < 0.01]
-    log(f"{tag} with the tallest bins in its back row, level, closed to the stop: worst overlap {max(slide):.3f} mm3")
+    log(f"{tag} {'empty' if FLAT else 'with the tallest bins in its back row'}, level, closed to the stop: worst overlap {max(slide):.3f} mm3")
     log(f"{tag} pulled level 0.2 to 1.0 past the stop: least overlap with the bumps {min(past):.3f} mm3; "
         f"tipped nose-down {tip:.2f} deg and pulled 0.3 past: {tipped:.3f} mm3 (the stop holds while these are over 0)")
     log(f"{tag} front lifted at the stop and pulled out (deg: worst mm3): " + ", ".join(f"{a}: {v:.3f}" for a, v in lifts.items())

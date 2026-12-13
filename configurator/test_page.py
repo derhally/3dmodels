@@ -26,6 +26,7 @@ CONFIGS = [   # the address after #: type & field=value
     "arc-drawer&cells=3&rows=2&depth=80",
     "gridfinity-drawer&ones=1&twos=1&threes=0",
     "gridfinity-drawer&cells=9&ones=0&twos=2&threes=0",
+    "gridfinity-drawer&ones=1&twos=1&threes=0&floor=flat",
 ]
 
 OUT.mkdir(parents=True, exist_ok=True)
