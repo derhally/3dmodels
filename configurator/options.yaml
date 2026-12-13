@@ -326,7 +326,7 @@ types:
         default: 2
         unit: drawers
         allowed: "(ones + 2 * twos + 3 * threes <= 6) & (ones + twos + threes >= 1)"   # the case goes to 6 rows (unit.max_rows) and holds at least one drawer
-        note: 22 mm tall inside a cabinet. Takes 2U bins with a lip or 3U without.
+        note: 21 mm tall inside a cabinet. Takes 2U bins with a lip.
       - id: twos
         label: 2-row drawers
         kind: int
@@ -335,7 +335,7 @@ types:
         default: 2
         unit: drawers
         allowed: "(ones + 2 * twos + 3 * threes <= 6) & (ones + twos + threes >= 1)"
-        note: 48 mm tall inside a cabinet. Takes 6U bins with a lip.
+        note: 47 mm tall inside a cabinet. Takes 5U bins with a lip or 6U without.
       - id: threes
         label: 3-row drawers
         kind: int
@@ -344,7 +344,7 @@ types:
         default: 0
         unit: drawers
         allowed: "(ones + 2 * twos + 3 * threes <= 6) & (ones + twos + threes >= 1)"
-        note: 73 mm tall inside a cabinet. Takes 9U bins with a lip or 10U without. The case can be 6 rows tall in all, so the three counts limit each other. One drawer alone makes a sleeve, whose drawer is 1.75 mm lower than a cabinet's.
+        note: 72 mm tall inside a cabinet. Takes 9U bins with a lip or 10U without. The shelves between drawers are 3 mm thick. The case can be 6 rows tall in all, so the three counts limit each other. One drawer alone makes a sleeve, whose drawer is 0.65 mm lower than a cabinet's.
       - id: order
         label: Tall drawers
         kind: choice

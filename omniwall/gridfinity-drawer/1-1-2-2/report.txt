@@ -1,6 +1,6 @@
-case: 177.50 x 228.57 x 152.10 mm, volume 781695 mm3, solids 1, valid True
-bays from the top: [1, 1, 2, 2] rows; case 177.5 wide x 152.1 tall x 228.57 deep; back plate 10.075; cabinet: 3 shelves of 1.6, roof and floor 2.550; side walls 2.4
-bay floors z 2.550 (+48.25, 2 rows), 52.400 (+48.25, 2 rows), 102.250 (+22.85, 1 row), 126.700 (+22.85, 1 row); hook columns [25.25, 50.65, 76.05, 101.45, 126.85, 152.25]; segmented, seats (hook tops) z [148.0, 46.4]
+case: 177.50 x 228.57 x 152.10 mm, volume 947728 mm3, solids 1, valid True
+bays from the top: [1, 1, 2, 2] rows; case 177.5 wide x 152.1 tall x 228.57 deep; back plate 10.075; cabinet: 3 shelves of 3.0, roof and floor 2.650; side walls 2.4
+bay floors z 2.650 (+47.15, 2 rows), 52.800 (+47.15, 2 rows), 102.950 (+21.75, 1 row), 127.700 (+21.75, 1 row); hook columns [25.25, 50.65, 76.05, 101.45, 126.85, 152.25]; segmented, seats (hook tops) z [148.0, 46.4]
 measured: pocket seats at z [148.0, 148.0, 148.0, 148.0, 148.0, 148.0] (expect 148.000 x6, either side of the tooth notch)
 measured: pocket seats at z [46.4, 46.4, 46.4, 46.4, 46.4, 46.4] (expect 46.400 x6, either side of the tooth notch)
 hooks vs case: 1.677 mm3 total over 12 Slot hook 2Us (seats on rows [1, 5] from the top) (ridges reach 0.280 past the hook flank into its 0.23 notches: a small overlap is expected)
@@ -8,20 +8,20 @@ segmented fitting, Slot hook 2Us: held 16.7 high, pushed straight on: worst over
 segmented fitting, Slot hook 1Us: held 16.7 high, pushed straight on: worst overlap 0.0000 mm3; pushed down 16.7: worst 0.532 mm3 per hook (the snap ridges riding over the heads); goes on straight held 15.5 to 22.5 high
 segmented fitting, Bridge hook 1Us: held 16.7 high, pushed straight on: worst overlap 0.0000 mm3; pushed down 16.7: worst 0.532 mm3 per hook (the snap ridges riding over the heads); goes on straight held 15.5 to 22.5 high
 drawers 172.00 wide x 218.00 long, inside 168 x 210 (4 x 5 Gridfinity); travel 174.5 (80 %), 43.5 stays in; tooth 34.5 from the rear
-1-row drawer: 172.00 x 220.40 x 22.35 mm, volume 96171 mm3, solids 1, valid True
-1-row drawer: 22.35 tall in a 22.85 bay; takes bins 2U with lip (18.4) or 3U without (21), 22.05 from pocket floor to roof; a bin in a pocket overlaps the drawer 0.000 mm3
+1-row drawer: 172.00 x 220.40 x 21.25 mm, volume 93721 mm3, solids 1, valid True
+1-row drawer: 21.25 tall in a 21.75 bay; takes bins 2U with lip (18.4) or 2U without (14), 20.95 from pocket floor to roof; a bin in a pocket overlaps the drawer 0.000 mm3
 1-row drawer with the tallest bins in its back row, level, closed to the stop: worst overlap 0.000 mm3
 1-row drawer pulled level 0.2 to 1.0 past the stop: least overlap with the bumps 1.440 mm3; tipped nose-down 0.66 deg and pulled 0.3 past: 1.993 mm3 (the stop holds while these are over 0)
-1-row drawer front lifted at the stop and pulled out (deg: worst mm3): 1.8: 0.013, 2.0: 0.000, 2.2: 0.000, 2.5: 71.957; comes out lifted 2.0 to 2.2 deg, the front edge up 7.6 to 8.4 mm
-2-row drawer: 172.00 x 220.40 x 47.75 mm, volume 152461 mm3, solids 1, valid True
-2-row drawer: 47.75 tall in a 48.25 bay; takes bins 6U with lip (46.4) or 6U without (42), 47.45 from pocket floor to roof; a bin in a pocket overlaps the drawer 0.000 mm3
+1-row drawer front lifted at the stop and pulled out (deg: worst mm3): 1.8: 0.013, 2.0: 0.000, 2.2: 0.000, 2.5: 0.000; comes out lifted 2.0 to 2.5 deg, the front edge up 7.6 to 9.5 mm
+2-row drawer: 172.00 x 220.40 x 46.65 mm, volume 150023 mm3, solids 1, valid True
+2-row drawer: 46.65 tall in a 47.15 bay; takes bins 5U with lip (39.4) or 6U without (42), 46.35 from pocket floor to roof; a bin in a pocket overlaps the drawer 0.000 mm3
 2-row drawer with the tallest bins in its back row, level, closed to the stop: worst overlap 0.000 mm3
 2-row drawer pulled level 0.2 to 1.0 past the stop: least overlap with the bumps 1.440 mm3; tipped nose-down 0.66 deg and pulled 0.3 past: 1.993 mm3 (the stop holds while these are over 0)
-2-row drawer front lifted at the stop and pulled out (deg: worst mm3): 1.8: 0.013, 2.0: 0.000, 2.2: 0.000, 2.5: 92.765; comes out lifted 2.0 to 2.2 deg, the front edge up 7.6 to 8.4 mm
+2-row drawer front lifted at the stop and pulled out (deg: worst mm3): 1.8: 0.013, 2.0: 0.000, 2.2: 0.000, 2.5: 0.000; comes out lifted 2.0 to 2.5 deg, the front edge up 7.6 to 9.5 mm
 drawer 2 lifted 2.2 deg and pulled out under drawer 1 (closed, with its scoop and label holder): worst overlap 0.000 mm3
 drawer 3 lifted 2.2 deg and pulled out under drawer 2 (closed, with its scoop and label holder): worst overlap 0.000 mm3
 drawer 4 lifted 2.2 deg and pulled out under drawer 3 (closed, with its scoop and label holder): worst overlap 0.000 mm3
-scoops, one drawer over the next (overlap mm3, gap mm): 1 over 2: 0.000, 8.0, 2 over 3: 0.000, 8.0, 3 over 4: 0.000, 33.4
+scoops, one drawer over the next (overlap mm3, gap mm): 1 over 2: 0.000, 8.3, 2 over 3: 0.000, 8.2, 3 over 4: 0.000, 33.6
 wall load (estimate, 1.5 kg of contents per row of drawer height): pull on each of the 6 top hooks 16 N with every drawer closed, 23 N with drawer 3 open at its stop
 gridfinity_drawer_1-1-2-2_case_print: 177.5 x 152.1 x 228.6, faces 680, overhangs flatter than 45 deg: 6
     90.0 deg from vertical, area 207.32 mm2, at (-70.3, 60.2, 11.1)
@@ -30,10 +30,10 @@ gridfinity_drawer_1-1-2-2_case_print: 177.5 x 152.1 x 228.6, faces 680, overhang
     90.0 deg from vertical, area 7.96 mm2, at (-8.0, 75.2, 11.1)
     90.0 deg from vertical, area 7.96 mm2, at (17.4, 75.2, 11.1)
     90.0 deg from vertical, area 7.96 mm2, at (42.8, 75.2, 11.1)
-gridfinity_drawer_1-1-2-2_1row_drawer_print: 172.0 x 220.4 x 22.4, faces 622, overhangs flatter than 45 deg: 0
-gridfinity_drawer_1-1-2-2_2row_drawer_print: 172.0 x 220.4 x 47.8, faces 620, overhangs flatter than 45 deg: 0
+gridfinity_drawer_1-1-2-2_1row_drawer_print: 172.0 x 220.4 x 21.3, faces 622, overhangs flatter than 45 deg: 0
+gridfinity_drawer_1-1-2-2_2row_drawer_print: 172.0 x 220.4 x 46.7, faces 620, overhangs flatter than 45 deg: 0
 gridfinity_drawer_1-1-2-2_scoop_print: 50.0 x 16.5 x 13.0, faces 46, overhangs flatter than 45 deg: 0
 gridfinity_drawer_1-1-2-2_scoop_pin_print: 9.0 x 8.7 x 3.5, faces 20, overhangs flatter than 45 deg: 0
-gridfinity_drawer_1-1-2-2_stop_test_case_front_print: 177.5 x 52.4 x 60.0, faces 29, overhangs flatter than 45 deg: 0
-gridfinity_drawer_1-1-2-2_stop_test_drawer_rear_print: 172.0 x 60.0 x 47.8, faces 226, overhangs flatter than 45 deg: 0
+gridfinity_drawer_1-1-2-2_stop_test_case_front_print: 177.5 x 52.8 x 60.0, faces 29, overhangs flatter than 45 deg: 0
+gridfinity_drawer_1-1-2-2_stop_test_drawer_rear_print: 172.0 x 60.0 x 46.7, faces 226, overhangs flatter than 45 deg: 0
 gridfinity_drawer_1-1-2-2_all_parts.3mf: 8 plates: case (1), drawer 1 (1), drawer 2 (1), drawer 3 (1), drawer 4 (1), scoops and pins 1 (9), scoops and pins 2 (3), 12 Slot hook 2Us (12)

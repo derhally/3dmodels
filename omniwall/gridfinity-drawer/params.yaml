@@ -43,12 +43,12 @@ gridfinity:
 
 bay:                       # the space a drawer slides in; the case (sleeve or cabinet) is built round it
   side: 2.4                # assumed: thinnest case side wall (5 to 6 wall lines); no track groove in it, so it can be thinner than the arc drawer's 3.2. Widths where the Gridfinity units leave more put the spare into these walls (9 cells: 6.8, 12 cells: 2.9)
-  cut: 2.55                # assumed: bay height = rows x pitch - cut (cabinet with 1.6 shelves: 2 x 25.4 - 2.55 = 48.25 takes 6U bins with a lip)
-  shelf: 1.6               # assumed: fixed shelf between two bays (4 wall lines; it stands upright as the case prints). What the cuts leave over goes into the roof and the floor, half each: 1.6 with 2 drawers, 2.075 with 3, 2.55 with 4
-  sleeve_wall: 2.0         # assumed: roof and floor of a case with one drawer (the cabinet rule would leave 1.125). Its bay is rows x pitch - 4.3, so a sleeve's drawer is 1.75 lower than a cabinet's and the two do not swap
+  cut: 3.65                # derived: bay height = rows x pitch - cut in a cabinet. With 3.0 shelves it leaves a 2-drawer cabinet a 2.0 roof and floor (the sleeve's), more with more drawers. Was 2.55 with 1.6 shelves; the tallest bins then stood 1.05 under the roof, the least that lets the drawer tilt out past its stop, so a thicker shelf costs one bin size: 1 row 2U with a lip, 2 rows 5U with a lip or 6U without, 3 rows 9U with a lip or 10U without
+  shelf: 3.0               # given (Zeid, 2026-12-13: "i think they need to be 3mm thick"; was 1.6): fixed shelf between two bays. It carries the open drawer above on its front edge. What the cuts leave over goes into the roof and the floor, half each: 2.0 with 2 drawers, 2.325 with 3, 2.65 with 4, 3.3 with 6
+  sleeve_wall: 2.0         # assumed: roof and floor of a case with one drawer (the cabinet rule would leave 1.125). Its bay is rows x pitch - 4.3, so a sleeve's drawer is 0.65 lower than a cabinet's and the two do not swap
   back_clearance: 0.5      # as the arc drawer: closed drawer back to the back plate
   roof_relief_height: 0.8  # assumed: the roof's underside rises this much toward its front edge...
-  roof_relief_length: 24.0 # ...over this length, so the tallest bins in the back row (1.05 under the roof) clear it when the front is lifted to take the drawer out. It ends 11 in front of where the open drawer's rear bears on the roof
+  roof_relief_length: 24.0 # ...over this length, so the tallest bins in the back row clear it when the front is lifted to take the drawer out. It ends 11 in front of where the open drawer's rear bears on the roof
 
 drawer:
   side_clearance: 0.35     # assumed: per side to the case walls (arc drawer 0.3; this drawer is 3 times as long)

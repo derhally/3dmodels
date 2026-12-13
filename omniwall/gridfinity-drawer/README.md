@@ -3,7 +3,7 @@
 A case 7 cells wide (4 to 12 on request) and about 229 mm deep that hangs on the Omniwall hooks, with
 drawers that slide straight out (no tilt) and carry a Gridfinity baseplate in
 their floor: 4 × 5 units, wall to wall, nothing wasted. One drawer in a case is
-a sleeve; several on fixed 1.6 mm shelves are a cabinet. Each drawer is 1, 2 or
+a sleeve; several on fixed 3 mm shelves are a cabinet. Each drawer is 1, 2 or
 3 panel rows tall. `params.yaml` holds every dimension with its source and
 `build.py <size folder>` makes all the files from it.
 
@@ -15,8 +15,8 @@ yet.** Print the stop test first (see below).
 | [`1/`](1/) | 1 row (sleeve) | 177.5 × 228.6 × 25.1 | 20.6 | 2U with a lip | 6 Slot hook 1U (too short for a 2U) |
 | [`2/`](2/) | 2 rows (sleeve) | 177.5 × 228.6 × 50.5 | 46.0 | 5U with a lip, 6U without | 6 Slot hook 2U |
 | [`3/`](3/) | 3 rows (sleeve) | 177.5 × 228.6 × 75.9 | 71.4 | 9U with a lip, 10U without | 6 Slot hook 2U, top two rows |
-| [`1-1-1-1/`](1-1-1-1/) | 1, 1, 1, 1 | 177.5 × 228.6 × 101.3 | 22.35 each | 2U with a lip, 3U without | 6 Slot hook 2U (top two rows) and 6 Slot hook 1U (bottom row) |
-| [`1-1-2-2/`](1-1-2-2/) | 1, 1, 2, 2 | 177.5 × 228.6 × 152.1 | 22.35 and 47.75 | 2U with a lip / 6U with a lip | 12 Slot hook 2U, top two and bottom two rows |
+| [`1-1-1-1/`](1-1-1-1/) | 1, 1, 1, 1 | 177.5 × 228.6 × 101.3 | 21.25 each | 2U with a lip | 6 Slot hook 2U (top two rows) and 6 Slot hook 1U (bottom row) |
+| [`1-1-2-2/`](1-1-2-2/) | 1, 1, 2, 2 | 177.5 × 228.6 × 152.1 | 21.25 and 46.65 | 2U with a lip / 5U with a lip, 6U without | 12 Slot hook 2U, top two and bottom two rows |
 
 Every drawer is 172.0 wide and 218.0 long (220.4 with the label holder), 168 ×
 210 inside. A size is a folder whose `params.yaml` sets `unit.bays`, the
@@ -32,11 +32,18 @@ case wall (2.4), the sliding gap (0.35) and the drawer wall (2.0). Five units
 deep plus the back plate (10.075), the rear wall and the 6 mm front plate make
 228.6 from the panel.
 
-In a cabinet every bay is rows × 25.4 − 2.55 tall, whatever the mix, so a 1-row
-drawer fits any 1-row bay of any cabinet. What the bays and the shelves leave
-over is split between the roof and the floor (1.6 each with two drawers, 2.55
-with four). A sleeve keeps a 2.0 roof and floor instead, so its bay is rows ×
-25.4 − 4.3 and its drawer is 1.75 lower than a cabinet's: the two do not swap.
+In a cabinet every bay is rows × 25.4 − 3.65 tall, whatever the mix, so a 1-row
+drawer fits any 1-row bay of any cabinet. The shelves are 3.0 thick (Zeid,
+2026-12-13; they were 1.6). What the bays and the shelves leave over is split
+between the roof and the floor (2.0 each with two drawers, 2.65 with four). A
+sleeve keeps a 2.0 roof and floor, so its bay is rows × 25.4 − 4.3 and its
+drawer is 0.65 lower than a cabinet's: the two do not swap.
+
+The thicker shelves cost the cabinet drawers one bin size. A drawer tilts out
+past its stop only with about 1 mm of air over its back-row bins, so a 1-row
+drawer takes 2U bins with a lip (no longer 3U without), a 2-row drawer 5U with
+a lip or 6U without (no longer 6U with a lip), a 3-row drawer 9U with a lip or
+10U without.
 
 ## Other widths
 
@@ -59,7 +66,7 @@ cabinet; none of them sliced on their own or printed.
 
 Under 7 cells a 1-row drawer has no label holder (no room beside the scoop). 4
 and 5 cells have a single stop bump under their one inner ridge line. Over 9
-cells the 1.6 mm shelves and the drawer floors span up to 300 mm; how much they
+cells the 3 mm shelves and the drawer floors span up to 300 mm; how much they
 bow under load is not known.
 
 ## The stop
@@ -82,8 +89,8 @@ nose-down (the bumps hold), lifted 1.8 to 2.5° and pulled out (free at 2.0 to
 `drawer.floor: flat` in a size folder (or "Drawer floor: Flat" in the
 configurator) leaves out the baseplate: the drawer gets a plain floor 3.5 mm
 thick (the stop groove, its 45° gable and a 0.8 skin), 1.75 mm lower than the
-baseplate's ridge tops. Inside, to the top of the side walls: 16.85, 42.25 and
-67.65 mm in a cabinet's 1-, 2- and 3-row drawers. Width, depth and the stop do
+baseplate's ridge tops. Inside, to the top of the side walls: 15.75, 41.15 and
+66.55 mm in a cabinet's 1-, 2- and 3-row drawers. Width, depth and the stop do
 not change, so a flat drawer and a Gridfinity drawer fit the same case.
 
 ## How it hangs
@@ -136,7 +143,7 @@ try the stop, the lift-out and the sliding fit before printing a whole case.
 
 - Whether the 1.0 mm bumps feel like a firm stop in PETG and how the lift-out
   feels in the hand.
-- How much a 1.6 mm shelf bows under a full drawer. The drawer carries its load
+- How much a 3 mm shelf bows under a full drawer. The drawer carries its load
   to the case's side walls through its own walls, but a heavily loaded drawer's
   floor can press on the shelf's middle and bring it closer to tall bins below.
 - Hook pull-out strength (see above).

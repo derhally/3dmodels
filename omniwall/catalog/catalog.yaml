@@ -421,10 +421,10 @@ parts:
     summary: Four 1-row drawers in a cabinet 4 rows tall. 229 mm deep, 4 × 5 Gridfinity units in each drawer floor.
     how: >-
       The drawers slide straight out to a floor stop after 174.5 mm and lift out
-      past it. Fixed 1.6 mm shelves between the drawers. Sits on Slot hook 2Us in its top two rows and Slot hook 1Us in its bottom row.
+      past it. Fixed 3 mm shelves between the drawers. Sits on Slot hook 2Us in its top two rows and Slot hook 1Us in its bottom row.
     specs:
       Case: 177.5 × 228.6 × 101.3 mm (W × D × H)
-      Drawer: "22.35 mm tall each, 2U bins with a lip, 3U without"
+      Drawer: "21.25 mm tall each, 2U bins with a lip"
       Drawer inside: 168 × 210 mm, a Gridfinity baseplate in the floor
       Hooks: 6 Slot hook 2Us (top two rows) and 6 Slot hook 1Us (bottom row)
       Grid: 7 cells wide
@@ -446,10 +446,10 @@ parts:
     summary: Two 1-row drawers over two 2-row drawers in a cabinet 6 rows tall. 229 mm deep, 4 × 5 Gridfinity units in each drawer floor.
     how: >-
       The drawers slide straight out to a floor stop after 174.5 mm and lift out
-      past it. Fixed 1.6 mm shelves between the drawers. Sits on Slot hook 2Us in its top two and bottom two rows.
+      past it. Fixed 3 mm shelves between the drawers. Sits on Slot hook 2Us in its top two and bottom two rows.
     specs:
       Case: 177.5 × 228.6 × 152.1 mm (W × D × H)
-      Drawer: "22.35 and 47.75 mm tall, 2U and 6U bins with a lip"
+      Drawer: "21.25 and 46.65 mm tall, 2U bins with a lip, 5U with a lip or 6U without"
       Drawer inside: 168 × 210 mm, a Gridfinity baseplate in the floor
       Hooks: 12 Slot hook 2Us, top two and bottom two rows
       Grid: 7 cells wide
