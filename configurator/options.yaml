@@ -32,7 +32,7 @@
 
 engine:
   pyodide: 314.0.7           # Python 3.14 for the browser; the OCP.wasm wheels are built for it (cp314, pyemscripten_2026_0)
-  build123d: 0.13.0          # as zd-01 builds with
+  build123d: 0.14.0          # the latest release (2026-12-04), as zd-01 and the cloud build with (their build command is not pinned). The OCP.wasm wheel follows build123d's own requirement (8.0.1.1 = OpenCascade 8.0.1). All 9 test_page.py builds pass on it (zd-01, 2026-12-13)
 
 # repo files every builder reads, copied into the browser's file system
 files:
