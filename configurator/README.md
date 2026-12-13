@@ -20,7 +20,8 @@ computer. Nothing is pre-built and no server is needed.
   than 45 degrees, hooks fit, a tall part goes on its hooks, the insert snaps in,
   the lean bin stands, the drawer moves freely. A failed check says not to print it.
 
-Gridfinity drawer: the page asks how many 1-, 2- and 3-row drawers the case
+Gridfinity drawer: the page asks the width in cells (4 to 12; the builder fits
+as many Gridfinity units across as it can) and how many 1-, 2- and 3-row drawers the case
 holds (6 rows in all at most) and which end the tall ones go; that becomes
 `unit.bays` in `omniwall/gridfinity-drawer`. Its checks: every drawer height
 slides, stops and lifts out, a lifted drawer clears the one above, and a rough

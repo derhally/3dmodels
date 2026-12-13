@@ -16,7 +16,7 @@
 # by section, as in the arc drawer:  build.py <size folder>
 
 unit:
-  cells: 7                 # derived: best match for 4 Gridfinity units (see above)
+  cells: 7                 # derived: best match for 4 Gridfinity units (see above). Other widths (Zeid, 2026-12-13: "can i also customize the width?"): 4 to 12 cells build; see gridfinity.across
   gap: 0.3                 # as the arc drawer: width = cells x pitch - gap, so units tile
   bays: [2]                # given (Zeid, 2026-12-13: 1+1+1+1, 1+1+2+2, 1, 2, 3): the drawers from the top down, each 1 to 3 panel rows tall. One entry is a sleeve, more a cabinet with a shelf between drawers
   max_rows: 6              # assumed: tallest case offered; the wall load sums stop there and the case is 152 x 178 on the bed
@@ -28,7 +28,7 @@ hook_parts: null           # slot_hook_1u, bridge_hook_1u or slot_hook_2u: adds 
 
 gridfinity:
   pitch: 42.0              # spec: grid
-  across: 4                # derived: units across the drawer
+  across: null             # units across the drawer: null = as many as fit the width with side walls of at least bay.side (7 cells: 4, with nothing spare). A number here forces that count
   deep: 5                  # given (Zeid: "around 230 mm" deep): 5 units make the case 228.7 from the panel
   pocket_bottom: 36.3      # spec: baseplate pocket, flat bottom (corner radius 1.15)
   bottom_chamfer: 0.7      # spec: 45 deg, bottom of the pocket wall
@@ -41,7 +41,7 @@ gridfinity:
   lip: 4.4                 # spec: stacking lip on top of a bin
 
 bay:                       # the space a drawer slides in; the case (sleeve or cabinet) is built round it
-  side: 2.4                # assumed: case side wall (5 to 6 wall lines); no track groove in it, so it can be thinner than the arc drawer's 3.2
+  side: 2.4                # assumed: thinnest case side wall (5 to 6 wall lines); no track groove in it, so it can be thinner than the arc drawer's 3.2. Widths where the Gridfinity units leave more put the spare into these walls (9 cells: 6.8, 12 cells: 2.9)
   cut: 2.55                # assumed: bay height = rows x pitch - cut (cabinet with 1.6 shelves: 2 x 25.4 - 2.55 = 48.25 takes 6U bins with a lip)
   shelf: 1.6               # assumed: fixed shelf between two bays (4 wall lines; it stands upright as the case prints). What the cuts leave over goes into the roof and the floor, half each: 1.6 with 2 drawers, 2.075 with 3, 2.55 with 4
   sleeve_wall: 2.0         # assumed: roof and floor of a case with one drawer (the cabinet rule would leave 1.125). Its bay is rows x pitch - 4.3, so a sleeve's drawer is 1.75 lower than a cabinet's and the two do not swap
@@ -74,7 +74,7 @@ stop:                      # floor stop: bumps on the bay floor, grooves with a 
   tooth_length: 3.0        # assumed: full-depth length of each tooth behind its V notch; a 45 deg ramp behind it lets the drawer ride over the bumps going in
 
 load:                      # build.py's rough wall load sum (report.txt); nothing here changes the model
-  contents_per_row: 1.5    # assumed: kg of contents per panel row of drawer height (small metal parts half filling the bins)
+  contents_per_unit: 0.075 # assumed: kg of contents on each Gridfinity unit of floor per panel row of drawer height (small metal parts half filling the bins): 1.5 kg per row in the 4 x 5 drawer
   density: 1.27            # PETG, g/cm3
   solid_share: 0.8         # assumed: printed weight over solid weight (thin walls print solid, the back plate and front plates at 15 % infill)
   top_arm: 12.0            # assumed: in the top row, a hook holds the panel this far above that row's bottom edge; the loaded case turns on its bottom back edge, so the top hooks' arm is (rows - 1) x pitch + this

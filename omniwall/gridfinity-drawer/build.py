@@ -108,9 +108,15 @@ for rows in reversed(BAYS_ROWS):
 assert abs(_z - SHELF + SLAB - H) < 1e-6
 KINDS = sorted({(rows, bh) for _, bh, rows in BAYS})  # the different drawers: (rows, bay height)
 
-x0, x1 = BAY["side"] + DR["side_clearance"], W - BAY["side"] - DR["side_clearance"]
+# Gridfinity units across: as many as fit between the thinnest side walls, unless
+# params.yaml names a count. Spare width goes into the case's side walls.
+ACROSS = GF["across"] or int((W - 2 * (BAY["side"] + DR["side_clearance"] + DR["wall"]) + 1e-6) // GF["pitch"])
+assert ACROSS >= 2, f"{U['cells']} cells: no room for 2 Gridfinity units across"
+SIDE = (W - ACROSS * GF["pitch"]) / 2 - DR["side_clearance"] - DR["wall"]   # case side wall
+assert SIDE >= BAY["side"] - 1e-6, f"{ACROSS} Gridfinity units leave {SIDE:.2f} side walls on {U['cells']} cells, under {BAY['side']}"
+x0, x1 = SIDE + DR["side_clearance"], W - SIDE - DR["side_clearance"]
 y_back = PLATE_T + BAY["back_clearance"]             # closed drawer's rear face
-GX, GY = GF["across"] * GF["pitch"], GF["deep"] * GF["pitch"]
+GX, GY = ACROSS * GF["pitch"], GF["deep"] * GF["pitch"]
 gx0, gy0 = x0 + DR["wall"], y_back + DR["rear_wall"]  # grid origin (rear left corner)
 y_plate = gy0 + GY                                   # back of the front plate
 D = y_plate + DR["front_thickness"]                  # case depth = drawer front face, closed
@@ -154,7 +160,7 @@ def floor_block():
         return _FLOOR[0]
     b = box(x0, y_back, 0, x1, D, z_grid)
     pkt = grid_pocket()
-    for i in range(GF["across"]):
+    for i in range(ACROSS):
         for j in range(GF["deep"]):
             b -= Pos(gx0 + (i + 0.5) * GF["pitch"], gy0 + (j + 0.5) * GF["pitch"], DR["floor_skin"]) * pkt
     c = DR["bed_chamfer"]                           # 45 deg on the outside bottom edges
@@ -199,7 +205,7 @@ def label_holder(xm):
     return solid(bottom + side + mirror(side, Plane.YZ.offset(xm))), z_top
 
 
-RIDGES = [gx0 + i * GF["pitch"] for i in range(1, GF["across"])]     # inner ridge lines: a stop groove under each
+RIDGES = [gx0 + i * GF["pitch"] for i in range(1, ACROSS)]     # inner ridge lines: a stop groove under each
 y_bump = D - ST["bump_from_front"]                                   # bump's nose tip, bay coordinates
 y_tooth = y_bump - TRAVEL                                            # tooth's V apex, drawer closed
 BUMP_END = y_bump + ST["bump_length"] + ST["bump_height"]             # foot of the bump's front ramp
@@ -223,6 +229,10 @@ def stop_groove(xc):
     return solid(g - tooth)
 
 
+LB_GAP = 8.0                                         # scoop's side to a label holder beside it
+NO_LABEL = []                                        # drawer heights whose front has no room for a label holder
+
+
 def drawer(ht):
     """A drawer `ht` tall, closed, z up from its bay floor: (drawer, scoop in place, its two pins in place)."""
     d = body(ht)
@@ -238,8 +248,13 @@ def drawer(ht):
     scoop_bottom = zh - PT["height"]
     lab, lab_top = label_holder(xm)
     if scoop_bottom < lab_top + LB["height"] + 0.5:  # no room to drop a label in under the scoop: holder beside it
-        lab, lab_top = label_holder(xm - PT["width"] / 2 - 8.0 - (LB["width"] / 2 + LB["side_clearance"] + LB["rail"]))
-    d = solid(d + lab)
+        half = LB["width"] / 2 + LB["side_clearance"] + LB["rail"]
+        xl = xm - PT["width"] / 2 - LB_GAP - half
+        lab = label_holder(xl)[0] if xl - half >= x0 + 1.0 else None   # a narrow front has no room beside the scoop either
+        if lab is None and f"{ht:.2f}" not in NO_LABEL:
+            NO_LABEL.append(f"{ht:.2f}")
+    if lab is not None:
+        d = solid(d + lab)
     d.label = "drawer"
     sc = Pos(xm, D, zh) * pull_part(PT)
     sc.label = "scoop"
@@ -299,7 +314,7 @@ def hull_slot(pockets):
 def case():
     """The case: back plate with the hook pockets, side walls, roof, floor and a shelf between
     bays. Every bay floor carries the stop bumps; every bay ceiling rises toward its front edge."""
-    s = BAY["side"]
+    s = SIDE
     b = Box(W, D, H, align=Align.MIN)
     rh, rl = BAY["roof_relief_height"], BAY["roof_relief_length"]
     for zb, bh, _ in BAYS:
@@ -395,7 +410,7 @@ def log(s):
 c = case()
 describe(c)
 log(f"bays from the top: {BAYS_ROWS} rows; case {W:.1f} wide x {H:.1f} tall x {D:.2f} deep; back plate {PLATE_T:.3f}; "
-    + ("sleeve: " if N == 1 else f"cabinet: {N - 1} shelves of {SHELF}, ") + f"roof and floor {SLAB:.3f}; side walls {BAY['side']}")
+    + ("sleeve: " if N == 1 else f"cabinet: {N - 1} shelves of {SHELF}, ") + f"roof and floor {SLAB:.3f}; side walls {SIDE:g}")
 log("bay floors z " + ", ".join(f"{zb:.3f} (+{bh:.2f}, {rows} row{'s' * (rows > 1)})" for zb, bh, rows in BAYS)
     + f"; hook columns {[round(x, 2) for x in hook_cols]}; "
     + (f"segmented, seats (hook tops) z {[round(z, 2) for z in seats]}" if SEGMENTED else f"hook bottoms {[round(z, 2) for z in hook_rows]}, seat z {seat_z:.2f}"))
@@ -412,7 +427,7 @@ if SEGMENTED:
         log(l)
 
 # ---------------------------------------------------------------- the drawers, one of each height
-log(f"drawers {x1 - x0:.2f} wide x {D - y_back:.2f} long, inside {GX:.0f} x {GY:.0f} ({GF['across']} x {GF['deep']} Gridfinity); "
+log(f"drawers {x1 - x0:.2f} wide x {D - y_back:.2f} long, inside {GX:.0f} x {GY:.0f} ({ACROSS} x {GF['deep']} Gridfinity); "
     f"travel {TRAVEL:.1f} ({TRAVEL / (D - y_back) * 100:.0f} %), {ST['inside']} stays in; tooth {y_bump - TRAVEL - y_back:.1f} from the rear")
 DRAWERS = {}                                         # (rows, bay height): (drawer, scoop, pins)
 for rows, bh in KINDS:
@@ -422,6 +437,8 @@ for rows, bh in KINDS:
     d.label = tag
     describe(d)
     DRAWERS[(rows, bh)] = (d, sc, pins)
+    if f"{ht:.2f}" in NO_LABEL:
+        log(f"{tag}: no label holder (the scoop takes the front's height and there is no room beside it on a {x1 - x0:.0f} mm front)")
     zb = next(z for z, h_, r_ in BAYS if (r_, h_) == (rows, bh))
     # the bay this drawer rides in: the case round it, without the pockets behind the back plate
     probe = solid(c & box(-1, PLATE_T - 1, zb - 1.5, W + 1, D + 1, zb + bh + 1.5))
@@ -430,7 +447,7 @@ for rows, bh in KINDS:
     u_lip = int((room - GF["lip"] - 0.3) // GF["height_unit"])
     u_no = int((room - 0.3) // GF["height_unit"])
     b1 = bin_standin(u_lip) if u_lip * 7 + 4.4 >= u_no * 7 else bin_standin(u_no, lip=False)   # the taller of the two
-    back_row = [Pos(gx0 + (i + 0.5) * GF["pitch"], gy0 + 0.5 * GF["pitch"], DR["floor_skin"]) * b1 for i in range(GF["across"])]
+    back_row = [Pos(gx0 + (i + 0.5) * GF["pitch"], gy0 + 0.5 * GF["pitch"], DR["floor_skin"]) * b1 for i in range(ACROSS)]
     log(f"{tag}: {ht:.2f} tall in a {bh:.2f} bay; takes bins {u_lip}U with lip ({u_lip * 7 + 4.4:.1f}) or {u_no}U without ({u_no * 7}), "
         f"{room:.2f} from pocket floor to roof; a bin in a pocket overlaps the drawer {overlap(back_row[0], d):.3f} mm3")
     load = Compound(children=[d, *back_row])
@@ -472,17 +489,18 @@ if stacked:
 # with every drawer loaded, closed, and with the tallest drawer out at its stop.
 LD = P["load"]
 grams = lambda s_: s_.volume / 1000 * LD["density"] * LD["solid_share"]
+per_row = LD["contents_per_unit"] * ACROSS * GF["deep"]   # kg in a drawer per row of its height
 arm = (ROWS - 1) * pitch + LD["top_arm"]             # top hooks above the case's bottom back edge, which it turns on
 moment = grams(c) / 1000 * 9.81 * c.center().Y
 worst_n = max(placed, key=lambda t: t[1])[0]
 extra = 0.0
 for n, rows, d, sc, pins in placed:
-    kg = LD["contents_per_row"] * rows + grams(d) / 1000
+    kg = per_row * rows + grams(d) / 1000
     moment += kg * 9.81 * d.center().Y
     if n == worst_n:
         extra = kg * 9.81 * TRAVEL
 top_hooks = len(hook_cols)
-log(f"wall load (estimate, {LD['contents_per_row']} kg of contents per row of drawer height): pull on each of the {top_hooks} top hooks "
+log(f"wall load (estimate, {per_row:g} kg of contents per row of drawer height): pull on each of the {top_hooks} top hooks "
     f"{moment / arm / top_hooks:.0f} N with every drawer closed, {(moment + extra) / arm / top_hooks:.0f} N with drawer {worst_n} open at its stop")
 
 for sub in ("step", "print", "test-prints"):

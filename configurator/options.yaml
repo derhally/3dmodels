@@ -304,11 +304,20 @@ types:
     prefix: gridfinity_drawer_{bays}
     names:                   # for the file names, worked out in Python only (configure.py): the drawers from the top down, as the size folders (1-1-2-2)
       bays: "= '-'.join((['1'] * ones + ['2'] * twos + ['3'] * threes) if order == 'tall-bottom' else (['3'] * threes + ['2'] * twos + ['1'] * ones))"
-    size:                    # for the page's summary line: this type has no cells, rows or depth field
-      cells: 7               # 4 Gridfinity units across (omniwall/gridfinity-drawer/params.yaml)
+    size:                    # for the page's summary line: this type has no rows or depth field
       rows: "= ones + 2 * twos + 3 * threes"
       depth: 228.6           # 5 Gridfinity units deep
     fields:
+      - id: cells
+        label: Width
+        kind: int
+        min: 4
+        max: 12                # 304.5 mm: the widest that fits the H2C bed
+        default: 7
+        unit: cells
+        in_name: "_{cells}cells"
+        set: {unit: {cells: "= cells"}}
+        note: Each drawer holds as many Gridfinity units across as fit, 5 deep. 7 cells hold 4 units with nothing spare; 4 cells hold 2, 9 hold 5 and 12 hold 7 almost as tightly. Other widths put the spare into thicker case side walls (6 cells, 3 units, 10.7 mm walls; 8 cells, 4 units, 15.1 mm). Under 7 cells a 1-row drawer has no room for a label holder, and 4 and 5 cells have one stop bump instead of two or more. Over 9 cells the 1.6 mm shelves and the drawer floors span far and may bow under a heavy load; that is not tested.
       - id: ones
         label: 1-row drawers
         kind: int
@@ -356,8 +365,8 @@ types:
       expected_flat_z: [11.1]  # the hull slot's 0.4 wide roof, as on the arc drawer housing
       hook_pull_caution: 50    # assumed: a pull per top hook (N, build.py's rough wall load sum) over this shows as a caution; no hook has been pull-tested yet
     tested:                  # the size folders: 1, 2, 3, 1-1-1-1, 1-1-2-2 (built and CAD-checked 2026-12-13; not printed yet)
-      - {ones: 1, twos: 0, threes: 0}
-      - {ones: 0, twos: 1, threes: 0}
-      - {ones: 0, twos: 0, threes: 1}
-      - {ones: 4, twos: 0, threes: 0}
-      - {ones: 2, twos: 2, threes: 0, order: tall-bottom}
+      - {cells: 7, ones: 1, twos: 0, threes: 0}
+      - {cells: 7, ones: 0, twos: 1, threes: 0}
+      - {cells: 7, ones: 0, twos: 0, threes: 1}
+      - {cells: 7, ones: 4, twos: 0, threes: 0}
+      - {cells: 7, ones: 2, twos: 2, threes: 0, order: tall-bottom}

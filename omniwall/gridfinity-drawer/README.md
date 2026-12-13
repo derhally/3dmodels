@@ -1,6 +1,6 @@
 # Omniwall deep Gridfinity drawer
 
-A case 7 cells wide and about 229 mm deep that hangs on the Omniwall hooks, with
+A case 7 cells wide (4 to 12 on request) and about 229 mm deep that hangs on the Omniwall hooks, with
 drawers that slide straight out (no tilt) and carry a Gridfinity baseplate in
 their floor: 4 × 5 units, wall to wall, nothing wasted. One drawer in a case is
 a sleeve; several on fixed 1.6 mm shelves are a cabinet. Each drawer is 1, 2 or
@@ -37,6 +37,30 @@ drawer fits any 1-row bay of any cabinet. What the bays and the shelves leave
 over is split between the roof and the floor (1.6 each with two drawers, 2.55
 with four). A sleeve keeps a 2.0 roof and floor instead, so its bay is rows ×
 25.4 − 4.3 and its drawer is 1.75 lower than a cabinet's: the two do not swap.
+
+## Other widths
+
+`unit.cells` takes 4 to 12 cells (304.5 mm, the widest that fits the H2C bed).
+The builder fits as many Gridfinity units across as it can and puts the spare
+width into the case's side walls. Built and CAD-checked at every width as a 1 + 2
+cabinet; none of them sliced on their own or printed.
+
+| Cells | Case width | Units across | Case side walls |
+|---|---|---|---|
+| 4 | 101.3 | 2 | 6.3 |
+| 5 | 126.7 | 2 | 19.0 |
+| 6 | 152.1 | 3 | 10.7 |
+| **7** | 177.5 | 4 | 2.4 |
+| 8 | 202.9 | 4 | 15.1 |
+| 9 | 228.3 | 5 | 6.8 |
+| 10 | 253.7 | 5 | 19.5 |
+| 11 | 279.1 | 6 | 11.2 |
+| 12 | 304.5 | 7 | 2.9 |
+
+Under 7 cells a 1-row drawer has no label holder (no room beside the scoop). 4
+and 5 cells have a single stop bump under their one inner ridge line. Over 9
+cells the 1.6 mm shelves and the drawer floors span up to 300 mm; how much they
+bow under load is not known.
 
 ## The stop
 
