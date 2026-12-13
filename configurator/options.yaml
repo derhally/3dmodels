@@ -246,6 +246,48 @@ types:
       - {cells: 6, depth: 65, style: shallow-ramp}
       - {cells: 3, depth: 65, style: dish}
 
+  shelf:                     # Zeid, 2026-12-13: "yes add it as a configurator choice" (the 8-cell shelf, omniwall/tray/ramp-8x2x120)
+    name: Shelf
+    blurb: Two rows tall with a level floor and a 25 mm front lip, on Slot hook 2Us
+    builder: omniwall/tray
+    prefix: tray_ramp_{cells}x2x{depth}
+    size:                    # for the page's summary line: this type has no rows field
+      rows: 2
+    always:                  # the ramp-8x2x120 folder's settings; the side walls' S follows the depth as that folder's does at 120 (112 and 40)
+      - set:
+          unit: {style: ramp}
+          tray: {rows: 2, side_s_start: "= depth - 8", side_s_end: "= depth / 3"}
+          ramp: {lip: 25.0, back_floor: 2.4, front_floor: 2.4, back_cove: 8.0}
+          print: {tray: {wall_loops: 3}}
+    fields:
+      - {id: cells, label: Width, kind: int, min: 3, max: 8, default: 8, unit: cells, set: {tray: {cells: "= cells"}}}
+      - {id: depth, label: Depth, kind: number, min: 80, max: 150, step: 1, default: 120, unit: mm, set: {tray: {depth: "= depth"}},
+         note: "The 25 mm front lip was sized by simulation for 8 cells wide and 120 deep (3 kg spread over it sags the front 0.4 mm). Deeper than 120 has not been simulated or printed."}
+      - id: channels
+        label: Back channels
+        kind: int
+        min: 2
+        max: "= cells - 1"     # one at every seam between cells
+        default: "= cells - 1"
+        unit: channels
+        allowed: "(cells % 2 == 0) | (channels % 2 == 0)"   # no lopsided counts (Zeid, 2026-10-30)
+        follow_max: true
+        in_name: "_{channels}ch"
+        set: {tray: {channels: "= channels"}}
+        note: Both end channels always stay; fewer work inward from the edges (an odd count adds the middle one, so 5 and 7 cells wide take even counts only). Fewer channels means fewer hooks holding it.
+      - id: hook_parts
+        label: Hooks
+        kind: choice
+        default: slot_hook_2u
+        choices:
+          - {id: slot_hook_2u, label: Slot hook 2U, set: {hook_parts: slot_hook_2u}, in_name: _slot2u}
+          - {id: slot_hook_1u, label: Slot hook 1U, set: {hook_parts: slot_hook_1u}, in_name: _slot1u}
+          - {id: bridge_hook_1u, label: Bridge hook 1U, set: {hook_parts: bridge_hook_1u}, in_name: _bridge1u}
+          - {id: none, label: None}
+        note: The hooks it hangs on, added to the 3MF as separate parts on a plate of their own, with the hooks' print settings (0.12 mm layers, 5 walls). One Slot hook 2U a channel, or two 1U hooks a channel, one in each row.
+    tested:                  # ramp-8x2x120 (printed, Zeid 2026-12-05)
+      - {cells: 8, depth: 120}
+
   arc-drawer:
     name: Arc drawer
     blurb: Housing with a drawer that tilts open on an arc

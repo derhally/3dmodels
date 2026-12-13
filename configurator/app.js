@@ -20,6 +20,7 @@ const ICONS = {
   'tool-bin': '<path d="M6 30V6h4c6 0 6 9 12 9h12v15z"/><path d="M10 21h24" class="ins"/>',
   'lean-bin': '<path d="M6 30V6h7l21 13-12 11z"/><path d="M11 13l17 10" class="ins"/>',
   'tray': '<path d="M6 30V18h4c5 0 5 7 10 7h14v5z"/>',
+  'shelf': '<path d="M6 30V7h4c4 0 3 18 9 18h13v-8h3v13z"/>',
   'arc-drawer': '<path d="M6 30V6h28v24z"/><path d="M10 10h20v16H10z" class="ins"/>',
   'gridfinity-drawer': '<path d="M6 32V4h30v28z"/><path d="M6 11h30M6 18h30" /><path d="M10 26h6m3 0h6m3 0h6" class="ins"/>',
 };
