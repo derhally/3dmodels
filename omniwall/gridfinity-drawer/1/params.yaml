@@ -2,4 +2,4 @@
 unit:
   bays: [1]
   file_prefix: gridfinity_drawer_1
-hook_parts: slot_hook_1u   # the 6 hooks it hangs on, on a plate of their own in the 3MF
+hook_parts: slot_hook_1u   # the 6 hooks it hangs on, on a plate of their own in the 3MF (1 row is too short for a Slot hook 2U)

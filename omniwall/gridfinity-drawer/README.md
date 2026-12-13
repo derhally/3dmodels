@@ -10,13 +10,13 @@ a sleeve; several on fixed 1.6 mm shelves are a cabinet. Each drawer is 1, 2 or
 **Status: designed and checked in CAD on 2026-12-13. Nothing has been printed
 yet.** Print the stop test first (see below).
 
-| Folder | Drawers, top to bottom | Case W × D × H, mm | Drawer height | Tallest bins | Hooks (Slot hook 1U) |
+| Folder | Drawers, top to bottom | Case W × D × H, mm | Drawer height | Tallest bins | Hooks |
 |---|---|---|---|---|---|
-| [`1/`](1/) | 1 row (sleeve) | 177.5 × 228.6 × 25.1 | 20.6 | 2U with a lip | 6, one row |
-| [`2/`](2/) | 2 rows (sleeve) | 177.5 × 228.6 × 50.5 | 46.0 | 5U with a lip, 6U without | 12, both rows |
-| [`3/`](3/) | 3 rows (sleeve) | 177.5 × 228.6 × 75.9 | 71.4 | 9U with a lip, 10U without | 12, top and bottom rows |
-| [`1-1-1-1/`](1-1-1-1/) | 1, 1, 1, 1 | 177.5 × 228.6 × 101.3 | 22.35 each | 2U with a lip, 3U without | 12, top and bottom rows |
-| [`1-1-2-2/`](1-1-2-2/) | 1, 1, 2, 2 | 177.5 × 228.6 × 152.1 | 22.35 and 47.75 | 2U with a lip / 6U with a lip | 12, top and bottom rows |
+| [`1/`](1/) | 1 row (sleeve) | 177.5 × 228.6 × 25.1 | 20.6 | 2U with a lip | 6 Slot hook 1U (too short for a 2U) |
+| [`2/`](2/) | 2 rows (sleeve) | 177.5 × 228.6 × 50.5 | 46.0 | 5U with a lip, 6U without | 6 Slot hook 2U |
+| [`3/`](3/) | 3 rows (sleeve) | 177.5 × 228.6 × 75.9 | 71.4 | 9U with a lip, 10U without | 6 Slot hook 2U, top two rows |
+| [`1-1-1-1/`](1-1-1-1/) | 1, 1, 1, 1 | 177.5 × 228.6 × 101.3 | 22.35 each | 2U with a lip, 3U without | 6 Slot hook 2U, top two rows |
+| [`1-1-2-2/`](1-1-2-2/) | 1, 1, 2, 2 | 177.5 × 228.6 × 152.1 | 22.35 and 47.75 | 2U with a lip / 6U with a lip | 12 Slot hook 2U, top two and bottom two rows |
 
 Every drawer is 172.0 wide and 218.0 long (220.4 with the label holder), 168 ×
 210 inside. A size is a folder whose `params.yaml` sets `unit.bays`, the
@@ -80,11 +80,22 @@ nose-down (the bumps hold), lifted 1.8 to 2.5° and pulled out (free at 2.0 to
 ## How it hangs
 
 Hook pockets as the arc drawer housing's (it prints on its back the same way):
-six columns, one at every seam between cells. Up to 2 rows the case has one
-channel per column with a hook in every row; from 3 rows it sits on hooks in its
-top and bottom rows and goes on through windows in its back (hold it 16.7 mm
-high, push it on, push it down). The 3MF carries the hooks on a plate of their
-own.
+six columns, one at every seam between cells. The case is made for the Slot
+hook 2U (Zeid, 2026-12-13), which holds in two rows of slots:
+
+- 1 row: too short for a 2U (the hook is 2 rows tall), so a Slot hook 1U in each column.
+- 2 rows: one channel per column with a 2U in it; the case slides down onto them.
+- 3 and 4 rows: a 2U in the top two rows of every column.
+- 5 and 6 rows: a second 2U in the bottom two rows as well.
+
+From 3 rows the case goes on through windows in its back: hold it 16.7 mm
+high, push it on, push it down. Each seat is the one print-tested for Slot
+hook 1U (16.3 mm of dovetail lips with a snap ridge pair under the seat, which
+grip the top of the 2U's head); the window under the lips is one row longer so
+the 2U's longer head goes in. That longer window is why the second seat needs
+3 rows of distance, so 3- and 4-row cases hang on the top hooks alone. Slot
+hook 1U and Bridge hook 1U fit the same seats. The 3MF carries the hooks on a
+plate of their own.
 
 `report.txt` ends with a rough wall load sum (1.5 kg of contents per row of
 drawer height, every drawer full, the tallest one open): 22 to 23 N on each top

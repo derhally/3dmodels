@@ -163,18 +163,30 @@ def seat_rows(dm, rows, picked=None):
     return rs
 
 
-def segmented_pocket_void(dm, seats, back=False, z_bottom=0.0):
+def seat_rows_2u(dm, rows):
+    """Hook rows with a seat, from the bottom (0) up, on a part 3+ rows tall hung on
+    Slot hook 2Us (Zeid, 2026-12-13): the top row, and from segmented.rows_apart_2u + 2
+    rows tall the last row but one, so a second 2U fills the bottom two rows. A 2U's
+    head runs one row on below its seat and goes in through the window under the
+    lips like a 1U's, so the next seat down is rows_apart_2u rows lower at least;
+    shorter parts hang on the top hooks alone."""
+    ap = dm["segmented"]["rows_apart_2u"]
+    return [rows - 1, 1] if rows - 2 >= ap else [rows - 1]
+
+
+def segmented_pocket_void(dm, seats, back=False, z_bottom=0.0, long_head=0.0):
     """Cut-out for one hook column with a seat at each z in `seats` (hook tops, as
     pocket_void's H, panel front at y = 0): under each seat the dovetail lips
     (segmented.lip, a 45 deg lead-in ramp at their bottom), the snap ridges under
     the seat and the tooth notch over it, and a full-width window under the lips
-    (segmented.window) the head goes in by; under the lowest seat the pocket is
+    (segmented.window, plus long_head: one pitch for a Slot hook 2U, whose head runs
+    that much further down) the head goes in by; under the lowest seat the pocket is
     open down past z_bottom instead. Printed upright (back False) each seat and
     notch gets a 45 deg gable; printed on its back (the drawer housing) the spine
     channel and the floor get 45 deg gables along their length. Print-tested as
     pocket-test/segmented's plate()."""
     dv, pk, sg = dm["dovetail"], dm["pocket"], dm["segmented"]
-    lip, window = sg["lip"], sg["window"]
+    lip, window = sg["lip"], sg["window"] + long_head
     cx = dv["block_width"] / 2
     w_hook = max(dv["head_width"], dv["block_width"]) / 2           # hook front's half width
     wp = w_hook + pk["side_clearance"]                              # pocket's (and spine channel's) half width

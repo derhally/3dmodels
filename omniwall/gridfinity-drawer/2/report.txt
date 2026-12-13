@@ -2,7 +2,7 @@ case: 177.50 x 228.57 x 50.50 mm, volume 285696 mm3, solids 1, valid True
 bays from the top: [2] rows; case 177.5 wide x 50.5 tall x 228.57 deep; back plate 10.075; sleeve: roof and floor 2.000; side walls 2.4
 bay floors z 2.000 (+46.50, 2 rows); hook columns [25.25, 50.65, 76.05, 101.45, 126.85, 152.25]; hook bottoms [3.3, 28.7], seat z 46.40
 measured: pocket seats at z [46.4, 46.4, 46.4, 46.4, 46.4, 46.4] (expect 46.400 x6, either side of the tooth notch)
-hooks vs case: 1.677 mm3 total over 12 Slot hook 1Us (ridges reach 0.280 past the hook flank into its 0.23 notches: a small overlap is expected)
+hooks vs case: 1.677 mm3 total over 6 Slot hook 2Us (ridges reach 0.280 past the hook flank into its 0.23 notches: a small overlap is expected)
 drawers 172.00 wide x 218.00 long, inside 168 x 210 (4 x 5 Gridfinity); travel 174.5 (80 %), 43.5 stays in; tooth 34.5 from the rear
 2-row drawer: 172.00 x 220.40 x 46.00 mm, volume 148583 mm3, solids 1, valid True
 2-row drawer: 46.00 tall in a 46.50 bay; takes bins 5U with lip (39.4) or 6U without (42), 45.70 from pocket floor to roof; a bin in a pocket overlaps the drawer 0.000 mm3
@@ -22,4 +22,4 @@ gridfinity_drawer_2_scoop_print: 50.0 x 16.5 x 13.0, faces 46, overhangs flatter
 gridfinity_drawer_2_scoop_pin_print: 9.0 x 8.7 x 3.5, faces 20, overhangs flatter than 45 deg: 0
 gridfinity_drawer_2_stop_test_case_front_print: 177.5 x 50.5 x 60.0, faces 29, overhangs flatter than 45 deg: 0
 gridfinity_drawer_2_stop_test_drawer_rear_print: 172.0 x 60.0 x 46.0, faces 226, overhangs flatter than 45 deg: 0
-gridfinity_drawer_2_all_parts.3mf: 4 plates: case (1), drawer 1 (1), scoops and pins (3), 12 Slot hook 1Us (12)
+gridfinity_drawer_2_all_parts.3mf: 4 plates: case (1), drawer 1 (1), scoops and pins (3), 6 Slot hook 2Us (6)

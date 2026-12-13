@@ -21,10 +21,10 @@ unit:
   bays: [2]                # given (Zeid, 2026-12-13: 1+1+1+1, 1+1+2+2, 1, 2, 3): the drawers from the top down, each 1 to 3 panel rows tall. One entry is a sleeve, more a cabinet with a shelf between drawers
   max_rows: 6              # assumed: tallest case offered; the wall load sums stop there and the case is 152 x 178 on the bed
   channels: null           # hook pocket columns: null = one at every seam between cells (6 on 7 cells), as the other Omniwall parts
-  hook_rows: null          # rows with a hook seat, counted from the top: null = panel.yaml's rule (top row up to 2 rows; top and bottom rows from 3 rows, Zeid 2026-10-31)
+  hook_rows: null          # rows with a hook seat, counted from the top: null = made for Slot hook 2Us (Zeid, 2026-12-13): one channel up to 2 rows; from 3 rows a seat on the top row, from 5 rows also on the last row but one (a 2U there fills the bottom two rows). A list picks Slot/Bridge hook 1U seats by hand, 2 rows apart or more, and no 2U fits then
   file_prefix: gridfinity_drawer
 
-hook_parts: null           # slot_hook_1u, bridge_hook_1u or slot_hook_2u: adds that many hooks to the 3MF on a plate of their own (as the other builders)
+hook_parts: null           # slot_hook_2u, slot_hook_1u or bridge_hook_1u: adds the hooks to the 3MF on a plate of their own (as the other builders). null = no hooks in the 3MF; the case is then checked on Slot hook 2Us (Zeid, 2026-12-13: "we should be relying on the 2u hook, not the 1u"), a 1-row sleeve on Slot hook 1Us (a 2U is 2 rows tall)
 
 gridfinity:
   pitch: 42.0              # spec: grid

@@ -62,7 +62,8 @@ def evaluate(kind, report, cfg=None, ok=True, error=""):
         if m:
             per = float(m.group(2)) / max(1, int(m.group(3)))
             what = f"{m.group(3)} {m.group(4)}s" if m.group(4) else f"{m.group(3)} hooks"
-            add(f"Hooks fit the {m.group(1)}", "ok" if per <= 0.2 else "fail",
+            limit = 0.4 if m.group(4) == "Slot hook 2U" else 0.2    # a 2U in a channel sits in two ridge pairs
+            add(f"Hooks fit the {m.group(1)}", "ok" if per <= limit else "fail",
                 f"{what}, {per:.2f} mm³ overlap each (the snap ridges)" if per > 0.001 else f"{what}, no overlap")
 
     # segmented pockets (hooks on chosen rows): the part goes straight on held up

@@ -77,9 +77,22 @@ hook_z0 = (pitch - panel["slot"]["length"] / 2) - hook["bar_bottom"] - edge
 hook_cols = pocket_columns(U["cells"], pitch, edge, U.get("channels"))
 hook_rows = [hook_z0 + r * pitch for r in range(ROWS)]
 HH = hook["height"]
-SEAT_R = seat_rows(dm, ROWS, U.get("hook_rows"))     # rows with a seat, from the bottom: top and bottom from 3 rows (segmented)
-SEGMENTED = len(SEAT_R) > 1
-HOOK_KIND = P.get("hook_parts") or ("slot_hook_1u" if SEGMENTED else "bridge_hook_1u")   # the hooks it is checked on (and printed with, when hook_parts names one)
+# The case hangs on Slot hook 2Us (Zeid, 2026-12-13: "we should be relying on the 2u hook, not the 1u").
+# 1 row: too short for a 2U (it is 2 rows tall), a 1U in a channel. 2 rows: one channel, a 2U in it.
+# From 3 rows: seats the hooks go into from the back (segmented), with windows a 2U's head fits:
+# the top row, and from 5 rows the last row but one, so a second 2U fills the bottom two rows.
+# unit.hook_rows picks 1U seats by hand instead (the other parts' rule, no room for a 2U's head).
+if U.get("hook_rows"):
+    SEAT_R = seat_rows(dm, ROWS, U["hook_rows"])     # rows with a seat, from the bottom
+    SEGMENTED, LONG_HEAD = len(SEAT_R) > 1, 0.0
+elif ROWS >= dm["segmented"]["min_rows"]:
+    SEAT_R, SEGMENTED, LONG_HEAD = seat_rows_2u(dm, ROWS), True, pitch
+else:
+    SEAT_R, SEGMENTED, LONG_HEAD = [ROWS - 1], False, 0.0
+TAKES_2U = ROWS >= 2 and (LONG_HEAD > 0 or not SEGMENTED)
+HOOK_KIND = P.get("hook_parts") or ("slot_hook_2u" if TAKES_2U else "slot_hook_1u")   # the hooks it is checked on (and printed with, when hook_parts names one)
+assert HOOK_KIND != "slot_hook_2u" or TAKES_2U, \
+    f"{ROWS} row{'s' * (ROWS > 1)} with hook rows {U.get('hook_rows')}: a Slot hook 2U is 2 rows tall and does not fit; set hook_parts to slot_hook_1u"
 seats = [hook_z0 + r * pitch + HH + pk["top_clearance"] for r in SEAT_R]   # hook tops, the top one first
 seat_z = seats[0]
 cx = dv["block_width"] / 2
@@ -275,9 +288,10 @@ def pocket(xc):
     """Pocket for one hook column, as the arc drawer housing's (the case prints on its back
     too): up to 2 rows one channel open at the bottom, seated on the top hook, with a ridge
     pair at every row and 45 deg gables on the spine channel and the pocket floor; from
-    3 rows a seat on the top and the bottom row (segmented, Zeid 2026-10-31)."""
+    3 rows seats the hooks go into from the back (segmented), their windows one pitch
+    longer for a Slot hook 2U's head (SEAT_R above)."""
     if SEGMENTED:
-        return Pos(xc - cx, 0, 0) * segmented_pocket_void(dm, seats, back=True, z_bottom=0.0)
+        return Pos(xc - cx, 0, 0) * segmented_pocket_void(dm, seats, back=True, z_bottom=0.0, long_head=LONG_HEAD)
     zl = -(seat_z - HH) - 1
     zt = HH + pk["top_clearance"]
     v = pocket_void(dm, HH, 0.0, zl)
@@ -333,11 +347,12 @@ def case():
 
 
 def hooks(kind=None, cols=None):
-    """The hooks the case hangs on: hook_parts' kind (when params.yaml names one), else a Slot
-    hook 1U on each seat of a segmented case and a Bridge hook 1U in every row of the others."""
+    """The hooks the case hangs on: hook_parts' kind (when params.yaml names one), else Slot
+    hook 2Us (a Slot hook 1U on a 1-row case): one on each seat of a segmented case; in a
+    channel one in every row, a 2U taking two."""
     kind = kind or HOOK_KIND
-    return placed_hooks(panel, ROOT, kind, hook_cols if cols is None else cols,
-                        hook_tops(kind, seats, [z + HH for z in hook_rows[:SEAT_R[0] + 1]]), cx)
+    tops = list(seats) if SEGMENTED else hook_tops(kind, seats, [z + HH for z in hook_rows[:SEAT_R[0] + 1]])
+    return placed_hooks(panel, ROOT, kind, hook_cols if cols is None else cols, tops, cx)
 
 
 def bin_standin(units, lip=True):
@@ -423,7 +438,8 @@ log(f"hooks vs case: {sum(overlap(c, k) for k in hks):.3f} mm3 total over {len(h
     + f" (ridges reach {pk['ridge']['height'] - pk['side_clearance']:.3f} past the hook flank into its {dv['notch']['depth']} notches: a small overlap is expected)")
 if SEGMENTED:
     back = c & Pos(hook_cols[0], (yf + 3) / 2, H / 2) * Box(20, yf + 3, H + 2)
-    for l in segmented_lines(dm, back, [("Slot hook 1U", hooks("slot_hook_1u", hook_cols[:1])), ("Bridge hook 1U", hooks("bridge_hook_1u", hook_cols[:1]))]):
+    kinds = (["slot_hook_2u"] if LONG_HEAD else []) + ["slot_hook_1u", "bridge_hook_1u"]
+    for l in segmented_lines(dm, back, [(HOOK_NAMES[k], hooks(k, hook_cols[:1])) for k in kinds]):
         log(l)
 
 # ---------------------------------------------------------------- the drawers, one of each height
@@ -570,7 +586,7 @@ for k in range(0, N, PER_PLATE):
                  (f"pin {n}b", Pos(xa + sw + 2 * gap + 1.5 * pw, y, 0) * centred(pnp))]
     plates.append(("scoops and pins" + (f" {k // PER_PLATE + 1}" if N > PER_PLATE else ""), objs))
 if P.get("hook_parts"):                              # the hooks as parts, when params.yaml asks
-    plates.append(hook_plate(panel, ROOT, HOOK_KIND, hook_count(HOOK_KIND, hook_cols, SEAT_R)))
+    plates.append(hook_plate(panel, ROOT, HOOK_KIND, len(hks)))
 for pname, pobjs in plates:                          # Bambu Studio silently drops objects that are off the plate
     bbs = [o[1].bounding_box() for o in pobjs]
     span = (max(b.max.X for b in bbs) - min(b.min.X for b in bbs), max(b.max.Y for b in bbs) - min(b.min.Y for b in bbs))

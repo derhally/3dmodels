@@ -108,6 +108,7 @@ dovetail_mount:
     window: 22.6            # full-width opening under the lips the head goes in by (3.1 of aim up and down at the push height); none under the lowest seat, whose pocket is open at the part's bottom
     push: 16.7              # how high the part is held going on, then pushed down: 0.4 more than the lips
     rows_apart: 2           # seats in a column at least this many rows apart (lips + window + a wall); the rows between stay empty
+    rows_apart_2u: 3        # derived: the same for seats that take a Slot hook 2U. Its head runs one row on below the seat, so the window is one pitch longer (lips 16.3 + window 48.0 + the same 10.9 wall and 1.0 notch = 3 rows)
     # Hooks are identical (symmetric dovetail), so no mirrored pair is needed.
 
 # Slot hook 1U: Zeid's 1u hook, measured from their Shapr3D model
