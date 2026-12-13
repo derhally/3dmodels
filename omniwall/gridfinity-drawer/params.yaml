@@ -56,6 +56,7 @@ drawer:
   wall: 2.0                # as the arc drawer: side walls
   rear_wall: 2.0           # as the arc drawer
   front_thickness: 6.0     # as the arc drawer: takes the scoop's 2 mm recess and the pin heads
+  handle: scoop            # scoop = the arc drawer's scoop on snap pins, its back plate in a 2 mm recess in the front; u = a curved U handle on a flat front with no recess (Zeid, 2026-12-13: "can you add a differnet handle that is a curved U shape, would be nice if the drawer didn't have the inset"), settings in u_handle:
   floor: gridfinity        # gridfinity = the baseplate moulded into the floor; flat = a plain flat floor for loose parts (Zeid, 2026-12-13: "is there a way to turn off the gridfinity base on drawers?"). The flat floor is 3.5 thick (derived: the stop groove 1.2, its 45 deg gable 1.5, floor_skin), 1.75 lower than the baseplate's ridge tops. Width, depth and stop are the same, so either drawer fits either case
   floor_skin: 0.8          # assumed: solid floor under the baseplate pockets (4 layers)
   wall_drop: 2.0           # derived: side walls this far below the drawer's top in front of rear_full, so they pass under the roof's front edge when the front is lifted 2 deg (needs 1.5)
@@ -84,6 +85,19 @@ load:                      # build.py's rough wall load sum (report.txt); nothin
 fit_test:                  # the stop test: print these two first (test-prints/, git-ignored)
   case_front: 60.0         # assumed: front part of the lowest bay, with its bumps and the roof relief
   drawer_rear: 60.0        # assumed: rear part of that bay's drawer, with the teeth (34.5 from the rear) and the full-height rear
+
+u_handle:                  # drawer.handle: u. A bar bent into a U seen from above, its two legs' ends on the flat front, held by the arc drawer plate handle's snap pins (pin C) in the plate handle's sockets; values here go on top of ../arc-drawer/params.yaml handle:. ../arc-drawer/handle_geometry.py u_handle_part
+  # It prints on its top, lying flat: the layers run along the bar and the legs, and the sockets lie sideways as teardrops.
+  boss_x: 32.0             # assumed: leg and pin centres either side of the middle; 55 clear between the legs at the front, the handle 73 wide
+  thick: 9.0               # assumed: the bar and the legs, seen from above: the socket's 6.8 chamber + 1.1 walls (the scoop's socket tubes have 1.0)
+  boss_height: 12.7        # = handle.boss_height: its height, which the socket's teardrop needs (2.2 of wall under its point)
+  clear: 13.0              # assumed: front to the bar's inside. Zeid's finger is 8.8 thick; the 10 mm plate handle test "reached out too far" (2026-10-19), so the bar ends 22 out (scoop 11, plate handle 14.1)
+  leg: 6.0                 # assumed: each leg runs straight out this far before it turns, so the socket (5.5 deep) keeps its walls
+  corner: null             # the outside corner radius; null = as round as the legs allow (16: the corners are quarter circles and 41 of the bar is straight). A smaller value makes a squarer U
+  corner_inside_min: 2.0   # assumed: the inside corner is the outside one less `thick`, and never sharper than this
+  below_top: 4.0           # assumed: its top below the front's top, the same on every drawer, so it sits in the middle of a 1-row front (21.07 tall) and a label holder fits under it from 2 rows up
+  top_chamfer: 0.8         # assumed: 45 deg round its top, which is on the bed as printed
+  round: 1.2               # assumed: rounds its bottom edges (the upper ones as printed)
 
 sides:                     # hexagon cut-outs through the case's two side walls (Zeid, 2026-12-13: "can we make the sides a hexagon pattern?"). The drawers stay closed
   pattern: bays            # given (Zeid picked "A. A hexagon field per bay" on a card, 2026-12-13). none = solid walls; bays = a field of hexagons beside each drawer bay, the wall solid where a shelf, the roof or the floor joins it; whole = one honeycomb over the whole side (it cuts into about half of each shelf joint)

@@ -360,6 +360,14 @@ types:
           - {id: gridfinity, label: Gridfinity base}
           - {id: flat, label: Flat, set: {drawer: {floor: flat}}, in_name: _flat}   # Zeid, 2026-12-13
         note: Gridfinity base moulds the baseplate into every drawer floor. Flat leaves a plain 3.5 mm floor for loose parts, 1.75 mm lower than the baseplate. Both kinds of drawer fit the same case, so a cabinet can mix them (build it once each way and print the drawers you want from each).
+      - id: handle
+        label: Handle
+        kind: choice
+        default: scoop
+        choices:    # Zeid, 2026-12-13: "can you add a differnet handle that is a curved U shape, would be nice if the drawer didn't have the inset"
+          - {id: scoop, label: Scoop}
+          - {id: u, label: Curved U handle, set: {drawer: {handle: u}}, in_name: _uhandle}
+        note: Scoop is the arc drawers' pull, its back plate set 2 mm into the drawer front. Curved U handle is a bar pull 73 mm wide that stands 22 mm out on a flat front with no inset. Both clip on with the same two snap pins from inside the drawer.
       - id: sides
         label: Side walls
         kind: choice

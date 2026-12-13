@@ -55,7 +55,13 @@ def export_step(shape, path):
 
 U, GF, BAY, DR, ST, FT = (P[k] for k in ("unit", "gridfinity", "bay", "drawer", "stop", "fit_test"))
 HS = ARC["housing"]                                  # the arc drawer housing's print-tested pocket, back plate and hull slot (it prints on its back too)
-PT = {**ARC["handle"], **ARC["scoop_pins"]}          # the arc drawer's scoop on snap pins
+assert DR["handle"] in ("scoop", "u"), f"drawer.handle {DR['handle']}: scoop or u"
+if DR["handle"] == "u":                              # the curved U handle on a flat front, on the arc drawer plate handle's pins and sockets
+    PT = {**ARC["handle"], **P["u_handle"], "kind": "u_handle"}
+    PT.update(width=2 * PT["boss_x"] + PT["thick"], height=PT["boss_height"])
+else:
+    PT = {**ARC["handle"], **ARC["scoop_pins"]}      # the arc drawer's scoop on snap pins, its back plate in a recess
+PULL = "handle" if DR["handle"] == "u" else "scoop"  # what the pull is called in names and in the report
 LB = ARC["label"]
 pitch = panel["pitch"]
 hook = panel["bridge_hook"]
@@ -254,7 +260,7 @@ def stop_groove(xc):
     return solid(g - tooth)
 
 
-LB_GAP = 8.0                                         # scoop's side to a label holder beside it
+LB_GAP = 8.0                                         # the pull's side to a label holder beside it
 NO_LABEL = []                                        # drawer heights whose front has no room for a label holder
 
 
@@ -282,7 +288,7 @@ def drawer(ht):
         d = solid(d + lab)
     d.label = "drawer"
     sc = Pos(xm, D, zh) * pull_part(PT)
-    sc.label = "scoop"
+    sc.label = PULL
     pin = handle_pin(PT, DR["front_thickness"] - PT.get("recess", 0), PT["barb"])
     pins = [Pos(xm + sx * PT["boss_x"], D - DR["front_thickness"], zh - PT["socket_down"]) * Rot(0, 90, 0) * pin for sx in (-1, 1)]
     return d, sc, pins
@@ -517,7 +523,7 @@ for rows, bh in KINDS:
     describe(d)
     DRAWERS[(rows, bh)] = (d, sc, pins)
     if f"{ht:.2f}" in NO_LABEL:
-        log(f"{tag}: no label holder (the scoop takes the front's height and there is no room beside it on a {x1 - x0:.0f} mm front)")
+        log(f"{tag}: no label holder (the {PULL} takes the front's height and there is no room beside it on a {x1 - x0:.0f} mm front)")
     zb = next(z for z, h_, r_ in BAYS if (r_, h_) == (rows, bh))
     # the bay this drawer rides in: the case round it, without the pockets behind the back plate
     probe = solid(c & box(-1, PLATE_T - 1, zb - 1.5, W + 1, D + 1, zb + bh + 1.5))
@@ -562,11 +568,11 @@ for a, b in zip(placed, placed[1:]):                 # a lifted drawer against t
     ang = max(ST["lift_check"][1:3])
     lifted = [Pos(0, 0, zb) * moved(Pos(0, 0, -zb) * d, TRAVEL + e, ang) for e in (0, 6, 20, 40)]
     above = Compound(children=[a[2], a[3]])
-    log(f"drawer {n} lifted {ang} deg and pulled out under drawer {a[0]} (closed, with its scoop and label holder): worst overlap "
+    log(f"drawer {n} lifted {ang} deg and pulled out under drawer {a[0]} (closed, with its {PULL} and label holder): worst overlap "
         f"{max(overlap(above, l_) for l_ in lifted):.3f} mm3")
 stacked = [(a[0], b[0], overlap(a[3], b[3]), a[3].distance_to(b[3])) for a, b in zip(placed, placed[1:])]
 if stacked:
-    log("scoops, one drawer over the next (overlap mm3, gap mm): " + ", ".join(f"{i} over {j}: {v:.3f}, {g:.1f}" for i, j, v, g in stacked))
+    log(f"{PULL}s, one drawer over the next (overlap mm3, gap mm): " + ", ".join(f"{i} over {j}: {v:.3f}, {g:.1f}" for i, j, v, g in stacked))
 
 # Wall load, as a rough sum (no measured hook strength yet): the pull on the top hook row
 # with every drawer loaded, closed, and with the tallest drawer out at its stop.
@@ -611,7 +617,7 @@ drawer_prints = {}
 for (rows, bh), (d, sc, pins) in DRAWERS.items():
     drawer_prints[(rows, bh)] = to_bed(Rot(0, 0, 180) * d)
     parts.append((drawer_prints[(rows, bh)], f"{NAME}_{rows}row_drawer_print", HERE / "print"))
-parts += [(scp, f"{NAME}_scoop_print", HERE / "print"), (pnp, f"{NAME}_scoop_pin_print", HERE / "print")]
+parts += [(scp, f"{NAME}_{PULL}_print", HERE / "print"), (pnp, f"{NAME}_{PULL}_pin_print", HERE / "print")]
 # The stop test: the front of the lowest bay and the rear of its drawer.
 zb, bh, rows = BAYS[0]
 z_top = H if N == 1 else zb + bh + SHELF
@@ -653,10 +659,10 @@ for k in range(0, N, PER_PLATE):
     for i, (n, rows, d, sc, pins) in enumerate(group):
         y = ((len(group) - 1) / 2 - i) * (sd + gap)
         xa = -row_w / 2
-        objs += [(f"scoop {n}", Pos(xa + sw / 2, y, 0) * centred(scp)),
+        objs += [(f"{PULL} {n}", Pos(xa + sw / 2, y, 0) * centred(scp)),
                  (f"pin {n}a", Pos(xa + sw + gap + pw / 2, y, 0) * centred(pnp)),
                  (f"pin {n}b", Pos(xa + sw + 2 * gap + 1.5 * pw, y, 0) * centred(pnp))]
-    plates.append(("scoops and pins" + (f" {k // PER_PLATE + 1}" if N > PER_PLATE else ""), objs))
+    plates.append((f"{PULL}s and pins" + (f" {k // PER_PLATE + 1}" if N > PER_PLATE else ""), objs))
 if P.get("hook_parts"):                              # the hooks as parts, when params.yaml asks
     plates += [hook_plate(panel, ROOT, k, len(hook_cols) * len(tops)) for k, tops in hook_sets()]
 for pname, pobjs in plates:                          # Bambu Studio silently drops objects that are off the plate

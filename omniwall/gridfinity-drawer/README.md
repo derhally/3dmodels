@@ -100,6 +100,21 @@ baseplate's ridge tops. Inside, to the top of the side walls: 15.58, 40.98 and
 66.38 mm in a cabinet's 1-, 2- and 3-row drawers. Width, depth and the stop do
 not change, so a flat drawer and a Gridfinity drawer fit the same case.
 
+## Handle
+
+`drawer.handle` (or "Handle" in the configurator) picks the pull (Zeid,
+2026-12-13). `scoop`, the default, is the arc drawer's scoop, its back plate
+set 2 mm into the drawer front. `u` is a curved U handle on a flat front with
+no inset: a bar 9 mm thick and 12.7 mm tall bent into a U seen from above,
+73 mm wide, standing 22 mm out with 13 mm clear behind it. Its two legs end on
+the front and hold the arc drawer plate handle's sockets, so it clips on with
+the same snap pins (pin C with its full-length neck) through the same two
+holes. It sits 4 mm under the front's top on every drawer, which is the middle
+of a 1-row front; the label holder goes beside it on a 1-row drawer and under
+it from 2 rows up. It prints lying flat on its top, so the layers run along
+the bar and the legs. `u_handle.corner` sets the outside corner radius (null =
+as round as fits, 16). Settings in `u_handle:`. Not printed yet.
+
 ## Hexagon side walls
 
 `sides.pattern` (or "Side walls" in the configurator) cuts hexagons through

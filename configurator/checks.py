@@ -143,7 +143,7 @@ def evaluate(kind, report, cfg=None, ok=True, error=""):
             else "lift the front " + " or ".join(sorted({f"{gf[k]['lift'][0]} to {gf[k]['lift'][1]} mm" for k in ks})) + " at the stop and pull")
         bare = [l.split(":")[0] for l in lines if re.match(r"\d-row drawer: no label holder", l)]
         if bare:
-            add("Label holder", "warn", "none on the " + " and ".join(bare) + ": its front has no room beside the scoop at this width")
+            add("Label holder", "warn", "none on the " + " and ".join(bare) + ": its front has no room beside the handle at this width")
         if any(gf[k].get("bins") for k in ks):
             add("Bins", "ok", "; ".join(f"{k}-row drawer: {gf[k]['bins'][0]}U with a lip, {gf[k]['bins'][1]}U without" for k in ks if gf[k].get("bins")))
         if any(gf[k].get("flat") for k in ks):
