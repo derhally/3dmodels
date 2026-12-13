@@ -6,7 +6,7 @@ Each check: {"label", "status": "ok" | "warn" | "fail", "detail"}.
 """
 import re
 
-TEST_PRINTS = ("coupon", "fit_test", "snap_test", "band")      # test-prints/ parts: not part of the model
+TEST_PRINTS = ("coupon", "fit_test", "snap_test", "stop_test", "band")      # test-prints/ parts: not part of the model
 
 
 def _nums(text):
@@ -104,6 +104,47 @@ def evaluate(kind, report, cfg=None, ok=True, error=""):
         hit = max((x for l in moves for x in _nums(l.split(":", 1)[1] if l.startswith(("closed", "open", "tilted", "pushed")) else l)), default=0)
         add("Drawer moves freely", "ok" if hit < 0.01 else "fail",
             "closed, open, tilted, along the arc and out: no overlap" if hit < 0.01 else f"overlaps {hit:.1f} mm³ somewhere on its path")
+    # Gridfinity drawers: each drawer height slides, stops and lifts out; bins and wall load for information
+    gf = {}
+    for l in lines:
+        m = re.match(r"(\d)-row drawer with the tallest bins in its back row, level, closed to the stop: worst overlap ([\d.]+) mm3", l)
+        if m:
+            gf.setdefault(m.group(1), {})["slide"] = float(m.group(2))
+        m = re.match(r"(\d)-row drawer pulled level .* least overlap with the bumps ([\d.]+) mm3; tipped .* pulled 0.3 past: ([\d.]+) mm3", l)
+        if m:
+            gf.setdefault(m.group(1), {})["stop"] = min(float(m.group(2)), float(m.group(3)))
+        m = re.match(r"(\d)-row drawer front lifted at the stop and pulled out .*; (does not come out|comes out lifted ([\d.]+) to ([\d.]+) deg, the front edge up ([\d.]+) to ([\d.]+) mm)", l)
+        if m:
+            gf.setdefault(m.group(1), {})["lift"] = (m.group(5), m.group(6)) if m.group(3) else None
+        m = re.match(r"(\d)-row drawer: .* takes bins (\d+)U with lip .* or (\d+)U without", l)
+        if m:
+            gf.setdefault(m.group(1), {})["bins"] = (m.group(2), m.group(3))
+    if gf:
+        ks = sorted(gf)
+        hit = max(gf[k].get("slide", 0) for k in ks)
+        add("Drawers slide freely", "ok" if hit < 0.01 else "fail",
+            "level from closed to the stop, with the tallest bins in the back row: no overlap" if hit < 0.01 else f"overlap {hit:.1f} mm³ on the way out")
+        hold = min(gf[k].get("stop", 0) for k in ks)
+        add("Stop holds", "ok" if hold > 0.5 else "fail",
+            "the floor bumps catch the drawer's teeth, level and tipped nose-down" if hold > 0.5 else "a drawer slides past its stop")
+        stuck = [k for k in ks if not gf[k].get("lift")]
+        add("Drawers lift out", "fail" if stuck else "ok",
+            ("stuck behind the stop: the " + ", ".join(f"{k}-row" for k in stuck) + " drawer") if stuck
+            else "lift the front " + " or ".join(sorted({f"{gf[k]['lift'][0]} to {gf[k]['lift'][1]} mm" for k in ks})) + " at the stop and pull")
+        add("Bins", "ok", "; ".join(f"{k}-row drawer: {gf[k]['bins'][0]}U with a lip, {gf[k]['bins'][1]}U without" for k in ks if gf[k].get("bins")))
+    over = [float(m.group(1)) for l in lines for m in [re.match(r"drawer \d+ lifted .* under drawer \d+ .*: worst overlap ([\d.]+) mm3", l)] if m]
+    if over:
+        add("Clears the drawer above", "ok" if max(over) < 0.01 else "fail",
+            "lifted out under the closed drawer above: no overlap" if max(over) < 0.01 else f"a lifted drawer meets the one above ({max(over):.1f} mm³)")
+    for l in lines:
+        m = re.match(r"wall load \(estimate, ([\d.]+) kg of contents per row of drawer height\): pull on each of the (\d+) top hooks "
+                     r"([\d.]+) N with every drawer closed, ([\d.]+) N with drawer \d+ open", l)
+        if m:
+            closed, opened = float(m.group(3)), float(m.group(4))
+            limit = cfg.get("hook_pull_caution", 50)
+            add("Wall load (estimate)", "ok" if opened <= limit else "warn",
+                f"about {closed:.0f} N on each of the {m.group(2)} top hooks with {m.group(1)} kg per row in every drawer, {opened:.0f} N with the tallest drawer "
+                f"open" + ("" if opened <= limit else f". Over {limit} N: load it lightly or hang it under other parts. No hook has been pull-tested yet"))
     for l in lines:
         if l.startswith("drawer of the unit above"):
             hits = re.findall(r"(\w+(?: [\d.]+)?): ([\d.]+), [\d.]+", l.split("):", 1)[1])

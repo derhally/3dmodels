@@ -21,6 +21,7 @@ const ICONS = {
   'lean-bin': '<path d="M6 30V6h7l21 13-12 11z"/><path d="M11 13l17 10" class="ins"/>',
   'tray': '<path d="M6 30V18h4c5 0 5 7 10 7h14v5z"/>',
   'arc-drawer': '<path d="M6 30V6h28v24z"/><path d="M10 10h20v16H10z" class="ins"/>',
+  'gridfinity-drawer': '<path d="M6 32V4h30v28z"/><path d="M6 11h30M6 18h30" /><path d="M10 26h6m3 0h6m3 0h6" class="ins"/>',
 };
 const icon = (k) => `<svg viewBox="0 0 40 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
   <path d="M3 3v30" stroke-width="3" opacity=".35"/>${ICONS[k] || ''}</svg>`.replace('class="ins"', 'class="ins" stroke="#e07b2a"');
@@ -34,10 +35,10 @@ const lo = (f, v) => num(f.min, v), hi = (f, v) => num(f.max, v);
 const unitFor = (f, x) => (x === 1 && /s$/.test(f.unit || '') ? f.unit.slice(0, -1) : f.unit || '');   // 1 channel, 2 channels
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const allowedAt = (f, v, y) => !f.allowed || cond(f.allowed, { ...v, [f.id]: y });
-function nearestAllowed(f, v) {        // the closest value in range that meets `allowed`, the larger one first (as configure.py)
+function nearestAllowed(f, v) {        // the closest value in range that meets `allowed`, the larger one first; the minimum when none does (as configure.py)
   const [a, b, x] = [lo(f, v), hi(f, v), v[f.id]];
   for (let d = 1; d <= b - a; d++) for (const y of [x + d, x - d]) if (y >= a && y <= b && allowedAt(f, v, y)) return y;
-  return x;
+  return a;
 }
 // the next allowed value from x in direction `by`, or null at the end of the range
 function stepFrom(f, v, by) {
@@ -135,9 +136,11 @@ function renderFields() {
   }
   $('fields').innerHTML = h;
   const t = TYPES[state.kind];
-  const w = (v.cells * 25.4 - 0.3).toFixed(1);       // every Omniwall part: cells x pitch - 0.3, so they tile
-  const hgt = v.rows != null ? (v.rows * 25.4 - 0.3).toFixed(1) : '25.1';
-  $('summary').textContent = `${t.name}: ${w} wide × ${hgt} tall × ${v.depth} deep (mm)` + (isTested(state.kind, v) ? ' · a size on main' : '');
+  const sz = t.size || {};                           // a type without cells, rows or depth fields gives them here (options.yaml)
+  const [cells, rows, depth] = ['cells', 'rows', 'depth'].map((k) => (sz[k] != null ? num(sz[k], v) : v[k]));
+  const w = (cells * 25.4 - 0.3).toFixed(1);         // every Omniwall part: cells x pitch - 0.3, so they tile
+  const hgt = rows != null ? (rows * 25.4 - 0.3).toFixed(1) : '25.1';
+  $('summary').textContent = `${t.name}: ${w} wide × ${hgt} tall × ${depth} deep (mm)` + (isTested(state.kind, v) ? ' · a size on main' : '');
 }
 function setValue(k, x) {
   const before = values(), next = { ...before, [k]: x };

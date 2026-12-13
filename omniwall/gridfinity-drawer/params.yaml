@@ -11,10 +11,20 @@
 # side is one case wall (2.4), the sliding gap (0.35) and the drawer wall (2.0).
 # Other pairs: 4 cells / 2 units (8.65 per side), 9 / 5 (9.15), 12 / 7 (5.25).
 
+# This file holds the shared values. Each size is a folder (1, 2, 3, 1-1-1-1,
+# 1-1-2-2) whose params.yaml sets unit.bays and overrides anything else, section
+# by section, as in the arc drawer:  build.py <size folder>
+
 unit:
   cells: 7                 # derived: best match for 4 Gridfinity units (see above)
   gap: 0.3                 # as the arc drawer: width = cells x pitch - gap, so units tile
+  bays: [2]                # given (Zeid, 2026-12-13: 1+1+1+1, 1+1+2+2, 1, 2, 3): the drawers from the top down, each 1 to 3 panel rows tall. One entry is a sleeve, more a cabinet with a shelf between drawers
+  max_rows: 6              # assumed: tallest case offered; the wall load sums stop there and the case is 152 x 178 on the bed
+  channels: null           # hook pocket columns: null = one at every seam between cells (6 on 7 cells), as the other Omniwall parts
+  hook_rows: null          # rows with a hook seat, counted from the top: null = panel.yaml's rule (top row up to 2 rows; top and bottom rows from 3 rows, Zeid 2026-10-31)
   file_prefix: gridfinity_drawer
+
+hook_parts: null           # slot_hook_1u, bridge_hook_1u or slot_hook_2u: adds that many hooks to the 3MF on a plate of their own (as the other builders)
 
 gridfinity:
   pitch: 42.0              # spec: grid
@@ -33,6 +43,8 @@ gridfinity:
 bay:                       # the space a drawer slides in; the case (sleeve or cabinet) is built round it
   side: 2.4                # assumed: case side wall (5 to 6 wall lines); no track groove in it, so it can be thinner than the arc drawer's 3.2
   cut: 2.55                # assumed: bay height = rows x pitch - cut (cabinet with 1.6 shelves: 2 x 25.4 - 2.55 = 48.25 takes 6U bins with a lip)
+  shelf: 1.6               # assumed: fixed shelf between two bays (4 wall lines; it stands upright as the case prints). What the cuts leave over goes into the roof and the floor, half each: 1.6 with 2 drawers, 2.075 with 3, 2.55 with 4
+  sleeve_wall: 2.0         # assumed: roof and floor of a case with one drawer (the cabinet rule would leave 1.125). Its bay is rows x pitch - 4.3, so a sleeve's drawer is 1.75 lower than a cabinet's and the two do not swap
   back_clearance: 0.5      # as the arc drawer: closed drawer back to the back plate
   roof_relief_height: 0.8  # assumed: the roof's underside rises this much toward its front edge...
   roof_relief_length: 24.0 # ...over this length, so the tallest bins in the back row (1.05 under the roof) clear it when the front is lifted to take the drawer out. It ends 11 in front of where the open drawer's rear bears on the roof
@@ -58,4 +70,19 @@ stop:                      # floor stop: bumps on the bay floor, grooves with a 
   groove_width: 3.0        # assumed: groove under each inner Gridfinity ridge line (the ridge above it is 4.3 wide)
   groove_depth: 1.2        # assumed: 0.2 over the bump; its ceiling is a 45 deg gable so it prints on the bed without a bridge
   groove_past_bump: 1.0    # assumed: groove's closed front end beyond the bump's front, drawer closed
+  lift_check: [1.8, 2.0, 2.2, 2.5]   # the lift angles (deg) build.py tries when it takes each drawer out past the bumps
   tooth_length: 3.0        # assumed: full-depth length of each tooth behind its V notch; a 45 deg ramp behind it lets the drawer ride over the bumps going in
+
+load:                      # build.py's rough wall load sum (report.txt); nothing here changes the model
+  contents_per_row: 1.5    # assumed: kg of contents per panel row of drawer height (small metal parts half filling the bins)
+  density: 1.27            # PETG, g/cm3
+  solid_share: 0.8         # assumed: printed weight over solid weight (thin walls print solid, the back plate and front plates at 15 % infill)
+  top_arm: 12.0            # assumed: in the top row, a hook holds the panel this far above that row's bottom edge; the loaded case turns on its bottom back edge, so the top hooks' arm is (rows - 1) x pitch + this
+
+fit_test:                  # the stop test: print these two first (test-prints/, git-ignored)
+  case_front: 60.0         # assumed: front part of the lowest bay, with its bumps and the roof relief
+  drawer_rear: 60.0        # assumed: rear part of that bay's drawer, with the teeth (34.5 from the rear) and the full-height rear
+
+print:                     # Bambu Studio settings on top of the shared template (bambu/project_settings.config)
+  case: {wall_loops: 3}    # assumed: as the tool bins and the 8-cell shelf: the 2.4 side walls print as wall lines only, and it hangs loaded
+  drawer: {wall_loops: 3}  # assumed: the 2.0 walls print as wall lines only

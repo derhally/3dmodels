@@ -24,6 +24,8 @@
 #             value lists the picked rows from the top ("1-3"), `set` gets them
 #             as a list, and default auto is panel.yaml's dovetail_mount.segmented
 #             rule (top and bottom rows from min_rows tall, rows_apart apart).
+#   names     extra parts for `prefix`, each an "= expression" of the fields (worked out in Python only)
+#   size      cells, rows and depth for the page's summary line, when the type has no such fields (numbers or "= expressions")
 #   always    sets for every build, each with an optional `when`
 #   checks    what the report must show (configurator/checks.py)
 #   tested    the sizes on main (field values), so the page can say which are print-tested
@@ -294,3 +296,68 @@ types:
       - {cells: 4, rows: 2, depth: 65}
       - {cells: 5, rows: 2, depth: 65}
       - {cells: 3, rows: 2, depth: 90}
+
+  gridfinity-drawer:
+    name: Gridfinity drawer
+    blurb: Deep drawers with a Gridfinity floor, one in a sleeve or several in a cabinet
+    builder: omniwall/gridfinity-drawer
+    prefix: gridfinity_drawer_{bays}
+    names:                   # for the file names, worked out in Python only (configure.py): the drawers from the top down, as the size folders (1-1-2-2)
+      bays: "= '-'.join((['1'] * ones + ['2'] * twos + ['3'] * threes) if order == 'tall-bottom' else (['3'] * threes + ['2'] * twos + ['1'] * ones))"
+    size:                    # for the page's summary line: this type has no cells, rows or depth field
+      cells: 7               # 4 Gridfinity units across (omniwall/gridfinity-drawer/params.yaml)
+      rows: "= ones + 2 * twos + 3 * threes"
+      depth: 228.6           # 5 Gridfinity units deep
+    fields:
+      - id: ones
+        label: 1-row drawers
+        kind: int
+        min: 0
+        max: 6
+        default: 2
+        unit: drawers
+        allowed: "(ones + 2 * twos + 3 * threes <= 6) & (ones + twos + threes >= 1)"   # the case goes to 6 rows (unit.max_rows) and holds at least one drawer
+        note: 22 mm tall inside a cabinet. Takes 2U bins with a lip or 3U without.
+      - id: twos
+        label: 2-row drawers
+        kind: int
+        min: 0
+        max: 3
+        default: 2
+        unit: drawers
+        allowed: "(ones + 2 * twos + 3 * threes <= 6) & (ones + twos + threes >= 1)"
+        note: 48 mm tall inside a cabinet. Takes 6U bins with a lip.
+      - id: threes
+        label: 3-row drawers
+        kind: int
+        min: 0
+        max: 2
+        default: 0
+        unit: drawers
+        allowed: "(ones + 2 * twos + 3 * threes <= 6) & (ones + twos + threes >= 1)"
+        note: 73 mm tall inside a cabinet. Takes 9U bins with a lip or 10U without. The case can be 6 rows tall in all, so the three counts limit each other. One drawer alone makes a sleeve, whose drawer is 1.75 mm lower than a cabinet's.
+      - id: order
+        label: Tall drawers
+        kind: choice
+        default: tall-bottom
+        choices:
+          - {id: tall-bottom, label: At the bottom, set: {unit: {bays: "= [1] * ones + [2] * twos + [3] * threes"}}}
+          - {id: tall-top, label: At the top, set: {unit: {bays: "= [3] * threes + [2] * twos + [1] * ones"}}}
+      - id: hook_parts
+        label: Hooks
+        kind: choice
+        default: slot_hook_1u
+        choices:
+          - {id: slot_hook_1u, label: Slot hook 1U, set: {hook_parts: slot_hook_1u}, in_name: _slot1u}
+          - {id: bridge_hook_1u, label: Bridge hook 1U, set: {hook_parts: bridge_hook_1u}, in_name: _bridge1u}
+          - {id: none, label: None}
+        note: The hooks it hangs on, added to the 3MF as separate parts on a plate of their own, with the hooks' print settings (0.12 mm layers, 5 walls). From 3 rows tall the case sits on hooks in its top and bottom rows; shorter ones take a hook in every row.
+    checks:
+      expected_flat_z: [11.1]  # the hull slot's 0.4 wide roof, as on the arc drawer housing
+      hook_pull_caution: 50    # assumed: a pull per top hook (N, build.py's rough wall load sum) over this shows as a caution; no hook has been pull-tested yet
+    tested:                  # the size folders: 1, 2, 3, 1-1-1-1, 1-1-2-2 (built and CAD-checked 2026-12-13; not printed yet)
+      - {ones: 1, twos: 0, threes: 0}
+      - {ones: 0, twos: 1, threes: 0}
+      - {ones: 0, twos: 0, threes: 1}
+      - {ones: 4, twos: 0, threes: 0}
+      - {ones: 2, twos: 2, threes: 0, order: tall-bottom}

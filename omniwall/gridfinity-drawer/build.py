@@ -1,11 +1,20 @@
-# Omniwall deep Gridfinity drawer: the drawer for one bay height, and a stand-in
-# bay (floor with its stop bumps, walls, roof) to check how it slides, stops and
-# lifts out. The case (sleeve or cabinet) with its hook pockets is built round
-# the same bay. Run it from this folder with a plain build123d Python:
-#     uv run --no-project --python 3.12 --with build123d --with pyyaml python build.py <rows>
-# rows = drawer height in panel rows (1, 2 or 3). Writes <rows>-row/step, print and report.txt.
-# Coordinates: x across from the case's left outer face, y out from the panel
-# face, z up from the bay floor.
+# Omniwall deep Gridfinity drawer: a case with one drawer (a sleeve) or several
+# on fixed shelves (a cabinet), and a drawer for each bay. The drawers do not
+# tilt; a Gridfinity baseplate is moulded into each drawer floor. Hook pockets
+# come from ../hook_geometry.py and ../panel.yaml, the scoop pull, its pins and
+# the label holder from ../arc-drawer. Run it from this folder with a plain
+# build123d Python:
+#     uv run --no-project --python 3.12 --with build123d --with pyyaml python build.py <size folder>
+# params.yaml here holds the shared values; each size is a folder (such as
+# 1-1-2-2) whose params.yaml sets unit.bays, the drawers from the top down, and
+# overrides anything else section by section, key by key.
+# It writes the size folder's step/ (the assembly), print/ (STEP and STL per
+# part, one all-parts 3MF), test-prints/ (the stop test) and report.txt, and
+# leaves the closed assembly in `result`.
+# Case coordinates: x across from the left outer face, y out from the panel
+# face (the case's back face at y = 0), z up from the case's bottom edge.
+# A drawer is built with z up from its own bay's floor and moved up to it.
+import copy
 import math
 import sys
 from pathlib import Path
@@ -13,31 +22,98 @@ from pathlib import Path
 import yaml
 from build123d import *  # noqa: F403
 
-SRC = Path(__file__).resolve().parent
+SRC = Path(__file__).resolve().parent                # this folder: the shared params.yaml
 ROOT = SRC.parent
-ROWS = int(sys.argv[1]) if len(sys.argv) > 1 else 2
-HERE = SRC / f"{ROWS}-row"
-P = yaml.safe_load((SRC / "params.yaml").read_text())
-ARC = yaml.safe_load((ROOT / "arc-drawer" / "params.yaml").read_text())   # scoop pull, snap pins, label holder
-panel = yaml.safe_load((ROOT / "panel.yaml").read_text())
-exec((ROOT / "arc-drawer" / "handle_geometry.py").read_text())
+if len(sys.argv) < 2:
+    sys.exit("usage: build.py <size folder>, one of: " + ", ".join(sorted(p.parent.name for p in SRC.glob("*/params.yaml"))))
+HERE = SRC / sys.argv[1]                             # size folder: its params and outputs
+P = yaml.safe_load((SRC / "params.yaml").read_text(encoding="utf-8"))
+for k, v in yaml.safe_load((HERE / "params.yaml").read_text(encoding="utf-8")).items():
+    if isinstance(v, dict) and isinstance(P.get(k), dict):
+        P[k].update(v)
+    else:
+        P[k] = v
+ARC = yaml.safe_load((ROOT / "arc-drawer" / "params.yaml").read_text(encoding="utf-8"))   # housing pocket, hull slot, scoop pull, snap pins, label holder
+panel = yaml.safe_load((ROOT / "panel.yaml").read_text(encoding="utf-8"))
+exec((ROOT / "hook_geometry.py").read_text(encoding="utf-8"))
+exec((ROOT.parent / "bambu" / "bambu_project.py").read_text(encoding="utf-8"))
+TEMPLATE = ROOT.parent / "bambu" / "project_settings.config"   # printer, filament, process as saved from Bambu Studio
+exec((ROOT / "arc-drawer" / "handle_geometry.py").read_text(encoding="utf-8"))
 
-U, GF, BAY, DR, ST = (P[k] for k in ("unit", "gridfinity", "bay", "drawer", "stop"))
+_export_step = export_step
+
+
+def export_step(shape, path):
+    """build123d 0.13 refuses to write some labelled shapes to STEP; retry as a plain solid."""
+    try:
+        return _export_step(shape, path)
+    except RuntimeError:
+        return _export_step(Solid(shape.wrapped), path)
+
+
+U, GF, BAY, DR, ST, FT = (P[k] for k in ("unit", "gridfinity", "bay", "drawer", "stop", "fit_test"))
+HS = ARC["housing"]                                  # the arc drawer housing's print-tested pocket, back plate and hull slot (it prints on its back too)
 PT = {**ARC["handle"], **ARC["scoop_pins"]}          # the arc drawer's scoop on snap pins
 LB = ARC["label"]
-NAME = f"{U['file_prefix']}_{ROWS}row"
 pitch = panel["pitch"]
+hook = panel["bridge_hook"]
+dm = copy.deepcopy(panel["dovetail_mount"])
+dv, pk = dm["dovetail"], dm["pocket"]
+pk["spine_clearance"] = HS["pocket"]["spine_clearance"]
+pk["flank_gap"] = HS["pocket"]["flank_gap"]
+pk["ridge"]["height"] = HS["pocket"]["ridge_height"]
 
+BAYS_ROWS = [int(r) for r in U["bays"]]              # drawer heights in panel rows, from the top down
+assert BAYS_ROWS and all(1 <= r <= 3 for r in BAYS_ROWS), f"bays {U['bays']}: each drawer is 1 to 3 rows tall"
+ROWS = sum(BAYS_ROWS)                                # the case's height in panel rows
+assert ROWS <= U["max_rows"], f"bays {U['bays']}: {ROWS} rows, over the {U['max_rows']} this builder goes to"
+NAME = U["file_prefix"]                              # start of every output file name
 W = U["cells"] * pitch - U["gap"]                    # case width
-BAY_H = ROWS * pitch - BAY["cut"]                    # bay floor to roof
-PLATE_T = 10.2                                       # back plate (hook pockets); the case build derives it from the pocket
+H = ROWS * pitch - U["gap"]                          # case height
+edge = U["gap"] / 2                                  # the case's inset from its nominal cells on every side
+
+# Hook pockets, as the arc drawer housing's.
+hook_z0 = (pitch - panel["slot"]["length"] / 2) - hook["bar_bottom"] - edge
+hook_cols = pocket_columns(U["cells"], pitch, edge, U.get("channels"))
+hook_rows = [hook_z0 + r * pitch for r in range(ROWS)]
+HH = hook["height"]
+SEAT_R = seat_rows(dm, ROWS, U.get("hook_rows"))     # rows with a seat, from the bottom: top and bottom from 3 rows (segmented)
+SEGMENTED = len(SEAT_R) > 1
+HOOK_KIND = P.get("hook_parts") or ("slot_hook_1u" if SEGMENTED else "bridge_hook_1u")   # the hooks it is checked on (and printed with, when hook_parts names one)
+seats = [hook_z0 + r * pitch + HH + pk["top_clearance"] for r in SEAT_R]   # hook tops, the top one first
+seat_z = seats[0]
+cx = dv["block_width"] / 2
+hh = dv["head_width"] / 2 + pk["side_clearance"]     # half width of the pocket's head slot
+bw = dv["block_width"] / 2 + pk["side_clearance"]    # half width of the spine channel
+yb = dv["block_depth"] + pk["spine_clearance"]       # back of the lips
+yf = dv["block_depth"] + dv["depth"] + pk["depth_clearance"]   # pocket floor (at its edges)
+PLATE_T = yf + hh + HS["back_front_wall"]            # back plate: the pocket floor's gable rises hh at its centre
+
+# Bays, from the bottom up: (floor z, height, rows). A sleeve keeps a thicker roof
+# and floor; in a cabinet every bay is rows x pitch - cut and what is left over
+# after the shelves is split between the roof and the floor.
+N = len(BAYS_ROWS)
+SHELF = BAY["shelf"]
+if N == 1:
+    SLAB = BAY["sleeve_wall"]
+    bay_h = lambda rows: H - 2 * SLAB
+else:
+    bay_h = lambda rows: rows * pitch - BAY["cut"]
+    SLAB = (H - sum(bay_h(r) for r in BAYS_ROWS) - (N - 1) * SHELF) / 2
+assert SLAB >= 1.2, f"roof and floor {SLAB:.2f}: too thin"
+BAYS, _z = [], SLAB
+for rows in reversed(BAYS_ROWS):
+    BAYS.append((_z, bay_h(rows), rows))
+    _z += bay_h(rows) + SHELF
+assert abs(_z - SHELF + SLAB - H) < 1e-6
+KINDS = sorted({(rows, bh) for _, bh, rows in BAYS})  # the different drawers: (rows, bay height)
+
 x0, x1 = BAY["side"] + DR["side_clearance"], W - BAY["side"] - DR["side_clearance"]
 y_back = PLATE_T + BAY["back_clearance"]             # closed drawer's rear face
 GX, GY = GF["across"] * GF["pitch"], GF["deep"] * GF["pitch"]
 gx0, gy0 = x0 + DR["wall"], y_back + DR["rear_wall"]  # grid origin (rear left corner)
 y_plate = gy0 + GY                                   # back of the front plate
 D = y_plate + DR["front_thickness"]                  # case depth = drawer front face, closed
-HT = BAY_H - DR["top_gap"]                           # drawer height
 PROF = GF["bottom_chamfer"] + GF["straight"] + GF["top_chamfer"] - GF["ridge_flat"] / 2   # baseplate profile height
 z_grid = DR["floor_skin"] + PROF                     # top of the ridges
 TRAVEL = D - y_back - ST["inside"]                   # pull to the stop
@@ -55,7 +131,7 @@ def box(xa, ya, za, xb, yb, zb):
     return Pos(xa, ya, za) * Box(xb - xa, yb - ya, zb - za, align=Align.MIN)
 
 
-def pocket():
+def grid_pocket():
     """One baseplate pocket, centred on (0, 0), its flat bottom at z = 0: 45 deg, straight, 45 deg."""
     a0, r0 = GF["pocket_bottom"], GF["corner_radius"] - GF["top_chamfer"] - GF["bottom_chamfer"]
     z1, z2 = GF["bottom_chamfer"], GF["bottom_chamfer"] + GF["straight"]
@@ -68,20 +144,41 @@ def pocket():
     return solid(low + mid + top)
 
 
-def body():
-    """Walls, front plate and the floor with its baseplate pockets."""
-    b = box(x0, y_back, 0, x1, D, HT)
-    b -= box(gx0, gy0, z_grid, gx0 + GX, y_plate, HT + 1)
-    pk = pocket()
-    cells = [Pos(gx0 + (i + 0.5) * GF["pitch"], gy0 + (j + 0.5) * GF["pitch"], DR["floor_skin"]) * pk
-             for i in range(GF["across"]) for j in range(GF["deep"])]
-    for c in cells:
-        b -= c
+_FLOOR = []
+
+
+def floor_block():
+    """The bottom of every drawer up to the ridge tops, built once: floor skin, baseplate pockets,
+    the stop grooves with their teeth and the 45 deg bed chamfers."""
+    if _FLOOR:
+        return _FLOOR[0]
+    b = box(x0, y_back, 0, x1, D, z_grid)
+    pkt = grid_pocket()
+    for i in range(GF["across"]):
+        for j in range(GF["deep"]):
+            b -= Pos(gx0 + (i + 0.5) * GF["pitch"], gy0 + (j + 0.5) * GF["pitch"], DR["floor_skin"]) * pkt
+    c = DR["bed_chamfer"]                           # 45 deg on the outside bottom edges
+    for xa, sx in ((x0, 1), (x1, -1)):
+        tri = Polygon((xa - sx, -1), (xa + sx * c, -0.001), (xa, c), (xa - sx, c), align=None)
+        b -= extrude(Plane.XZ.offset(-(y_back - 1)) * tri, -(D - y_back + 2))
+    for ya, sy, c in ((y_back, 1, c), (D, -1, min(c, LB["bottom_clear"]))):   # the front one stops under the label holder's rail
+        tri = Polygon((ya - sy, -1), (ya + sy * c, -0.001), (ya, c), (ya - sy, c), align=None)
+        b -= extrude(Plane.YZ.offset(x0 - 1) * tri, x1 - x0 + 2, dir=(1, 0, 0))
+    for xc in RIDGES:
+        b -= stop_groove(xc)
+    _FLOOR.append(solid(b))
+    return _FLOOR[0]
+
+
+def body(ht):
+    """A drawer `ht` tall: the floor block, the walls and the front plate."""
+    e = 0.01
+    b = box(x0, y_back, z_grid - e, x1, D, ht) - box(gx0, gy0, z_grid - 2 * e, gx0 + GX, y_plate, ht + 1)
     # side walls lower than the roof in front of the full-height rear part, with a 45 deg step down
     wd, yr = DR["wall_drop"], y_back + DR["rear_wall"] + DR["rear_full"]
-    cut = Polygon((yr, HT), (yr + wd, HT - wd), (y_plate, HT - wd), (y_plate, HT + 1), (yr, HT + 1), align=None)
+    cut = Polygon((yr, ht), (yr + wd, ht - wd), (y_plate, ht - wd), (y_plate, ht + 1), (yr, ht + 1), align=None)
     b -= extrude(Plane.YZ.offset(x0 - 1) * cut, x1 - x0 + 2, dir=(1, 0, 0))
-    return solid(b)
+    return solid(floor_block() + b)
 
 
 def label_holder(xm):
@@ -126,34 +223,29 @@ def stop_groove(xc):
     return solid(g - tooth)
 
 
-def drawer():
-    """The drawer, closed."""
-    d = body()
+def drawer(ht):
+    """A drawer `ht` tall, closed, z up from its bay floor: (drawer, scoop in place, its two pins in place)."""
+    d = body(ht)
     xm = (x0 + x1) / 2
     r = DR["corner_radius"]                         # the front plate's top corners, cut along the whole drawer
     L = D - y_back + 2
     for xc, sx in ((x0 + r, -1), (x1 - r, 1)):
-        blk = Pos(xc + sx * (r + 1) / 2, y_back - 1 + L / 2, HT - r + (r + 1) / 2) * Box(r + 1, L, r + 1)
-        arc = Pos(xc, y_back - 1 + L / 2, HT - r) * Rot(90, 0, 0) * Cylinder(r, L + 2)
+        blk = Pos(xc + sx * (r + 1) / 2, y_back - 1 + L / 2, ht - r + (r + 1) / 2) * Box(r + 1, L, r + 1)
+        arc = Pos(xc, y_back - 1 + L / 2, ht - r) * Rot(90, 0, 0) * Cylinder(r, L + 2)
         d = solid(d - (blk - arc))
-    d = solid(d - Pos(xm, D, HT - PT["below_top"]) * pull_face_cut(PT, DR["front_thickness"]))
-    scoop_bottom = HT - PT["below_top"] - PT["height"]
+    zh = ht - PT["below_top"]                       # the scoop's top
+    d = solid(d - Pos(xm, D, zh) * pull_face_cut(PT, DR["front_thickness"]))
+    scoop_bottom = zh - PT["height"]
     lab, lab_top = label_holder(xm)
     if scoop_bottom < lab_top + LB["height"] + 0.5:  # no room to drop a label in under the scoop: holder beside it
         lab, lab_top = label_holder(xm - PT["width"] / 2 - 8.0 - (LB["width"] / 2 + LB["side_clearance"] + LB["rail"]))
     d = solid(d + lab)
-    c = DR["bed_chamfer"]                           # 45 deg on the outside bottom edges
-    for xa, sx in ((x0, 1), (x1, -1)):
-        tri = Polygon((xa - sx, -1), (xa + sx * c, -0.001), (xa, c), (xa - sx, c), align=None)
-        d -= extrude(Plane.XZ.offset(-(y_back - 1)) * tri, -(D - y_back + 2))
-    for ya, sy, c in ((y_back, 1, c), (D, -1, min(c, LB["bottom_clear"]))):   # the front one stops under the label holder's rail
-        tri = Polygon((ya - sy, -1), (ya + sy * c, -0.001), (ya, c), (ya - sy, c), align=None)
-        d -= extrude(Plane.YZ.offset(x0 - 1) * tri, x1 - x0 + 2, dir=(1, 0, 0))
-    for xc in RIDGES:
-        d -= stop_groove(xc)
-    d = solid(d)
     d.label = "drawer"
-    return d
+    sc = Pos(xm, D, zh) * pull_part(PT)
+    sc.label = "scoop"
+    pin = handle_pin(PT, DR["front_thickness"] - PT.get("recess", 0), PT["barb"])
+    pins = [Pos(xm + sx * PT["boss_x"], D - DR["front_thickness"], zh - PT["socket_down"]) * Rot(0, 90, 0) * pin for sx in (-1, 1)]
+    return d, sc, pins
 
 
 def bump(xc):
@@ -164,18 +256,73 @@ def bump(xc):
     return (Pos(xc, 0, -0.5) * extrude(plan, h + 0.5)) & extrude(Plane.YZ.offset(xc - hw - 1) * side, 2 * hw + 2, dir=(1, 0, 0))
 
 
-def bay(slab=1.6):
-    """Stand-in for one bay of the case: back plate, side walls, floor with the bumps, roof with its front relief."""
+def pocket(xc):
+    """Pocket for one hook column, as the arc drawer housing's (the case prints on its back
+    too): up to 2 rows one channel open at the bottom, seated on the top hook, with a ridge
+    pair at every row and 45 deg gables on the spine channel and the pocket floor; from
+    3 rows a seat on the top and the bottom row (segmented, Zeid 2026-10-31)."""
+    if SEGMENTED:
+        return Pos(xc - cx, 0, 0) * segmented_pocket_void(dm, seats, back=True, z_bottom=0.0)
+    zl = -(seat_z - HH) - 1
+    zt = HH + pk["top_clearance"]
+    v = pocket_void(dm, HH, 0.0, zl)
+    r = pk["ridge"]
+    y_ridge_end = dv["block_depth"] + dv["depth"] - dv["notch"]["front_land"] - r["front_gap"]
+    for k in range(1, SEAT_R[0] + 1 if HS["ridges_every_row"] else 1):
+        zc = zt - r["below_top"] - k * pitch
+        for x_face, inward in ((cx + hh, -1), (cx - hh, 1)):
+            v = v - v_groove_prism(x_face, inward, zc, yb, y_ridge_end, r["height"], r["flank_angle"], r["tip_radius"])
+    e = 0.02   # gables start a hair wider than the channel, so no flat strip is left at the corners
+    chan = Polygon((cx - bw - e, yb), (cx + bw + e, yb), (cx, yb + bw + e), align=None)
+    floor = Polygon((cx - hh - e, yf), (cx + hh + e, yf), (cx, yf + hh + e), align=None)
+    v = v + Pos(0, 0, zl) * extrude(chan, zt + pk.get("tooth_notch", 0.0) - zl) + Pos(0, 0, zl) * extrude(floor, zt - zl)
+    return Pos(xc - cx, 0, seat_z - HH) * solid(v)
+
+
+def hull_slot(pockets):
+    """The arc drawer housing's hull slot (Zeid, 2026-10-27): an empty 0.4 slot just inside
+    all four outer walls where the back plate ends, so the plate's solid top layers do not
+    show as a line round the outside. It breaks round any pocket it would cut into."""
+    sl = HS["hull_slot"]
+    a, w = sl["inset"], sl["width"]
+    ya, yz = PLATE_T - sl["below_plate"], PLATE_T + sl["past_plate"]
+    ring = Pos(a, ya, a) * Box(W - 2 * a, yz - ya, H - 2 * a, align=Align.MIN)
+    ring = ring - Pos(a + w, ya - 1, a + w) * Box(W - 2 * (a + w), yz - ya + 2, H - 2 * (a + w), align=Align.MIN)
+    for pv in pockets:
+        pb = pv.bounding_box()
+        if pb.max.Y + sl["pocket_margin"] <= ya:     # the slot starts above the pocket
+            continue
+        ring = ring - Pos(pb.min.X - sl["pocket_margin"], ya - 1, -1) * Box(pb.size.X + 2 * sl["pocket_margin"], yz - ya + 2, a + w + sl["pocket_margin"] + 1, align=Align.MIN)
+    return ring
+
+
+def case():
+    """The case: back plate with the hook pockets, side walls, roof, floor and a shelf between
+    bays. Every bay floor carries the stop bumps; every bay ceiling rises toward its front edge."""
     s = BAY["side"]
-    b = box(0, 0, -slab, W, D, BAY_H + slab) - box(s, PLATE_T, 0, W - s, D + 1, BAY_H)
+    b = Box(W, D, H, align=Align.MIN)
     rh, rl = BAY["roof_relief_height"], BAY["roof_relief_length"]
-    rel = Polygon((D - rl, BAY_H - 0.001), (D + 0.001, BAY_H - 0.001), (D + 0.001, BAY_H + rh), align=None)
-    b -= extrude(Plane.YZ.offset(s) * rel, W - 2 * s, dir=(1, 0, 0))
-    for xc in RIDGES:
-        b += bump(xc)
-    b = solid(b)
-    b.label = "bay"
+    for zb, bh, _ in BAYS:
+        b -= box(s, PLATE_T, zb, W - s, D + 1, zb + bh)
+        rel = Polygon((D - rl, zb + bh - 0.001), (D + 0.001, zb + bh - 0.001), (D + 0.001, zb + bh + rh), align=None)
+        b -= extrude(Plane.YZ.offset(s) * rel, W - 2 * s, dir=(1, 0, 0))
+    for zb, _, _ in BAYS:
+        for xc in RIDGES:
+            b += Pos(0, 0, zb) * bump(xc)
+    pockets = [pocket(xc) for xc in hook_cols]
+    for pv in pockets:
+        b -= pv
+    b = solid(b - hull_slot(pockets))
+    b.label = "case"
     return b
+
+
+def hooks(kind=None, cols=None):
+    """The hooks the case hangs on: hook_parts' kind (when params.yaml names one), else a Slot
+    hook 1U on each seat of a segmented case and a Bridge hook 1U in every row of the others."""
+    kind = kind or HOOK_KIND
+    return placed_hooks(panel, ROOT, kind, hook_cols if cols is None else cols,
+                        hook_tops(kind, seats, [z + HH for z in hook_rows[:SEAT_R[0] + 1]]), cx)
 
 
 def bin_standin(units, lip=True):
@@ -221,42 +368,198 @@ def bad_faces(part, limit=45.0):
     return out
 
 
-if __name__ == "__main__":
-    lines = []
+def to_bed(s):
+    bb = s.bounding_box()
+    return Pos(-bb.center().X, -bb.center().Y, -bb.min.Z) * s
 
-    def log(s):
-        lines.append(s)
-        print(s, flush=True)
 
-    d, by = drawer(), bay()
-    bb = d.bounding_box()
-    log(f"{NAME}: drawer {bb.size.X:.2f} x {bb.size.Y:.2f} x {bb.size.Z:.2f} mm, volume {d.volume / 1000:.1f} cm3, solids {len(d.solids())}, valid {d.is_valid}")
-    log(f"case {W:.1f} wide x {D:.1f} deep; bay {BAY_H:.2f} tall; drawer {HT:.2f} tall, {x1 - x0:.2f} wide, inside {GX:.0f} x {GY:.0f}; "
-        f"travel {TRAVEL:.1f} ({TRAVEL / (D - y_back) * 100:.0f} %), {ST['inside']} stays in; tooth {y_tooth - y_back:.1f} from the rear")
-    # the tallest bins this drawer takes, as stand-ins in the back row (under the roof at the stop)
-    room = BAY_H - DR["floor_skin"]
+def faces_at_z(part, z, tol=0.05):
+    return [f for f in part.faces() if abs(f.center().Z - z) < tol and abs(f.normal_at().Z) > 0.99]
+
+
+def describe(part):
+    bb = part.bounding_box()
+    log(f"{part.label}: {bb.size.X:.2f} x {bb.size.Y:.2f} x {bb.size.Z:.2f} mm, volume {part.volume:.0f} mm3, "
+        f"solids {len(part.solids())}, valid {part.is_valid}")
+
+
+lines = []
+
+
+def log(s):
+    lines.append(s)
+    print(s, flush=True)
+
+
+# ---------------------------------------------------------------- the case
+c = case()
+describe(c)
+log(f"bays from the top: {BAYS_ROWS} rows; case {W:.1f} wide x {H:.1f} tall x {D:.2f} deep; back plate {PLATE_T:.3f}; "
+    + ("sleeve: " if N == 1 else f"cabinet: {N - 1} shelves of {SHELF}, ") + f"roof and floor {SLAB:.3f}; side walls {BAY['side']}")
+log("bay floors z " + ", ".join(f"{zb:.3f} (+{bh:.2f}, {rows} row{'s' * (rows > 1)})" for zb, bh, rows in BAYS)
+    + f"; hook columns {[round(x, 2) for x in hook_cols]}; "
+    + (f"segmented, seats (hook tops) z {[round(z, 2) for z in seats]}" if SEGMENTED else f"hook bottoms {[round(z, 2) for z in hook_rows]}, seat z {seat_z:.2f}"))
+for sz in seats:
+    sf = [f for f in faces_at_z(c, sz) if f.normal_at().Z < 0]
+    log(f"measured: pocket seats at z {sorted(round(f.center().Z, 3) for f in sf)} (expect {sz:.3f} x{len(hook_cols)}, either side of the tooth notch)")
+hks = hooks()
+log(f"hooks vs case: {sum(overlap(c, k) for k in hks):.3f} mm3 total over {len(hks)} {HOOK_NAMES[HOOK_KIND]}s"
+    + (f" (seats on rows {[ROWS - r for r in SEAT_R]} from the top)" if SEGMENTED else "")
+    + f" (ridges reach {pk['ridge']['height'] - pk['side_clearance']:.3f} past the hook flank into its {dv['notch']['depth']} notches: a small overlap is expected)")
+if SEGMENTED:
+    back = c & Pos(hook_cols[0], (yf + 3) / 2, H / 2) * Box(20, yf + 3, H + 2)
+    for l in segmented_lines(dm, back, [("Slot hook 1U", hooks("slot_hook_1u", hook_cols[:1])), ("Bridge hook 1U", hooks("bridge_hook_1u", hook_cols[:1]))]):
+        log(l)
+
+# ---------------------------------------------------------------- the drawers, one of each height
+log(f"drawers {x1 - x0:.2f} wide x {D - y_back:.2f} long, inside {GX:.0f} x {GY:.0f} ({GF['across']} x {GF['deep']} Gridfinity); "
+    f"travel {TRAVEL:.1f} ({TRAVEL / (D - y_back) * 100:.0f} %), {ST['inside']} stays in; tooth {y_bump - TRAVEL - y_back:.1f} from the rear")
+DRAWERS = {}                                         # (rows, bay height): (drawer, scoop, pins)
+for rows, bh in KINDS:
+    tag = f"{rows}-row drawer"
+    ht = bh - DR["top_gap"]
+    d, sc, pins = drawer(ht)
+    d.label = tag
+    describe(d)
+    DRAWERS[(rows, bh)] = (d, sc, pins)
+    zb = next(z for z, h_, r_ in BAYS if (r_, h_) == (rows, bh))
+    # the bay this drawer rides in: the case round it, without the pockets behind the back plate
+    probe = solid(c & box(-1, PLATE_T - 1, zb - 1.5, W + 1, D + 1, zb + bh + 1.5))
+    # the tallest bins it takes, as stand-ins in the back row (still under the roof at the stop)
+    room = bh - DR["floor_skin"]
     u_lip = int((room - GF["lip"] - 0.3) // GF["height_unit"])
     u_no = int((room - 0.3) // GF["height_unit"])
-    log(f"bins: {u_lip}U with lip ({u_lip * 7 + 4.4:.1f}) or {u_no}U without ({u_no * 7}) under a roof {room:.2f} above the pocket floor")
     b1 = bin_standin(u_lip) if u_lip * 7 + 4.4 >= u_no * 7 else bin_standin(u_no, lip=False)   # the taller of the two
     back_row = [Pos(gx0 + (i + 0.5) * GF["pitch"], gy0 + 0.5 * GF["pitch"], DR["floor_skin"]) * b1 for i in range(GF["across"])]
-    log(f"bin in a pocket: overlap with the drawer {overlap(back_row[0], d):.3f} mm3, standing on the pocket floor")
+    log(f"{tag}: {ht:.2f} tall in a {bh:.2f} bay; takes bins {u_lip}U with lip ({u_lip * 7 + 4.4:.1f}) or {u_no}U without ({u_no * 7}), "
+        f"{room:.2f} from pocket floor to roof; a bin in a pocket overlaps the drawer {overlap(back_row[0], d):.3f} mm3")
     load = Compound(children=[d, *back_row])
-    log("sliding, level (travel: mm3): " + ", ".join(f"{t:.0f}: {overlap(by, moved(load, t)):.3f}" for t in (0, 40, 90, 140, TRAVEL - 0.05)))
-    log("past the stop, level (mm past: mm3): " + ", ".join(f"{e}: {overlap(by, moved(d, TRAVEL + e)):.3f}" for e in (0.2, 0.5, 1.0)))
-    for ang in (1.8, 2.0, 2.2, 2.5):
-        log(f"front lifted {ang} deg (front edge up {math.sin(math.radians(ang)) * (D - y_back):.1f}), pulled on (mm past the stop: mm3): " + ", ".join(
-            f"{e}: {overlap(by, moved(load, TRAVEL + e, ang)):.3f}" for e in (-1, 0, 2, 4, 6, 9, 12, 20, 40)))
+    at = lambda s_, t, a=0.0: Pos(0, 0, zb) * moved(s_, t, a)
+    slide = [overlap(probe, at(load, t)) for t in (0, 40, 90, 140, TRAVEL - 0.05)]
+    past = [overlap(probe, at(d, TRAVEL + e)) for e in (0.2, 0.5, 1.0)]
     tip = math.degrees(math.atan(DR["top_gap"] / ST["inside"]))
-    log(f"open and tipped nose-down {tip:.2f} deg about the front edge (rear top on the roof): pulling 0.3 further overlaps "
-        f"{overlap(by, Pos(0, D, 0) * Rot(-tip, 0, 0) * Pos(0, -D, 0) * moved(d, TRAVEL + 0.3)):.3f} mm3 (the stop still holds if > 0)")
-    dp = Pos(-(x0 + x1) / 2, -(y_back + D) / 2, 0) * d
-    bad = bad_faces(Rot(0, 0, 180) * dp)
-    log(f"drawer upright on its floor: overhangs flatter than 45 deg: {len(bad)}")
+    tipped = overlap(probe, Pos(0, 0, zb) * Pos(0, D, 0) * Rot(-tip, 0, 0) * Pos(0, -D, 0) * moved(d, TRAVEL + 0.3))
+    lifts = {}
+    for ang in ST["lift_check"]:
+        lifts[ang] = max(overlap(probe, at(load, TRAVEL + e, ang)) for e in (-1, 0, 2, 4, 6, 9, 12, 20, 40))
+    free = [a for a, v in lifts.items() if v < 0.01]
+    log(f"{tag} with the tallest bins in its back row, level, closed to the stop: worst overlap {max(slide):.3f} mm3")
+    log(f"{tag} pulled level 0.2 to 1.0 past the stop: least overlap with the bumps {min(past):.3f} mm3; "
+        f"tipped nose-down {tip:.2f} deg and pulled 0.3 past: {tipped:.3f} mm3 (the stop holds while these are over 0)")
+    log(f"{tag} front lifted at the stop and pulled out (deg: worst mm3): " + ", ".join(f"{a}: {v:.3f}" for a, v in lifts.items())
+        + (f"; comes out lifted {min(free)} to {max(free)} deg, the front edge up {math.sin(math.radians(min(free))) * (D - y_back):.1f} to "
+           f"{math.sin(math.radians(max(free))) * (D - y_back):.1f} mm" if free else "; does not come out"))
+
+# ---------------------------------------------------------------- everything in place
+placed = []                                          # per bay from the top: (number, rows, drawer, scoop, pins) in case coordinates
+for n, (zb, bh, rows) in enumerate(reversed(BAYS), 1):
+    d, sc, pins = DRAWERS[(rows, bh)]
+    up = Pos(0, 0, zb)
+    placed.append((n, rows, up * d, up * sc, [up * q for q in pins]))
+for a, b in zip(placed, placed[1:]):                 # a lifted drawer against the closed one above it
+    n, rows, d, sc, pins = b
+    zb = d.bounding_box().min.Z
+    ang = max(ST["lift_check"][1:3])
+    lifted = [Pos(0, 0, zb) * moved(Pos(0, 0, -zb) * d, TRAVEL + e, ang) for e in (0, 6, 20, 40)]
+    above = Compound(children=[a[2], a[3]])
+    log(f"drawer {n} lifted {ang} deg and pulled out under drawer {a[0]} (closed, with its scoop and label holder): worst overlap "
+        f"{max(overlap(above, l_) for l_ in lifted):.3f} mm3")
+stacked = [(a[0], b[0], overlap(a[3], b[3]), a[3].distance_to(b[3])) for a, b in zip(placed, placed[1:])]
+if stacked:
+    log("scoops, one drawer over the next (overlap mm3, gap mm): " + ", ".join(f"{i} over {j}: {v:.3f}, {g:.1f}" for i, j, v, g in stacked))
+
+# Wall load, as a rough sum (no measured hook strength yet): the pull on the top hook row
+# with every drawer loaded, closed, and with the tallest drawer out at its stop.
+LD = P["load"]
+grams = lambda s_: s_.volume / 1000 * LD["density"] * LD["solid_share"]
+arm = (ROWS - 1) * pitch + LD["top_arm"]             # top hooks above the case's bottom back edge, which it turns on
+moment = grams(c) / 1000 * 9.81 * c.center().Y
+worst_n = max(placed, key=lambda t: t[1])[0]
+extra = 0.0
+for n, rows, d, sc, pins in placed:
+    kg = LD["contents_per_row"] * rows + grams(d) / 1000
+    moment += kg * 9.81 * d.center().Y
+    if n == worst_n:
+        extra = kg * 9.81 * TRAVEL
+top_hooks = len(hook_cols)
+log(f"wall load (estimate, {LD['contents_per_row']} kg of contents per row of drawer height): pull on each of the {top_hooks} top hooks "
+    f"{moment / arm / top_hooks:.0f} N with every drawer closed, {(moment + extra) / arm / top_hooks:.0f} N with drawer {worst_n} open at its stop")
+
+for sub in ("step", "print", "test-prints"):
+    (HERE / sub).mkdir(parents=True, exist_ok=True)
+closed = [c, *hks]
+for n, rows, d, sc, pins in placed:
+    closed += [d, sc, *pins]
+# One assembly file: everything in place on its hooks, the bottom drawer out at its stop.
+# (The parts on their own are in print/; a drawer's STEP is over 2 MB, so step/ holds no second copy.)
+n, rows, d, sc, pins = placed[-1]
+opened = [x for x in closed if not any(x is y for y in (d, sc, *pins))] + [Pos(0, TRAVEL, 0) * x for x in (d, sc, *pins)]
+export_step(Compound(children=opened), str(HERE / "step" / f"{NAME}_assembly.step"))
+
+# ---------------------------------------------------------------- print parts
+# The case on its back (back face on the bed, front up), as the arc drawer housing.
+# Drawers upright, turned so the front faces the plate's front (Bambu Studio's seam
+# at "back" is the plate's back). Scoop on its back, pins lying on a flat.
+own = lambda part: {k: str(v) for k, v in (P.get("print", {}).get(part) or {}).items()}
+centred = lambda s_: Pos(-s_.bounding_box().center().X, -s_.bounding_box().center().Y, 0) * s_
+cp = to_bed(Rot(90, 0, 0) * c)
+scp = to_bed(pull_print_rot(PT) * pull_part(PT))
+pnp = to_bed(handle_pin(PT, DR["front_thickness"] - PT.get("recess", 0), PT["barb"]))
+parts = [(cp, f"{NAME}_case_print", HERE / "print")]
+drawer_prints = {}
+for (rows, bh), (d, sc, pins) in DRAWERS.items():
+    drawer_prints[(rows, bh)] = to_bed(Rot(0, 0, 180) * d)
+    parts.append((drawer_prints[(rows, bh)], f"{NAME}_{rows}row_drawer_print", HERE / "print"))
+parts += [(scp, f"{NAME}_scoop_print", HERE / "print"), (pnp, f"{NAME}_scoop_pin_print", HERE / "print")]
+# The stop test: the front of the lowest bay and the rear of its drawer.
+zb, bh, rows = BAYS[0]
+z_top = H if N == 1 else zb + bh + SHELF
+ct = solid(c & box(-1, D - FT["case_front"], -1, W + 1, D + 1, z_top))
+dt = solid(DRAWERS[(rows, bh)][0] & box(-1, y_back - 1, -1, W + 1, y_back + FT["drawer_rear"], bh + 1))
+ctp, dtp = to_bed(Rot(90, 0, 0) * ct), to_bed(Rot(0, 0, 180) * dt)
+TEST = HERE / "test-prints"                          # local only (git-ignored)
+parts += [(ctp, f"{NAME}_stop_test_case_front_print", TEST), (dtp, f"{NAME}_stop_test_drawer_rear_print", TEST)]
+for part, stem, out in parts:
+    export_step(part, str(out / f"{stem}.step"))
+    export_stl(part, str(out / f"{stem}.stl"))
+    bad = bad_faces(part)
+    bb = part.bounding_box()
+    log(f"{stem}: {bb.size.X:.1f} x {bb.size.Y:.1f} x {bb.size.Z:.1f}, faces {len(part.faces())}, overhangs flatter than 45 deg: {len(bad)}")
     for q in sorted(bad, key=lambda t: -t[1])[:10]:
         log(f"    {q[0]:.1f} deg from vertical, area {q[1]} mm2, at ({q[2].X:.1f}, {q[2].Y:.1f}, {q[2].Z:.1f})")
-    for sub in ("step",):
-        (HERE / sub).mkdir(parents=True, exist_ok=True)
-    export_step(d, str(HERE / "step" / f"{NAME}.step"))
-    export_step(Compound(children=[by, moved(load, TRAVEL)]), str(HERE / "step" / f"{NAME}_at_stop_in_test_bay.step"))
-    (HERE / "report.txt").write_text("\n".join(lines) + "\n")
+
+# Every part in one Bambu Studio project with the template's settings (it prints by
+# object): the case on a plate of its own, each drawer on its own, then the scoops
+# with their two pins each, a row per drawer and up to three rows on a plate, far
+# enough apart (bambu_object_gap). Every part is its own object (Zeid, 2026-12-06).
+gap = bambu_object_gap(TEMPLATE)
+bed_w, bed_d = bambu_bed(bambu_config(TEMPLATE))
+plates = [("case", [("case", centred(cp), own("case"))])]
+for n, rows, d, sc, pins in placed:
+    bh = next(h_ for _, h_, r_ in BAYS if r_ == rows)
+    plates.append((f"drawer {n}", [(f"drawer {n} ({rows} row{'s' * (rows > 1)})", centred(drawer_prints[(rows, bh)]), own("drawer"))]))
+sw, sd, pw = scp.bounding_box().size.X, scp.bounding_box().size.Y, pnp.bounding_box().size.X
+row_w = sw + 2 * (gap + pw)
+PER_PLATE = 3
+for k in range(0, N, PER_PLATE):
+    group = placed[k:k + PER_PLATE]
+    objs = []
+    for i, (n, rows, d, sc, pins) in enumerate(group):
+        y = ((len(group) - 1) / 2 - i) * (sd + gap)
+        xa = -row_w / 2
+        objs += [(f"scoop {n}", Pos(xa + sw / 2, y, 0) * centred(scp)),
+                 (f"pin {n}a", Pos(xa + sw + gap + pw / 2, y, 0) * centred(pnp)),
+                 (f"pin {n}b", Pos(xa + sw + 2 * gap + 1.5 * pw, y, 0) * centred(pnp))]
+    plates.append(("scoops and pins" + (f" {k // PER_PLATE + 1}" if N > PER_PLATE else ""), objs))
+if P.get("hook_parts"):                              # the hooks as parts, when params.yaml asks
+    plates.append(hook_plate(panel, ROOT, HOOK_KIND, hook_count(HOOK_KIND, hook_cols, SEAT_R)))
+for pname, pobjs in plates:                          # Bambu Studio silently drops objects that are off the plate
+    bbs = [o[1].bounding_box() for o in pobjs]
+    span = (max(b.max.X for b in bbs) - min(b.min.X for b in bbs), max(b.max.Y for b in bbs) - min(b.min.Y for b in bbs))
+    assert span[0] <= bed_w - 10 and span[1] <= bed_d - 10, f"plate {pname}: {span[0]:.1f} x {span[1]:.1f} doesn't fit the {bed_w:g} x {bed_d:g} bed"
+write_bambu_project(plates, HERE / "print" / f"{NAME}_all_parts.3mf", template=TEMPLATE)
+log(f"{NAME}_all_parts.3mf: {len(plates)} plates: " + ", ".join(f"{n_} ({len(o)})" for n_, o in plates))
+write_bambu_project([("case front", [("case front", centred(ctp), own("case"))]), ("drawer rear", [("drawer rear", centred(dtp), own("drawer"))])],
+                    TEST / f"{NAME}_stop_test.3mf", template=TEMPLATE)
+(HERE / "report.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+result = Compound(children=closed)

@@ -1,0 +1,91 @@
+# Omniwall deep Gridfinity drawer
+
+A case 7 cells wide and about 229 mm deep that hangs on the Omniwall hooks, with
+drawers that slide straight out (no tilt) and carry a Gridfinity baseplate in
+their floor: 4 × 5 units, wall to wall, nothing wasted. One drawer in a case is
+a sleeve; several on fixed 1.6 mm shelves are a cabinet. Each drawer is 1, 2 or
+3 panel rows tall. `params.yaml` holds every dimension with its source and
+`build.py <size folder>` makes all the files from it.
+
+**Status: designed and checked in CAD on 2026-12-13. Nothing has been printed
+yet.** Print the stop test first (see below).
+
+| Folder | Drawers, top to bottom | Case W × D × H, mm | Drawer height | Tallest bins | Hooks (Slot hook 1U) |
+|---|---|---|---|---|---|
+| [`1/`](1/) | 1 row (sleeve) | 177.5 × 228.6 × 25.1 | 20.6 | 2U with a lip | 6, one row |
+| [`2/`](2/) | 2 rows (sleeve) | 177.5 × 228.6 × 50.5 | 46.0 | 5U with a lip, 6U without | 12, both rows |
+| [`3/`](3/) | 3 rows (sleeve) | 177.5 × 228.6 × 75.9 | 71.4 | 9U with a lip, 10U without | 12, top and bottom rows |
+| [`1-1-1-1/`](1-1-1-1/) | 1, 1, 1, 1 | 177.5 × 228.6 × 101.3 | 22.35 each | 2U with a lip, 3U without | 12, top and bottom rows |
+| [`1-1-2-2/`](1-1-2-2/) | 1, 1, 2, 2 | 177.5 × 228.6 × 152.1 | 22.35 and 47.75 | 2U with a lip / 6U with a lip | 12, top and bottom rows |
+
+Every drawer is 172.0 wide and 218.0 long (220.4 with the label holder), 168 ×
+210 inside. A size is a folder whose `params.yaml` sets `unit.bays`, the
+drawers from the top down; any list of 1s, 2s and 3s up to 6 rows builds. The
+configurator (`../../configurator/`) offers the same as the type "Gridfinity
+drawer".
+
+## Why these sizes
+
+Omniwall widths step by 25.4 and Gridfinity by 42. Seven cells are 177.5 outside
+and four Gridfinity units are 168.0 inside; the 4.75 left on each side is one
+case wall (2.4), the sliding gap (0.35) and the drawer wall (2.0). Five units
+deep plus the back plate (10.075), the rear wall and the 6 mm front plate make
+228.6 from the panel.
+
+In a cabinet every bay is rows × 25.4 − 2.55 tall, whatever the mix, so a 1-row
+drawer fits any 1-row bay of any cabinet. What the bays and the shelves leave
+over is split between the roof and the floor (1.6 each with two drawers, 2.55
+with four). A sleeve keeps a 2.0 roof and floor instead, so its bay is rows ×
+25.4 − 4.3 and its drawer is 1.75 lower than a cabinet's: the two do not swap.
+
+## The stop
+
+Three bumps 1.0 high stand on each bay floor just behind its front edge, under
+the drawer's inner Gridfinity ridge lines. Under the drawer a groove runs along
+each of those lines with one tooth left standing in it, 34.5 from the rear. Pull
+the drawer and the teeth meet the bumps after 174.5 mm (80 %): rows 1 to 4 are
+out in the open and 43.5 mm stays in the case. To take the drawer out, lift its
+front 8 mm at the stop and pull. Pushed back in, the teeth ride over the bumps on
+their ramps.
+
+`build.py` checks this for every drawer height with the tallest bins standing in
+the back row: sliding level (no overlap), pulled past the stop level and tipped
+nose-down (the bumps hold), lifted 1.8 to 2.5° and pulled out (free at 2.0 to
+2.2°), and lifted out under the closed drawer above.
+
+## How it hangs
+
+Hook pockets as the arc drawer housing's (it prints on its back the same way):
+six columns, one at every seam between cells. Up to 2 rows the case has one
+channel per column with a hook in every row; from 3 rows it sits on hooks in its
+top and bottom rows and goes on through windows in its back (hold it 16.7 mm
+high, push it on, push it down). The 3MF carries the hooks on a plate of their
+own.
+
+`report.txt` ends with a rough wall load sum (1.5 kg of contents per row of
+drawer height, every drawer full, the tallest one open): 22 to 23 N on each top
+hook for the cabinets, 40 to 44 N for the 2- and 3-row sleeves, 70 N for the
+1-row sleeve. No hook has been pull-tested, so these have no limit to compare
+with yet. The 1-row sleeve has the least leverage: hang it under other parts or
+load it lightly.
+
+## Printing
+
+No supports. The case prints on its back, 228.6 mm tall, with the arc housing's
+hull slot round the back plate. Drawers print upright. Scoop, pins and label
+holder are the arc drawer's, so its printed scoops, pins and labels fit. The
+all-parts 3MF has the case, each drawer and the scoops with their pins on plates
+of their own (the template prints by object), 3 walls on case and drawers.
+
+`test-prints/<prefix>_stop_test.3mf` (git-ignored, rebuilt by `build.py`) holds
+the front 60 mm of the lowest bay and the rear 60 mm of its drawer: enough to
+try the stop, the lift-out and the sliding fit before printing a whole case.
+
+## Not known yet
+
+- Whether the 1.0 mm bumps feel like a firm stop in PETG and how the lift-out
+  feels in the hand.
+- How much a 1.6 mm shelf bows under a full drawer. The drawer carries its load
+  to the case's side walls through its own walls, but a heavily loaded drawer's
+  floor can press on the shelf's middle and bring it closer to tall bins below.
+- Hook pull-out strength (see above).

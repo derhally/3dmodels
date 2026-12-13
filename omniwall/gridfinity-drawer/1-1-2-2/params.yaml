@@ -1,0 +1,5 @@
+# 6 rows tall: two 1-row drawers over two 2-row drawers (Zeid, 2026-12-13)
+unit:
+  bays: [1, 1, 2, 2]
+  file_prefix: gridfinity_drawer_1-1-2-2
+hook_parts: slot_hook_1u   # the 12 hooks it hangs on, on a plate of their own in the 3MF

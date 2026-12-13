@@ -96,13 +96,14 @@ def enabled(cond, values):
 
 
 def _nearest_allowed(f, v):
-    """the closest value in range that meets the field's `allowed`, the larger one first"""
+    """the closest value in range that meets the field's `allowed`, the larger one first;
+    the minimum when none does (a later field then has room to settle)"""
     lo, hi, x = _value(f["min"], v), _value(f["max"], v), v[f["id"]]
     for d in range(1, int(hi - lo) + 1):
         for y in (x + d, x - d):
             if lo <= y <= hi and enabled(f["allowed"], {**v, f["id"]: y}):
                 return y
-    return x
+    return lo
 
 
 def normalise(kind, values):
@@ -147,6 +148,7 @@ def params(kind, values):
         if enabled(a.get("when"), v):
             _merge(out, _resolve(a["set"], ev))
     names = {k: str(_num(x)).replace("-", "_") for k, x in v.items()}
+    names.update({k: str(_value(x, ev)) for k, x in t.get("names", {}).items()})   # a type's own name parts ("= expressions", Python only)
     dflt = at_default(kind, v)
     prefix = t["prefix"].format(**names) + "".join(f["in_name"].format(**names) for f in t["fields"]
                                                    if f.get("in_name") and f["id"] not in dflt)

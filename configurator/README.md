@@ -1,8 +1,8 @@
 # Omniwall configurator
 
 A page on the catalog site ("Build your own") where you pick an Omniwall part
-(tool bin, lean bin, tray or arc drawer), set its width, height, depth and
-insert, and build it in the browser. It runs the builders' own `build.py`
+(tool bin, lean bin, tray, arc drawer or Gridfinity drawer), set its width,
+height, depth and insert, and build it in the browser. It runs the builders' own `build.py`
 through build123d on [OCP.wasm](https://github.com/yeicor/OCP.wasm)
 (OpenCascade compiled to WebAssembly, in Pyodide), so you get the same parts,
 the same checks and the same Bambu Studio 3MF (H2C settings) as a build on your
@@ -19,6 +19,12 @@ computer. Nothing is pre-built and no server is needed.
 - `checks.py` grades the build's `report.txt`: valid solids, no face flatter
   than 45 degrees, hooks fit, a tall part goes on its hooks, the insert snaps in,
   the lean bin stands, the drawer moves freely. A failed check says not to print it.
+
+Gridfinity drawer: the page asks how many 1-, 2- and 3-row drawers the case
+holds (6 rows in all at most) and which end the tall ones go; that becomes
+`unit.bays` in `omniwall/gridfinity-drawer`. Its checks: every drawer height
+slides, stops and lifts out, a lifted drawer clears the one above, and a rough
+wall load sum (a caution over 50 N per top hook; no hook is pull-tested yet).
 
 Back channels: every builder takes a `channels` count (`bin`, `tray` or `unit`
 in params.yaml; null = one pocket at every seam, as on main). `pocket_columns` in

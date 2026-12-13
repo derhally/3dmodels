@@ -24,6 +24,7 @@ CONFIGS = [   # the address after #: type & field=value
     "lean-bin&cells=4&rows=4&insert=screwdriver",
     "tray&cells=4&depth=90&style=dish",
     "arc-drawer&cells=3&rows=2&depth=80",
+    "gridfinity-drawer&ones=1&twos=1&threes=0",
 ]
 
 OUT.mkdir(parents=True, exist_ok=True)

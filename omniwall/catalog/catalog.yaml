@@ -48,7 +48,9 @@ categories:
     blurb: >-
       Arc drawers: a housing that hangs on the hooks and a drawer that slides
       out on two rear pins and tilts down 31° at the end of its travel. Units
-      tile edge to edge with 0.3 mm between them.
+      tile edge to edge with 0.3 mm between them. Gridfinity drawers: cases 7
+      cells wide and 229 mm deep whose drawers slide straight out and carry a
+      4 × 5 Gridfinity baseplate in the floor.
   - id: trays
     name: Trays
     blurb: >-
@@ -333,6 +335,132 @@ parts:
       - omniwall/arc-drawer/3x2x90/print/arc_drawer_3x2x90_handle_print.stl
       - omniwall/arc-drawer/3x2x90/print/arc_drawer_3x2x90_handle_pin_print.stl
       - omniwall/arc-drawer/3x2x90/step/arc_drawer_3x2x90_assembly_closed.step
+
+  - id: gridfinity-drawer-1
+    kind: assembly
+    category: drawers
+    name: Gridfinity drawer 1 row
+    folder: omniwall/gridfinity-drawer/1
+    front: [0, 1, 0]
+    status: design
+    summary: One 1-row drawer in a sleeve. 229 mm deep, 4 × 5 Gridfinity units in each drawer floor.
+    how: >-
+      The drawers slide straight out to a floor stop after 174.5 mm and lift out
+      past it. The lowest case. It has the least leverage on its hooks, so hang it under other parts or load it lightly.
+    specs:
+      Case: 177.5 × 228.6 × 25.1 mm (W × D × H)
+      Drawer: "20.6 mm tall, 2U bins with a lip"
+      Drawer inside: 168 × 210 mm, a Gridfinity baseplate in the floor
+      Hooks: 6 Slot hook 1Us, one row
+      Grid: 7 cells wide
+    print: Case on its back, drawers upright, scoops on their backs. No supports. 3 walls on case and drawers (set in the 3MF). Not printed yet.
+    downloads:
+      - omniwall/gridfinity-drawer/1/print/gridfinity_drawer_1_all_parts.3mf
+      - omniwall/gridfinity-drawer/1/print/gridfinity_drawer_1_case_print.stl
+      - omniwall/gridfinity-drawer/1/print/gridfinity_drawer_1_1row_drawer_print.stl
+      - omniwall/gridfinity-drawer/1/print/gridfinity_drawer_1_scoop_print.stl
+      - omniwall/gridfinity-drawer/1/print/gridfinity_drawer_1_scoop_pin_print.stl
+
+  - id: gridfinity-drawer-2
+    kind: assembly
+    category: drawers
+    name: Gridfinity drawer 2 rows
+    folder: omniwall/gridfinity-drawer/2
+    front: [0, 1, 0]
+    status: design
+    summary: One 2-row drawer in a sleeve. 229 mm deep, 4 × 5 Gridfinity units in each drawer floor.
+    how: >-
+      The drawers slide straight out to a floor stop after 174.5 mm and lift out
+      past it. One channel per hook column with a hook in each of its two rows.
+    specs:
+      Case: 177.5 × 228.6 × 50.5 mm (W × D × H)
+      Drawer: "46.0 mm tall, 5U bins with a lip, 6U without"
+      Drawer inside: 168 × 210 mm, a Gridfinity baseplate in the floor
+      Hooks: 12 Slot hook 1Us, both rows
+      Grid: 7 cells wide
+    print: Case on its back, drawers upright, scoops on their backs. No supports. 3 walls on case and drawers (set in the 3MF). Not printed yet.
+    downloads:
+      - omniwall/gridfinity-drawer/2/print/gridfinity_drawer_2_all_parts.3mf
+      - omniwall/gridfinity-drawer/2/print/gridfinity_drawer_2_case_print.stl
+      - omniwall/gridfinity-drawer/2/print/gridfinity_drawer_2_2row_drawer_print.stl
+      - omniwall/gridfinity-drawer/2/print/gridfinity_drawer_2_scoop_print.stl
+      - omniwall/gridfinity-drawer/2/print/gridfinity_drawer_2_scoop_pin_print.stl
+
+  - id: gridfinity-drawer-3
+    kind: assembly
+    category: drawers
+    name: Gridfinity drawer 3 rows
+    folder: omniwall/gridfinity-drawer/3
+    front: [0, 1, 0]
+    status: design
+    summary: One 3-row drawer in a sleeve. 229 mm deep, 4 × 5 Gridfinity units in each drawer floor.
+    how: >-
+      The drawers slide straight out to a floor stop after 174.5 mm and lift out
+      past it. Sits on hooks in its top and bottom rows: hold it 16.7 mm high, push it on, push it down.
+    specs:
+      Case: 177.5 × 228.6 × 75.9 mm (W × D × H)
+      Drawer: "71.4 mm tall, 9U bins with a lip, 10U without"
+      Drawer inside: 168 × 210 mm, a Gridfinity baseplate in the floor
+      Hooks: 12 Slot hook 1Us, top and bottom rows
+      Grid: 7 cells wide
+    print: Case on its back, drawers upright, scoops on their backs. No supports. 3 walls on case and drawers (set in the 3MF). Not printed yet.
+    downloads:
+      - omniwall/gridfinity-drawer/3/print/gridfinity_drawer_3_all_parts.3mf
+      - omniwall/gridfinity-drawer/3/print/gridfinity_drawer_3_case_print.stl
+      - omniwall/gridfinity-drawer/3/print/gridfinity_drawer_3_3row_drawer_print.stl
+      - omniwall/gridfinity-drawer/3/print/gridfinity_drawer_3_scoop_print.stl
+      - omniwall/gridfinity-drawer/3/print/gridfinity_drawer_3_scoop_pin_print.stl
+
+  - id: gridfinity-drawer-1-1-1-1
+    kind: assembly
+    category: drawers
+    name: Gridfinity drawer 1+1+1+1
+    folder: omniwall/gridfinity-drawer/1-1-1-1
+    front: [0, 1, 0]
+    status: design
+    summary: Four 1-row drawers in a cabinet 4 rows tall. 229 mm deep, 4 × 5 Gridfinity units in each drawer floor.
+    how: >-
+      The drawers slide straight out to a floor stop after 174.5 mm and lift out
+      past it. Fixed 1.6 mm shelves between the drawers. Sits on hooks in its top and bottom rows.
+    specs:
+      Case: 177.5 × 228.6 × 101.3 mm (W × D × H)
+      Drawer: "22.35 mm tall each, 2U bins with a lip, 3U without"
+      Drawer inside: 168 × 210 mm, a Gridfinity baseplate in the floor
+      Hooks: 12 Slot hook 1Us, top and bottom rows
+      Grid: 7 cells wide
+    print: Case on its back, drawers upright, scoops on their backs. No supports. 3 walls on case and drawers (set in the 3MF). Not printed yet.
+    downloads:
+      - omniwall/gridfinity-drawer/1-1-1-1/print/gridfinity_drawer_1-1-1-1_all_parts.3mf
+      - omniwall/gridfinity-drawer/1-1-1-1/print/gridfinity_drawer_1-1-1-1_case_print.stl
+      - omniwall/gridfinity-drawer/1-1-1-1/print/gridfinity_drawer_1-1-1-1_1row_drawer_print.stl
+      - omniwall/gridfinity-drawer/1-1-1-1/print/gridfinity_drawer_1-1-1-1_scoop_print.stl
+      - omniwall/gridfinity-drawer/1-1-1-1/print/gridfinity_drawer_1-1-1-1_scoop_pin_print.stl
+
+  - id: gridfinity-drawer-1-1-2-2
+    kind: assembly
+    category: drawers
+    name: Gridfinity drawer 1+1+2+2
+    folder: omniwall/gridfinity-drawer/1-1-2-2
+    front: [0, 1, 0]
+    status: design
+    summary: Two 1-row drawers over two 2-row drawers in a cabinet 6 rows tall. 229 mm deep, 4 × 5 Gridfinity units in each drawer floor.
+    how: >-
+      The drawers slide straight out to a floor stop after 174.5 mm and lift out
+      past it. Fixed 1.6 mm shelves between the drawers. Sits on hooks in its top and bottom rows.
+    specs:
+      Case: 177.5 × 228.6 × 152.1 mm (W × D × H)
+      Drawer: "22.35 and 47.75 mm tall, 2U and 6U bins with a lip"
+      Drawer inside: 168 × 210 mm, a Gridfinity baseplate in the floor
+      Hooks: 12 Slot hook 1Us, top and bottom rows
+      Grid: 7 cells wide
+    print: Case on its back, drawers upright, scoops on their backs. No supports. 3 walls on case and drawers (set in the 3MF). Not printed yet.
+    downloads:
+      - omniwall/gridfinity-drawer/1-1-2-2/print/gridfinity_drawer_1-1-2-2_all_parts.3mf
+      - omniwall/gridfinity-drawer/1-1-2-2/print/gridfinity_drawer_1-1-2-2_case_print.stl
+      - omniwall/gridfinity-drawer/1-1-2-2/print/gridfinity_drawer_1-1-2-2_1row_drawer_print.stl
+      - omniwall/gridfinity-drawer/1-1-2-2/print/gridfinity_drawer_1-1-2-2_2row_drawer_print.stl
+      - omniwall/gridfinity-drawer/1-1-2-2/print/gridfinity_drawer_1-1-2-2_scoop_print.stl
+      - omniwall/gridfinity-drawer/1-1-2-2/print/gridfinity_drawer_1-1-2-2_scoop_pin_print.stl
 
   - id: tray-cove-3x1x65
     kind: assembly

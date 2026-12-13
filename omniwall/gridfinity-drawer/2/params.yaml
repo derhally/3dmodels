@@ -1,0 +1,5 @@
+# One 2-row drawer in a sleeve (Zeid, 2026-12-13). Its drawer is 46.0 tall: 5U bins with a lip, 6U without.
+unit:
+  bays: [2]
+  file_prefix: gridfinity_drawer_2
+hook_parts: slot_hook_1u   # the 12 hooks it hangs on (one in each row of every column), on a plate of their own in the 3MF
