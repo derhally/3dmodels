@@ -93,7 +93,7 @@ u_handle:                  # drawer.handle: u. A bar bent into a U seen from abo
   boss_height: 12.7        # = handle.boss_height: its height, which the socket's teardrop needs (2.2 of wall under its point)
   clear: 13.0              # assumed: front to the bar's inside. Zeid's finger is 8.8 thick; the 10 mm plate handle test "reached out too far" (2026-10-19), so the bar ends 22 out (scoop 11, plate handle 14.1)
   leg: 6.0                 # assumed: each leg runs straight out this far before it turns, so the socket (5.5 deep) keeps its walls
-  corner: null             # the outside corner radius; null = as round as the legs allow (16: the corners are quarter circles and 41 of the bar is straight). A smaller value makes a squarer U
+  corner: null             # given (Zeid picked "A. Round corners" on a card, 2026-12-13): the outside corner radius; null = as round as the legs allow (16: the corners are quarter circles and 41 of the bar is straight). A smaller value makes a squarer U
   corner_inside_min: 2.0   # assumed: the inside corner is the outside one less `thick`, and never sharper than this
   below_top: 4.0           # assumed: its top below the front's top, the same on every drawer, so it sits in the middle of a 1-row front (21.07 tall) and a label holder fits under it from 2 rows up
   top_chamfer: 0.8         # assumed: 45 deg round its top, which is on the bed as printed
