@@ -102,15 +102,16 @@ not change, so a flat drawer and a Gridfinity drawer fit the same case.
 
 ## Hexagon side walls
 
-`sides.pattern` in a size folder (or "Side walls" in the configurator) cuts
-hexagons through the case's two side walls (Zeid, 2026-12-13). `bays` puts a
+`sides.pattern` (or "Side walls" in the configurator) cuts hexagons through
+the case's two side walls (Zeid, 2026-12-13). `bays`, the default, puts a
 field of 7 mm hexagons beside each drawer and leaves the wall solid where a
 shelf, the roof or the floor joins it; `whole` runs 10 mm hexagons over the
 whole side and cuts into about half of each shelf joint. The drawers stay
 closed. The hexagons' flats face the back and the front, so as the case prints
 on its back each one has upright sides, four 30° slopes and one bridge across
 its top (4.0 mm, or 5.8 mm for `whole`). A build takes two to three times as
-long, and the case STEP grows from 0.9 to 6.5 MB. Not printed yet.
+long, and the case STEP grows from 0.9 to 6.5 MB. `none` leaves the walls
+solid. Not printed yet.
 
 ## How it hangs
 

@@ -86,7 +86,7 @@ fit_test:                  # the stop test: print these two first (test-prints/,
   drawer_rear: 60.0        # assumed: rear part of that bay's drawer, with the teeth (34.5 from the rear) and the full-height rear
 
 sides:                     # hexagon cut-outs through the case's two side walls (Zeid, 2026-12-13: "can we make the sides a hexagon pattern?"). The drawers stay closed
-  pattern: none            # none = solid walls; bays = a field of hexagons beside each drawer bay, the wall solid where a shelf, the roof or the floor joins it; whole = one honeycomb over the whole side (it cuts into about half of each shelf joint)
+  pattern: bays            # given (Zeid picked "A. A hexagon field per bay" on a card, 2026-12-13). none = solid walls; bays = a field of hexagons beside each drawer bay, the wall solid where a shelf, the roof or the floor joins it; whole = one honeycomb over the whole side (it cuts into about half of each shelf joint)
   hex: 7.0                 # assumed: hexagon across its flats, pattern bays. Two rows fit beside a 1-row drawer. Flats face the back and the front, so as the case prints (on its back) each hexagon's top is a 4.0 bridge
   rib: 2.2                 # assumed: wall left between hexagons (5 wall lines), pattern bays
   hex_whole: 10.0          # assumed: the same for pattern whole (a 5.8 bridge)
