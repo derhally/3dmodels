@@ -40,6 +40,8 @@ TEMPLATE = ROOT.parent / "bambu" / "project_settings.config"   # printer, filame
 _export_step = export_step
 
 U, BN, PK, GR, SN = P["unit"], P["bin"], P["pocket"], P["grid"], P["snap"]
+SEATS = GR.get("seats", True)                         # the ledges and tab grooves the grid snaps into
+WITH_GRID = SEATS and GR.get("include", True)         # the grid itself, as a part and in the 3MF
 NAME = U["file_prefix"]
 pitch = panel["pitch"]
 hook = panel["bridge_hook"]
@@ -57,9 +59,13 @@ F = BN["floor"]
 edge = BN["gap"] / 2
 hook_z0 = (pitch - panel["slot"]["length"] / 2) - hook["bar_bottom"] - edge   # as the arc drawer, trays and bins
 hook_rows = [hook_z0 + r * pitch for r in range(ROWS)]
-hook_cols = [k * pitch - edge for k in range(1, BN["cells"])]
+hook_cols = pocket_columns(BN["cells"], pitch, edge, BN.get("channels"))
 HH = hook["height"]
-seat_z = hook_rows[-1] + HH + pk["top_clearance"]
+SEAT_R = seat_rows(dm, ROWS, BN.get("hook_rows"))    # rows with a seat, from the bottom: top and bottom on 3+ rows (segmented)
+SEGMENTED = len(SEAT_R) > 1
+HOOK_KIND = P.get("hook_parts") or ("slot_hook_1u" if SEGMENTED else "bridge_hook_1u")   # the hooks it is checked on (and printed with, when hook_parts names one)
+seats = [hook_z0 + r * pitch + HH + pk["top_clearance"] for r in SEAT_R]   # hook tops, the top one first
+seat_z = seats[0]
 cx = dv["block_width"] / 2
 hh = dv["head_width"] / 2 + pk["side_clearance"]
 yf = dv["block_depth"] + dv["depth"] + pk["depth_clearance"]
@@ -192,14 +198,17 @@ def pocket(xc):
     """Pocket channel for one hook column, as the tool bins': the shared dovetail
     pocket from hook_geometry (open at the bottom, snap ridges under the seat), a
     ridge pair one pitch lower for every further row of hooks, and a 45 deg gable
-    top through the hook's top corners at the seat height, so it prints upright."""
+    top through the hook's top corners at the seat height, so it prints upright.
+    3+ rows tall: a seat on the top and bottom rows only (segmented, print-tested 2026-10-31)."""
+    if SEGMENTED:
+        return Pos(xc - cx, 0, 0) * segmented_pocket_void(dm, seats, back=False, z_bottom=0.0)
     zl = -(seat_z - HH) - 1
     zt = HH + pk["top_clearance"]
     ze = zt - (w_pocket - w_hook)
     v = pocket_void(dm, HH, 0.0, zl)
     r = pk["ridge"]
     y_ridge_end = dv["block_depth"] + dv["depth"] - dv["notch"]["front_land"] - r["front_gap"]
-    for k in range(1, ROWS if PK["ridges_every_row"] else 1):
+    for k in range(1, SEAT_R[0] + 1 if PK["ridges_every_row"] else 1):
         zc = zt - r["below_top"] - k * pitch
         for x_face, inward in ((cx + hh, -1), (cx - hh, 1)):
             v = v - v_groove_prism(x_face, inward, zc, yb, y_ridge_end, r["height"], r["flank_angle"], r["tip_radius"])
@@ -207,6 +216,9 @@ def pocket(xc):
     e = 0.02    # gable starts a hair wider and lower than the walls, so no flat strip is left
     roof = extrude(face([(cx - w_pocket - e, ze - e, 0), (cx + w_pocket + e, ze - e, 0),
                          (cx, ze + w_pocket, 0)], XZ(-1)), yf + 1, dir=(0, 1, 0))
+    n = pk.get("tooth_notch", 0.0)    # the spine channel on up over the seat for Slot hook 1U's tooth, with its own gable
+    if n:
+        roof = roof + Pos(cx, (yb - 1) / 2, (ze + zt + n) / 2) * Box(2 * w_pocket, yb + 1, zt + n - ze) + notch_gable(dm, HH, 0.0)
     return Pos(xc - cx, 0, seat_z - HH) * solid(v + roof)
 
 
@@ -319,11 +331,12 @@ def bin_body():
     body = shell()
     body = check("cavity", body, solid(body - cavity()))
     body = round_tops(body, BN["lip_round"])
-    back, front, grooves = grid_seats()
-    body = check("back ledge", body, solid(body + back))
-    body = check("front ledge", body, solid(body + front))
-    for gv in grooves:
-        body = check("snap groove", body, solid(body - gv))
+    if SEATS:
+        back, front, grooves = grid_seats()
+        body = check("back ledge", body, solid(body + back))
+        body = check("front ledge", body, solid(body + front))
+        for gv in grooves:
+            body = check("snap groove", body, solid(body - gv))
     body.label = "bin"
     return body
 
@@ -381,7 +394,18 @@ def tool_axes(g):
     bb = g.bounding_box()
     x0, x1 = bb.min.X + SN["pad"], bb.max.X - SN["pad"]
     out = []
+    step = None                                        # the row before's hole spacing
     for k, (dia, n, v, tip_y, *inset) in enumerate(GR["rows"]):
+        # A null count fills the width at grid.pitch[k] apart (so any width gets a
+        # full grid); a null inset sits half the row before's spacing in from its inset.
+        if inset and inset[0] is None:
+            inset = [prev_inset + step / 2]
+        if n is None:
+            p = GR["pitch"][k]
+            n = max(1, int((W - 2 * inset[0]) // p) + 1) if inset else max(1, round((x1 - x0) / p))
+        if inset:
+            step = (W - 2 * inset[0]) / (n - 1) if n > 1 else 0
+            prev_inset = inset[0]
         for i in range(n):
             if inset:
                 u = W / 2 if n == 1 else inset[0] + (W - 2 * inset[0]) * i / (n - 1)
@@ -491,15 +515,27 @@ def tolerance(s):
     return max(BRep_Tool.Tolerance_s(e.wrapped) for e in s.edges())
 
 
-def hooks():
-    hk = bridge_hook(panel, ROOT)
-    out = []
-    for xc in hook_cols:
-        for z in hook_rows:
-            h = Pos(xc - cx, -hook["panel_front_y"], z) * hk
-            h.label = "hook"
-            out.append(h)
-    return out
+def hooks(kind=None, cols=None):
+    """The hooks the part hangs on: hook_parts' kind (when params.yaml names one),
+    else a Slot hook 1U on each seat of a segmented part and a Bridge hook 1U in
+    every row up to the seat on the others (as print-tested)."""
+    kind = kind or HOOK_KIND
+    return placed_hooks(panel, ROOT, kind, hook_cols if cols is None else cols,
+                        hook_tops(kind, seats, [z + HH for z in hook_rows[:SEAT_R[0] + 1]]), cx)
+
+
+def segmented_note(body):
+    """How the segmented part goes on, from the back round the first column (every
+    column is the same): on its Slot hook 1Us and on Bridge hook 1Us in the same seats."""
+    xc = hook_cols[0]
+    back = body & Pos(xc, (yf + 3) / 2, H / 2) * Box(20, yf + 3, H + 2)
+    return segmented_lines(dm, back, [("Slot hook 1U", hooks("slot_hook_1u", [xc])), ("Bridge hook 1U", hooks("bridge_hook_1u", [xc]))])
+
+
+def hook_parts():
+    """hook_parts in params.yaml (a hook kind, or null): that many hooks as separate objects on a plate of their own in the 3MF"""
+    kind = P.get("hook_parts")
+    return [] if not kind else [hook_plate(panel, ROOT, kind, hook_count(kind, hook_cols, SEAT_R))]
 
 
 def overlap(a, b):
@@ -575,20 +611,16 @@ def write_print(stem, p, folder):
         log(f"    {b[0]:.1f} deg from vertical, area {b[1]} mm2, at ({b[2].X:.1f}, {b[2].Y:.1f}, {b[2].Z:.1f})")
 
 
-def plate(items, path):
+def plate(items, path, extra=()):
     """parts side by side on one plate, far enough apart to print by object, centred on the
     plate: a Bambu Studio project with the template's settings, print.project on top and
     each part's own print.<kind> (items are (label, part, kind)), as the tool bins"""
     gap = bambu_object_gap(TEMPLATE)
     items = sorted(items, key=lambda it: it[1].bounding_box().size.Z)
-    widths = [p.bounding_box().size.X for _, p, _ in items]
-    x = -(sum(widths) + gap * (len(items) - 1)) / 2
-    objs = []
-    for (label, p, kind), wd in zip(items, widths):
-        objs.append((label, Pos(x + wd / 2, 0, 0) * p, P["print"].get(kind) or {}))
-        x += wd + gap
-    write_bambu_project([(NAME, objs)], path, template=TEMPLATE, settings=P["print"]["project"])
-    return sum(widths) + gap * (len(items) - 1)
+    objs = [(label, p, P["print"].get(kind) or {}) for label, p, kind in items]
+    plates, row = plates_in_a_row(NAME, objs, gap, bambu_bed(bambu_config(TEMPLATE))[0])  # too wide: a plate each
+    write_bambu_project(plates + list(extra), path, template=TEMPLATE, settings=P["print"]["project"])
+    return row if len(plates) == 1 else None
 
 
 # ---------------------------------------------------------------- build
@@ -596,76 +628,92 @@ if __name__ == "__main__":
     for sub in ("step", "print", "test-prints"):
         (HERE / sub).mkdir(exist_ok=True)
     body = bin_body()
+    HOOKS = hook_parts()                             # the hooks as parts, when params.yaml asks (the configurator)
+    if HOOKS:
+        log(f"{NAME}_all_parts.3mf: {HOOKS[0][0]} on a plate of their own, separate objects")
     log(f"{NAME}: {W:.1f} wide, {H:.1f} tall at the back, nose {D:g} out at z {ZN:.1f} (rounded R{RN:g}), "
         f"foot {YFOOT:.1f} deep; front leans {math.degrees(LEAN):.1f} deg, rim falls {BN['rim_slope']:g} deg from a "
-        f"{TOPF:g} flat top; back wall {B:.3f} thick; pockets at x {[round(x, 2) for x in hook_cols]}, hook bottoms z "
-        f"{[round(z, 2) for z in hook_rows]}, seat z {seat_z:.2f}, gable eaves z {eaves:.2f}")
+        f"{TOPF:g} flat top; back wall {B:.3f} thick; pockets at x {[round(x, 2) for x in hook_cols]}, "
+        + (f"segmented, seats (hook tops) z {[round(z, 2) for z in seats]}" if SEGMENTED else
+           f"hook bottoms z {[round(z, 2) for z in hook_rows]}, seat z {seat_z:.2f}, gable eaves z {eaves:.2f}"))
     bb = body.bounding_box()
     tol = tolerance(body)
     assert tol < 1e-3, f"bin: edge tolerance {tol:.4f} (SolidCraft opens it as an open body)"
     log(f"bin: {bb.size.X:.2f} x {bb.size.Y:.2f} x {bb.size.Z:.2f} mm, volume {body.volume:.1f} mm3, "
         f"{len(body.faces())} faces, solids {len(body.solids())}, valid {body.is_valid}, max edge tolerance {tol:.1e}")
     export_step(body, HERE / "step" / f"{NAME}_bin.step")
-    gr_local, nholes = grid()
-    gr = from_grid(gr_local)
-    gr.label = "grid"
-    gbb = gr_local.bounding_box()
-    log(f"grid: {gbb.size.X:.2f} x {gbb.size.Y:.2f} x {gbb.size.Z:.2f} mm in its own frame, volume {gr.volume:.1f} mm3, "
-        f"{nholes} holes, valid {gr.is_valid}, max edge tolerance {tolerance(gr):.1e}; top {GR['drop']:g} under the rim's slope, "
-        f"{H - GO.Z:.2f} under the flat top at the back wall")
-    export_step(gr, HERE / "step" / f"{NAME}_grid.step")
+    if WITH_GRID:
+        gr_local, nholes = grid()
+        gr = from_grid(gr_local)
+        gr.label = "grid"
+        gbb = gr_local.bounding_box()
+        log(f"grid: {gbb.size.X:.2f} x {gbb.size.Y:.2f} x {gbb.size.Z:.2f} mm in its own frame, volume {gr.volume:.1f} mm3, "
+            f"{nholes} holes, valid {gr.is_valid}, max edge tolerance {tolerance(gr):.1e}; top {GR['drop']:g} under the rim's slope, "
+            f"{H - GO.Z:.2f} under the flat top at the back wall")
+        export_step(gr, HERE / "step" / f"{NAME}_grid.step")
 
     # Measured on the solid, not read from the code.
-    roof = [f for f in body.faces() if f.center().Y < yf + 0.5 and abs(f.normal_at(f.center()).Z + math.sqrt(0.5)) < 1e-3
+    roof = [f for f in body.faces() if f.center().Y < yf + 0.5 and abs(f.normal_at(f.center()).Z + math.sqrt(0.5)) < 0.01
             and abs(f.normal_at(f.center()).X) > 0.5]
     zs = [v.Z for f in roof for v in f.vertices()]
-    log(f"measured: {len(roof)} gable faces in the pockets (expect {2 * len(hook_cols)}), z {min(zs):.3f} to {max(zs):.3f} "
-        f"(eaves {eaves:.3f}, the hook's top corners at {seat_z:.3f})")
+    if SEGMENTED:
+        log(f"measured: {len(roof)} 45 deg faces in the pockets (seat and tooth-notch gables, lip lead-ins), z {min(zs):.3f} to {max(zs):.3f}")
+    else:
+        log(f"measured: {len(roof)} gable faces in the pockets (expect {(4 if pk.get('tooth_notch') else 2) * len(hook_cols)}: seat and tooth notch), "
+            f"z {min(zs):.3f} to {max(zs):.3f} (eaves {eaves:.3f}, the hook's top corners at {seat_z:.3f})")
     ramp = [f for f in body.faces() if f.geom_type == GeomType.PLANE and f.center().Y > B + 1
             and abs(f.normal_at(f.center()).Y + math.cos(LEAN)) < 1e-3 and abs(f.normal_at(f.center()).Z - math.sin(LEAN)) < 1e-3]
     rz = [v.Z for f in ramp for v in f.vertices()]
     log(f"measured: inside of the front (the ramp the tools lie on): {len(ramp)} faces (the grid's front ledge crosses it), z {min(rz):.1f} to {max(rz):.1f}, "
         f"{(max(rz) - min(rz)) / math.cos(LEAN):.1f} long up the lean, {W - 2 * T:.1f} wide between the walls")
-    for k, c, tip, dia in tool_axes(grid_blank()):
-        ax = (c - tip).normalized()
-        log(f"grid row {k + 1}: hole {dia:g} at x {c.X:.1f}, tool leans {math.degrees(math.acos(ax.Z)):.1f} deg, "
-            f"tip at y {tip.Y:.1f} (floor {B:.1f} to {y_inside(tip.Z):.1f})")
-    blank = grid_blank()
-    hs = [h & blank for h in grid_holes(blank)]
-    rib = min(a.distance_to(b) for i, a in enumerate(hs) for b in hs[i + 1:])
-    edge_gap = min(min(f.distance_to(h) for f in blank.faces() if abs(f.normal_at(f.center()).Z) < 0.99) for h in hs)
-    log(f"grid: thinnest rib between holes {rib:.2f}, thinnest frame at the edge {edge_gap:.2f}")
-    log(f"grid vs bin seated: overlap {overlap(body, gr):.4f} mm3 (the tab ridges pressing "
-        f"{SN['ridge'] - GR['side_clearance'] - SN['groove']:.2f} into the grooves, as the tool bins); "
-        f"grid lifted 0.05: clearance {body.distance_to(from_grid(Pos(0, 0, 0.05) * gr_local)):.3f}")
-    push = 2.0
-    log(f"grid {push:.1f} higher (on its way in, along the slope's square): overlap "
-        f"{overlap(body, from_grid(Pos(0, 0, push) * gr_local)):.3f} mm3, the ridges "
-        f"{SN['ridge'] - GR['side_clearance']:.1f} into the walls: what each tab bends to get past")
-    if GR.get("handle"):        # screwdriver grid: handles of a sample driver on every axis
-        hd, hl = GR["handle"], GR["handle_length"]
-        reach = []              # tip to where the handle's lower rim rests on the grid's top: a shorter shaft hangs there
-        for k, c, tip, dia in tool_axes(blank):
+    if WITH_GRID:
+        for k, c, tip, dia in tool_axes(grid_blank()):
             ax = (c - tip).normalized()
-            reach.append((c - tip).length + hd / 2 * math.tan(math.acos(ax.dot(NRIM))))
-        log(f"screwdriver grid: a shaft shorter than {min(reach):.0f} to {max(reach):.0f} (back row to front) hangs "
-            f"from its handle on the grid; longer ones stand on their tips")
-        for sh in GR["shafts"]:
-            segs = []
-            for (k, c, tip, dia), rc in zip(tool_axes(blank), reach):
+            log(f"grid row {k + 1}: hole {dia:g} at x {c.X:.1f}, tool leans {math.degrees(math.acos(ax.Z)):.1f} deg, "
+                f"tip at y {tip.Y:.1f} (floor {B:.1f} to {y_inside(tip.Z):.1f})")
+        blank = grid_blank()
+        hs = [h & blank for h in grid_holes(blank)]
+        rib = min(a.distance_to(b) for i, a in enumerate(hs) for b in hs[i + 1:])
+        edge_gap = min(min(f.distance_to(h) for f in blank.faces() if abs(f.normal_at(f.center()).Z) < 0.99) for h in hs)
+        log(f"grid: thinnest rib between holes {rib:.2f}, thinnest frame at the edge {edge_gap:.2f}")
+        log(f"grid vs bin seated: overlap {overlap(body, gr):.4f} mm3 (the tab ridges pressing "
+            f"{SN['ridge'] - GR['side_clearance'] - SN['groove']:.2f} into the grooves, as the tool bins); "
+            f"grid lifted 0.05: clearance {body.distance_to(from_grid(Pos(0, 0, 0.05) * gr_local)):.3f}")
+        push = 2.0
+        log(f"grid {push:.1f} higher (on its way in, along the slope's square): overlap "
+            f"{overlap(body, from_grid(Pos(0, 0, push) * gr_local)):.3f} mm3, the ridges "
+            f"{SN['ridge'] - GR['side_clearance']:.1f} into the walls: what each tab bends to get past")
+        if GR.get("handle"):        # screwdriver grid: handles of a sample driver on every axis
+            hd, hl = GR["handle"], GR["handle_length"]
+            reach = []              # tip to where the handle's lower rim rests on the grid's top: a shorter shaft hangs there
+            for k, c, tip, dia in tool_axes(blank):
                 ax = (c - tip).normalized()
-                segs.append(Solid.make_cylinder(hd / 2, hl, Plane(origin=tip + ax * max(sh, rc), z_dir=ax)))
-            gaps = [a.distance_to(b) for i, a in enumerate(segs) for b in segs[i + 1:]]
-            log(f"handles Ø{hd:g} x {hl:g} on a {sh:g} shaft (tip to handle): closest pair {min(gaps):.1f} apart, "
-                f"closest to the bin {min(body.distance_to(s) for s in segs):.1f}, top {max(s.bounding_box().max.Z for s in segs):.0f} "
-                f"high, furthest {max(s.bounding_box().max.Y for s in segs):.0f} out from the panel")
+                reach.append((c - tip).length + hd / 2 * math.tan(math.acos(ax.dot(NRIM))))
+            log(f"screwdriver grid: a shaft shorter than {min(reach):.0f} to {max(reach):.0f} (back row to front) hangs "
+                f"from its handle on the grid; longer ones stand on their tips")
+            for sh in GR["shafts"]:
+                segs = []
+                for (k, c, tip, dia), rc in zip(tool_axes(blank), reach):
+                    ax = (c - tip).normalized()
+                    segs.append(Solid.make_cylinder(hd / 2, hl, Plane(origin=tip + ax * max(sh, rc), z_dir=ax)))
+                gaps = [a.distance_to(b) for i, a in enumerate(segs) for b in segs[i + 1:]]
+                log(f"handles Ø{hd:g} x {hl:g} on a {sh:g} shaft (tip to handle): closest pair {min(gaps):.1f} apart, "
+                    f"closest to the bin {min(body.distance_to(s) for s in segs):.1f}, top {max(s.bounding_box().max.Z for s in segs):.0f} "
+                    f"high, furthest {max(s.bounding_box().max.Y for s in segs):.0f} out from the panel")
     hks = hooks()
     interf = sum(overlap(body, k) for k in hks)
-    log(f"hooks vs bin: {interf:.3f} mm3 over {len(hks)} Bridge hook 1Us ({len(hook_cols)} columns x {ROWS} rows; ridges "
-        f"{pk['ridge']['height']:.2f} tall, room for {dv['notch']['depth'] + pk['side_clearance']:.2f} in a seated hook's notch: "
-        f"overlap only if taller)")
-    log(f"hooks vs grid: {sum(overlap(gr, k) for k in hks):.3f} mm3")
-    export_step(Compound(children=[body, gr, *hks], label=NAME), HERE / "step" / f"{NAME}_assembly.step")
+    if SEGMENTED:
+        log(f"hooks vs bin: {interf:.3f} mm3 over {len(hks)} {HOOK_NAMES[HOOK_KIND]}s ({len(hook_cols)} columns x seats on rows "
+            f"{[ROWS - r for r in SEAT_R]} from the top; the snap ridges, if any)")
+        for l in segmented_note(body):
+            log(l)
+    else:
+        log(f"hooks vs bin: {interf:.3f} mm3 over {len(hks)} {HOOK_NAMES[HOOK_KIND]}s ({len(hook_cols)} columns x {SEAT_R[0] + 1} rows; ridges "
+            f"{pk['ridge']['height']:.2f} tall, room for {dv['notch']['depth'] + pk['side_clearance']:.2f} in a seated hook's notch: "
+            f"overlap only if taller)")
+    if WITH_GRID:
+        log(f"hooks vs grid: {sum(overlap(gr, k) for k in hks):.3f} mm3")
+    export_step(Compound(children=[body, gr, *hks] if WITH_GRID else [body, *hks], label=NAME), HERE / "step" / f"{NAME}_assembly.step")
 
     # Print orientation: the bin as it hangs, front toward the plate's front, so
     # Bambu Studio's seam at "back" lands on the back wall (as the tool bins).
@@ -676,15 +724,19 @@ if __name__ == "__main__":
     log(f"on the bed: centre of mass y {com.Y:.1f}, z {com.Z:.1f}; foot from y {min(foot):.1f} to {max(foot):.1f} "
         f"(the bin runs {pbb.min.Y:.1f} to {pbb.max.Y:.1f}): the centre of mass is "
         + ("over the foot" if min(foot) <= com.Y <= max(foot) else "OUTSIDE the foot"))
-    pg = to_bed(Rot(180, 0, 0) * gr_local)    # the grid top face down, as the tool bins' grid
     write_print(f"{NAME}_bin_print", pb, HERE / "print")
-    write_print(f"{NAME}_grid_print", pg, HERE / "print")
-    wd = plate([("bin", pb, "bin"), ("grid", pg, "grid")], HERE / "print" / f"{NAME}_all_parts.3mf")
-    log(f"{NAME}_all_parts.3mf: bin and grid on one plate, {wd:.1f} wide")
+    if WITH_GRID:
+        pg = to_bed(Rot(180, 0, 0) * gr_local)    # the grid top face down, as the tool bins' grid
+        write_print(f"{NAME}_grid_print", pg, HERE / "print")
+        wd = plate([("bin", pb, "bin"), ("grid", pg, "grid")], HERE / "print" / f"{NAME}_all_parts.3mf", HOOKS)
+        log(f"{NAME}_all_parts.3mf: bin and grid " + (f"on one plate, {wd:.1f} wide" if wd else "on a plate each (too wide together for the bed)"))
+    else:
+        wd = plate([("bin", pb, "bin")], HERE / "print" / f"{NAME}_all_parts.3mf", HOOKS)
+        log(f"{NAME}_all_parts.3mf: the bin, {wd:.1f} wide")
 
     # Test print: the back wall round the first pocket, upright (as the tool bins).
     hc = P["coupon"]["half_width"]
     cp = to_bed(Rot(0, 0, 180) * solid(body & Pos(hook_cols[0], B / 2 - 0.5, H / 2) * Box(2 * hc, B + 1, H + 2)))
     write_print(f"{NAME}_pocket_coupon_print", cp, HERE / "test-prints")
     plate([("pocket coupon", cp, "bin")], HERE / "test-prints" / f"{NAME}_pocket_coupon_print.3mf")
-    (HERE / "report.txt").write_text("\n".join(lines) + "\n")
+    (HERE / "report.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")

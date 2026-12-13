@@ -43,7 +43,8 @@ Hooks only, no screws: a Bridge hook 1U or a Slot hook 1U (`../hook/`) in every
 slot column inside the tray (2 for 3 cells, 5 for 6 cells), all in the same
 slot row. The two-row shelf hangs on 7 Slot hook 2Us, one per slot column,
 each running through both rows (its 3MF's second plate); two Bridge hook 1Us or
-Slot hook 1Us per column fit its pockets too.
+Slot hook 1Us per column fit its pockets too. Each pocket has a 1 mm notch
+over its seat for Slot hook 1U's tooth.
 
 ## How it hangs
 

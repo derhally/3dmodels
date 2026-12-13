@@ -52,10 +52,11 @@ D = TR["depth"]
 T = TR["wall"]
 edge = TR["gap"] / 2
 hook_z0 = (pitch - panel["slot"]["length"] / 2) - hook["bar_bottom"] - edge   # as the arc drawer
-hook_cols = [k * pitch - edge for k in range(1, TR["cells"])]
+hook_cols = pocket_columns(TR["cells"], pitch, edge, TR.get("channels"))
 HH = hook["height"]
 seat_z = hook_z0 + (TR["rows"] - 1) * pitch + HH + pk["top_clearance"]
 cx = dv["block_width"] / 2
+yb = dv["block_depth"] + pk["spine_clearance"]                     # back of the lips
 hh = dv["head_width"] / 2 + pk["side_clearance"]
 yf = dv["block_depth"] + dv["depth"] + pk["depth_clearance"]
 B = yf + hh + TR["back_front_wall"]                  # back wall thickness, as the housing's back plate
@@ -163,6 +164,9 @@ def pocket(xc):
     e = 0.02    # gable starts a hair wider and lower than the walls, so no flat strip is left
     roof = extrude(face([(cx - w_pocket - e, ze - e, 0), (cx + w_pocket + e, ze - e, 0),
                          (cx, ze + w_pocket, 0)], XZ(-1)), yf + 1, dir=(0, 1, 0))
+    n = pk.get("tooth_notch", 0.0)    # the spine channel on up over the seat for Slot hook 1U's tooth, with its own gable
+    if n:
+        roof = roof + Pos(cx, (yb - 1) / 2, (ze + zt + n) / 2) * Box(2 * w_pocket, yb + 1, zt + n - ze) + notch_gable(dm, HH, 0.0)
     return Pos(xc - cx, 0, seat_z - HH) * solid(v + roof)
 
 
@@ -200,7 +204,7 @@ def round_tops(body, r, zmin):
     """Round the top edges of the walls: every edge of an upward face at or above
     zmin, except edges two such faces share (tangent seams) and the panel side."""
     tops = [f for f in body.faces() if f.center().Z > zmin - 1e-3 and f.normal_at(f.center()).Z > 0.3
-            and not (f.center().Y < yf + 1 and f.center().Z < seat_z + 0.01)]   # not the pockets' ridges
+            and not (f.center().Y < yf + 1 and f.center().Z < seat_z + pk.get("tooth_notch", 0.0) + 0.5)]   # not the pockets' ridges and notch slivers
     count = {}
     for f in tops:
         for e in f.edges():
@@ -292,32 +296,17 @@ def tolerance(s):
     return max(BRep_Tool.Tolerance_s(e.wrapped) for e in s.edges())
 
 
-HOOK = U.get("hooks", "bridge_hook_1u")   # the hooks drawn in the assembly and checked against the pockets
-HOOK_NAME = {"bridge_hook_1u": "Bridge hook 1U", "slot_hook_2u": "Slot hook 2U"}[HOOK]
+HOOK = U.get("hooks") or P.get("hook_parts") or "bridge_hook_1u"   # the hooks drawn in the assembly and checked against the pockets
+HOOK_NAME = HOOK_NAMES[HOOK]
 
 
 def hooks():
-    if HOOK == "slot_hook_2u":
-        # One per hook column, its dovetail front's top at the seat (the shelf
-        # hangs on it), its front running down through both rows' pockets.
-        hk = slot_hook_2u(panel, ROOT)
-        s1 = panel["slot_hook_1u"]
-        front = hk & Pos(0, s1["panel_front_y"] + 50, 0) * Box(20, 100, 200)
-        top = front.bounding_box().max.Z
-        out = []
-        for xc in hook_cols:
-            h = Pos(xc - cx, -s1["panel_front_y"], seat_z - top) * hk
-            h.label = "hook"
-            out.append(h)
-        return out
-    hk = bridge_hook(panel, ROOT)
-    out = []
-    for r in range(TR["rows"]):          # a hook in every row: the pocket channel runs through them all
-        for xc in hook_cols:
-            h = Pos(xc - cx, -hook["panel_front_y"], hook_z0 + r * pitch) * hk
-            h.label = "hook"
-            out.append(h)
-    return out
+    """The hooks the tray hangs on: unit.hooks (a size folder's own, such as the
+    shelf's Slot hook 2U), else hook_parts' kind (the configurator), else a Bridge
+    hook 1U (as print-tested). One in every column and every row up to the seat
+    (the pocket channel runs through them all); a Slot hook 2U takes two rows."""
+    row_tops = [hook_z0 + r * pitch + HH + pk["top_clearance"] for r in range(TR["rows"])]
+    return placed_hooks(panel, ROOT, HOOK, hook_cols, hook_tops(HOOK, [seat_z], row_tops), cx)
 
 
 def overlap(a, b):
@@ -380,10 +369,10 @@ for s in parts:
 
 # Measured on the solid, not read from the code: the pocket roofs.
 body = parts[0]
-roof = [f for f in body.faces() if f.center().Y < yf + 0.5 and abs(f.normal_at(f.center()).Z + math.sqrt(0.5)) < 1e-3
+roof = [f for f in body.faces() if f.center().Y < yf + 0.5 and abs(f.normal_at(f.center()).Z + math.sqrt(0.5)) < 0.01
         and abs(f.normal_at(f.center()).X) > 0.5]
 zs = [v.Z for f in roof for v in f.vertices()]
-log(f"measured: {len(roof)} gable faces in the pockets (expect {2 * len(hook_cols)}), z {min(zs):.3f} to {max(zs):.3f} "
+log(f"measured: {len(roof)} gable faces in the pockets (expect {(4 if pk.get('tooth_notch') else 2) * len(hook_cols)}: seat and tooth notch), z {min(zs):.3f} to {max(zs):.3f} "
     f"(eaves {eaves:.3f}, the hook's top corners at {seat_z:.3f}, ridge {seat_z + w_hook:.3f})")
 
 hks = hooks()
@@ -414,17 +403,13 @@ for s in parts:
     printed.append((s.label, p))
 # One plate: the parts side by side, far enough apart to print by object
 # (bambu_object_gap), centred on the origin: a Bambu Studio project with the
-# template's settings.
+# template's settings. A row too wide for the bed gets a plate per part.
 gap = bambu_object_gap(TEMPLATE)
-widths = [p.bounding_box().size.X for _, p in printed]
-x = -(sum(widths) + gap * (len(printed) - 1)) / 2
-objs = []
-
-for (label, p), wd in zip(printed, widths):
-    # print.<part> in params.yaml: that part's own Bambu Studio settings (such as the dish's finer layers)
-    objs.append((label, Pos(x + wd / 2, 0, 0) * p, {k: str(v) for k, v in P.get("print", {}).get(label, {}).items()}))
-    x += wd + gap
-plates = [(NAME, objs)]
+# print.<part> in params.yaml: that part's own Bambu Studio settings (such as the dish's finer layers)
+objs = [(label, p, {k: str(v) for k, v in P.get("print", {}).get(label, {}).items()}) for label, p in printed]
+bed_w, bed_d = bambu_bed(bambu_config(TEMPLATE))
+plates, row = plates_in_a_row(NAME, objs, gap, bed_w)
+together = len(plates) == 1
 if P.get("hook_plate"):
     # A second plate with the hooks this part hangs on, lying on their flat
     # side as ../hook/build_hooks.py prints them, with that script's settings
@@ -441,14 +426,17 @@ if P.get("hook_plate"):
     plates.append((f"{NAME} hooks", [(f"{HOOK_NAME} {i + 1}", Pos(x0 + i * (fx + hp["gap"]), 0, 0) * flat, own) for i in range(n)]))
     log(f"hooks plate: {n} {HOOK_NAME}s flat ({fx:.1f} x {fy:.1f} x {flat.bounding_box().size.Z:.2f}), {hp['gap']} mm apart, "
         f"own settings {own}")
-bed_w, bed_d = bambu_bed(bambu_config(TEMPLATE))
+elif P.get("hook_parts"):                            # the hooks as parts, when params.yaml asks (the configurator)
+    plates.append(hook_plate(panel, ROOT, HOOK, hook_count(HOOK, hook_cols, [TR["rows"] - 1])))
+    log(f"{NAME}_all_parts.3mf: {plates[-1][0]} on a plate of their own, separate objects")
 for pname, pobjs in plates:      # Bambu Studio silently drops objects off the plate when slicing
     bbs = [o[1].bounding_box() for o in pobjs]
     span = (max(b.max.X for b in bbs) - min(b.min.X for b in bbs), max(b.max.Y for b in bbs) - min(b.min.Y for b in bbs))
     assert span[0] <= bed_w - 10 and span[1] <= bed_d - 10, f"{pname}: {span[0]:.1f} x {span[1]:.1f} doesn't fit the {bed_w:g} x {bed_d:g} bed"
     log(f"plate {pname}: {span[0]:.1f} x {span[1]:.1f} on the {bed_w:g} x {bed_d:g} bed")
 write_bambu_project(plates, HERE / "print" / f"{NAME}_all_parts.3mf", template=TEMPLATE)
-log(f"{NAME}_all_parts.3mf: {', '.join(l for l, _ in printed)} on one plate, {sum(widths) + gap * (len(printed) - 1):.1f} wide")
+log(f"{NAME}_all_parts.3mf: {', '.join(l for l, _ in printed)} "
+    + (f"on one plate, {row:.1f} wide" if together else "on a plate each (too wide together for the bed)"))
 
 # Pocket test print: the back wall round the first pocket, upright like the tray.
 hc = P["coupon"]["half_width"]
@@ -459,5 +447,5 @@ export_stl(cpp, str(HERE / "test-prints" / f"{NAME}_pocket_coupon_print.stl"))
 write_3mf([("pocket coupon", *shape_mesh(cpp))], HERE / "test-prints" / f"{NAME}_pocket_coupon_print.3mf")
 log(f"pocket coupon (test-prints): {cpp.bounding_box().size.X:.1f} x {cpp.bounding_box().size.Y:.1f} x {cpp.bounding_box().size.Z:.1f}, "
     f"overhangs flatter than 45 deg: {len(bad_faces(cpp))}")
-(HERE / "report.txt").write_text("\n".join(lines) + "\n")
+(HERE / "report.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
 result = Compound(children=[*parts, *hks])

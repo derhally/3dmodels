@@ -18,6 +18,8 @@ unit:
 bin:
   cells: 3                   # set by each folder
   rows: 3                    # set by each folder: housing rows tall at the back (a hook in every row of every column)
+  channels: null             # pocket columns across the back: null = one at every seam (cells - 1); a number keeps both ends and works inward from the edges (Zeid, 2026-10-30; configurator)
+  hook_rows: null            # rows that take hooks, counted from the top (1 = top row): null = top and bottom on parts 3+ rows tall (segmented pockets, Zeid 2026-10-31), else one channel down every row; the configurator can pick others (at least 2 rows apart)
   gap: 0.3                   # as the drawers, trays and bins: width = cells x pitch - gap, so it tiles with them
   depth: 65                  # given (the drawers' and bins' 65): the nose, the front's furthest point from the panel
   front_lean: 42.0           # given (Zeid's sketch, 2026-10-27, measured 42.1): front face from vertical; tools lie back on it. Under 45, so it prints without supports
@@ -62,6 +64,8 @@ coupon:                      # test prints (test-prints/, git-ignored)
   half_width: 8.0            # as the tool bins: pocket coupon, the back wall round one pocket, upright
 
 grid:                        # optional drop-in grid (Zeid, 2026-10-27: offer an insert): a holed plate across the opening, tools fanned out
+  seats: true                # the ledges and tab grooves in the bin (false: a plain bin that takes no grid)
+  include: true              # the grid as a part, in the 3MF (false: the bin alone, still with its ledges)
   drop: 6.0                  # assumed: grid top this far under the rim's slope (square to it); at the back wall that is 3 under the flat top
   thickness: 8.0             # as the tool bins' grid: rib depth, guides the tools
   clearance: 0.4             # as the tool bins: grid to the back wall and the ramp
@@ -74,6 +78,7 @@ grid:                        # optional drop-in grid (Zeid, 2026-10-27: offer an
     - [9.5, 4, 9.0, 4.0]     # pencils, picks, hex keys: nearly upright at the back
     - [11.0, 3, 27.0, 9.0]   # screwdrivers, between the back row's holes
     - [13.0, 4, 46.0, 13.5]  # markers, fat drivers: at the front, leaning most
+  pitch: [15.2, 20.2, 15.2]  # with a row's count null: holes this far apart, as many as fill the width (the 3 x 3's 4, 3, 4)
 
 snap:                        # as the tool bins' grid (spring tabs, Zeid picked option B, 2026-10-19; v2 fit approved 2026-10-20)
   tab_length: 20.0
@@ -84,3 +89,6 @@ snap:                        # as the tool bins' grid (spring tabs, Zeid picked 
   ridge: 0.9
   groove: 0.6
   groove_extra: 1.0
+
+# hooks as parts in the 3MF (the configurator): null, or slot_hook_1u, bridge_hook_1u, slot_hook_2u: that many hooks as separate objects on a plate of their own, with ../hook/params.yaml's print settings
+hook_parts: null
