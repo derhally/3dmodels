@@ -361,7 +361,7 @@ types:
           - {id: slot_hook_1u, label: Slot hook 1U, set: {hook_parts: slot_hook_1u}, in_name: _slot1u}
           - {id: bridge_hook_1u, label: Bridge hook 1U, set: {hook_parts: bridge_hook_1u}, in_name: _bridge1u}
           - {id: none, label: None}
-        note: The hooks it hangs on, added to the 3MF as separate parts on a plate of their own, with the hooks' print settings (0.12 mm layers, 5 walls). The case is made for Slot hook 2Us, one in the top two rows of every column and, from 5 rows tall, a second in the bottom two rows. A 1-row sleeve is too short for a 2U and takes 1Us. The 1U hooks fit the same seats.
+        note: The hooks it hangs on, added to the 3MF as separate parts on a plate of their own, with the hooks' print settings (0.12 mm layers, 5 walls). The case is made for Slot hook 2Us, one in the top two rows of every column and, from 5 rows tall, a second in the bottom two rows. A 4-row case has room for a Slot hook 1U in its bottom row instead, and the 3MF brings those too. A 1-row sleeve is too short for a 2U and takes 1Us. The 1U hooks fit the same seats.
     checks:
       expected_flat_z: [11.1]  # the hull slot's 0.4 wide roof, as on the arc drawer housing
       hook_pull_caution: 50    # assumed: a pull per top hook (N, build.py's rough wall load sum) over this shows as a caution; no hook has been pull-tested yet

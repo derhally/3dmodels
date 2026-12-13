@@ -80,16 +80,20 @@ HH = hook["height"]
 # The case hangs on Slot hook 2Us (Zeid, 2026-12-13: "we should be relying on the 2u hook, not the 1u").
 # 1 row: too short for a 2U (it is 2 rows tall), a 1U in a channel. 2 rows: one channel, a 2U in it.
 # From 3 rows: seats the hooks go into from the back (segmented), with windows a 2U's head fits:
-# the top row, and from 5 rows the last row but one, so a second 2U fills the bottom two rows.
+# the top row, and from 5 rows the last row but one, so a second 2U fills the bottom two rows;
+# at 4 rows the second seat is the bottom row, which has room for a Slot hook 1U only.
+# unit.channel_rows lists the heights that get one channel down each column instead (the case is
+# lifted its own height and slid down over a 2U in every two rows; it rests on the top one).
 # unit.hook_rows picks 1U seats by hand instead (the other parts' rule, no room for a 2U's head).
+CHANNEL = ROWS in U["channel_rows"]
 if U.get("hook_rows"):
     SEAT_R = seat_rows(dm, ROWS, U["hook_rows"])     # rows with a seat, from the bottom
     SEGMENTED, LONG_HEAD = len(SEAT_R) > 1, 0.0
-elif ROWS >= dm["segmented"]["min_rows"]:
+elif ROWS >= dm["segmented"]["min_rows"] and not CHANNEL:
     SEAT_R, SEGMENTED, LONG_HEAD = seat_rows_2u(dm, ROWS), True, pitch
 else:
     SEAT_R, SEGMENTED, LONG_HEAD = [ROWS - 1], False, 0.0
-TAKES_2U = ROWS >= 2 and (LONG_HEAD > 0 or not SEGMENTED)
+TAKES_2U = LONG_HEAD > 0 or (not SEGMENTED and ROWS % 2 == 0)   # in a channel the 2Us stack, so an even height
 HOOK_KIND = P.get("hook_parts") or ("slot_hook_2u" if TAKES_2U else "slot_hook_1u")   # the hooks it is checked on (and printed with, when hook_parts names one)
 assert HOOK_KIND != "slot_hook_2u" or TAKES_2U, \
     f"{ROWS} row{'s' * (ROWS > 1)} with hook rows {U.get('hook_rows')}: a Slot hook 2U is 2 rows tall and does not fit; set hook_parts to slot_hook_1u"
@@ -346,13 +350,21 @@ def case():
     return b
 
 
-def hooks(kind=None, cols=None):
-    """The hooks the case hangs on: hook_parts' kind (when params.yaml names one), else Slot
-    hook 2Us (a Slot hook 1U on a 1-row case): one on each seat of a segmented case; in a
-    channel one in every row, a 2U taking two."""
+def hook_sets(kind=None):
+    """[(hook kind, hook tops z)] down one column: hook_parts' kind (when params.yaml names
+    one), else Slot hook 2Us (a Slot hook 1U on a 1-row case). One on each seat of a segmented
+    case, where a seat on the bottom row takes a Slot hook 1U in place of a 2U (no room below
+    it); in a channel one in every row, a 2U taking two."""
     kind = kind or HOOK_KIND
-    tops = list(seats) if SEGMENTED else hook_tops(kind, seats, [z + HH for z in hook_rows[:SEAT_R[0] + 1]])
-    return placed_hooks(panel, ROOT, kind, hook_cols if cols is None else cols, tops, cx)
+    if not SEGMENTED:
+        return [(kind, hook_tops(kind, seats, [z + HH for z in hook_rows[:SEAT_R[0] + 1]]))]
+    low = [z for r, z in zip(SEAT_R, seats) if r == 0 and kind == "slot_hook_2u"]
+    return [(kind, [z for z in seats if z not in low])] + ([("slot_hook_1u", low)] if low else [])
+
+
+def hooks(kind=None, cols=None):
+    """Every hook of hook_sets in place (in the columns `cols`, else all of them)."""
+    return [h for k, tops in hook_sets(kind) for h in placed_hooks(panel, ROOT, k, hook_cols if cols is None else cols, tops, cx)]
 
 
 def bin_standin(units, lip=True):
@@ -433,9 +445,11 @@ for sz in seats:
     sf = [f for f in faces_at_z(c, sz) if f.normal_at().Z < 0]
     log(f"measured: pocket seats at z {sorted(round(f.center().Z, 3) for f in sf)} (expect {sz:.3f} x{len(hook_cols)}, either side of the tooth notch)")
 hks = hooks()
-log(f"hooks vs case: {sum(overlap(c, k) for k in hks):.3f} mm3 total over {len(hks)} {HOOK_NAMES[HOOK_KIND]}s"
-    + (f" (seats on rows {[ROWS - r for r in SEAT_R]} from the top)" if SEGMENTED else "")
-    + f" (ridges reach {pk['ridge']['height'] - pk['side_clearance']:.3f} past the hook flank into its {dv['notch']['depth']} notches: a small overlap is expected)")
+for k, tops in hook_sets():
+    hk = placed_hooks(panel, ROOT, k, hook_cols, tops, cx)
+    log(f"hooks vs case: {sum(overlap(c, h) for h in hk):.3f} mm3 total over {len(hk)} {HOOK_NAMES[k]}s"
+        + (f" (seats on rows {[ROWS - r for r, z in zip(SEAT_R, seats) if z in tops]} from the top)" if SEGMENTED else "")
+        + f" (ridges reach {pk['ridge']['height'] - pk['side_clearance']:.3f} past the hook flank into its {dv['notch']['depth']} notches: a small overlap is expected)")
 if SEGMENTED:
     back = c & Pos(hook_cols[0], (yf + 3) / 2, H / 2) * Box(20, yf + 3, H + 2)
     kinds = (["slot_hook_2u"] if LONG_HEAD else []) + ["slot_hook_1u", "bridge_hook_1u"]
@@ -586,7 +600,7 @@ for k in range(0, N, PER_PLATE):
                  (f"pin {n}b", Pos(xa + sw + 2 * gap + 1.5 * pw, y, 0) * centred(pnp))]
     plates.append(("scoops and pins" + (f" {k // PER_PLATE + 1}" if N > PER_PLATE else ""), objs))
 if P.get("hook_parts"):                              # the hooks as parts, when params.yaml asks
-    plates.append(hook_plate(panel, ROOT, HOOK_KIND, len(hks)))
+    plates += [hook_plate(panel, ROOT, k, len(hook_cols) * len(tops)) for k, tops in hook_sets()]
 for pname, pobjs in plates:                          # Bambu Studio silently drops objects that are off the plate
     bbs = [o[1].bounding_box() for o in pobjs]
     span = (max(b.max.X for b in bbs) - min(b.min.X for b in bbs), max(b.max.Y for b in bbs) - min(b.min.Y for b in bbs))

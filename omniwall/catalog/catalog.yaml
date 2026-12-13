@@ -421,12 +421,12 @@ parts:
     summary: Four 1-row drawers in a cabinet 4 rows tall. 229 mm deep, 4 × 5 Gridfinity units in each drawer floor.
     how: >-
       The drawers slide straight out to a floor stop after 174.5 mm and lift out
-      past it. Fixed 1.6 mm shelves between the drawers. Sits on Slot hook 2Us in its top two rows.
+      past it. Fixed 1.6 mm shelves between the drawers. Sits on Slot hook 2Us in its top two rows and Slot hook 1Us in its bottom row.
     specs:
       Case: 177.5 × 228.6 × 101.3 mm (W × D × H)
       Drawer: "22.35 mm tall each, 2U bins with a lip, 3U without"
       Drawer inside: 168 × 210 mm, a Gridfinity baseplate in the floor
-      Hooks: 6 Slot hook 2Us, top two rows
+      Hooks: 6 Slot hook 2Us (top two rows) and 6 Slot hook 1Us (bottom row)
       Grid: 7 cells wide
     print: Case on its back, drawers upright, scoops on their backs. No supports. 3 walls on case and drawers (set in the 3MF). Not printed yet.
     downloads:

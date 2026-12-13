@@ -168,10 +168,12 @@ def seat_rows_2u(dm, rows):
     Slot hook 2Us (Zeid, 2026-12-13): the top row, and from segmented.rows_apart_2u + 2
     rows tall the last row but one, so a second 2U fills the bottom two rows. A 2U's
     head runs one row on below its seat and goes in through the window under the
-    lips like a 1U's, so the next seat down is rows_apart_2u rows lower at least;
-    shorter parts hang on the top hooks alone."""
+    lips like a 1U's, so the next seat down is rows_apart_2u rows lower at least.
+    One row shorter (4 rows) that leaves the bottom row, where only a 1U fits
+    (row 0: Zeid, 2026-12-13, "or at least put a 1u at the bottom"); shorter still,
+    the part hangs on the top hooks alone."""
     ap = dm["segmented"]["rows_apart_2u"]
-    return [rows - 1, 1] if rows - 2 >= ap else [rows - 1]
+    return [rows - 1, 1] if rows - 2 >= ap else [rows - 1, 0] if rows - 1 >= ap else [rows - 1]
 
 
 def segmented_pocket_void(dm, seats, back=False, z_bottom=0.0, long_head=0.0):
