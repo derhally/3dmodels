@@ -127,9 +127,9 @@ def evaluate(kind, report, cfg=None, ok=True, error=""):
         m = re.match(r"(\d)-row drawer front lifted at the stop and pulled out .*; (does not come out|comes out lifted ([\d.]+) to ([\d.]+) deg, the front edge up ([\d.]+) to ([\d.]+) mm)", l)
         if m:
             gf.setdefault(m.group(1), {})["lift"] = (m.group(5), m.group(6)) if m.group(3) else None
-        m = re.match(r"(\d)-row drawer: .* takes bins (\d+)U with lip .* or (\d+)U without", l)
+        m = re.match(r"(\d)-row drawer: .* takes bins (\d+)U with lip \(([\d.]+)\) or (\d+)U without \(([\d.]+)\), ([\d.]+) from pocket floor to roof", l)
         if m:
-            gf.setdefault(m.group(1), {})["bins"] = (m.group(2), m.group(3))
+            gf.setdefault(m.group(1), {})["bins"] = (m.group(2), m.group(4), float(m.group(3)), float(m.group(5)), float(m.group(6)))
         m = re.match(r"(\d)-row drawer: .* flat floor ([\d.]+) thick, ([\d.]+) deep inside to the top of the side walls, ([\d.]+) from the floor to the roof", l)
         if m:
             gf.setdefault(m.group(1), {})["flat"] = (m.group(3), m.group(4))
@@ -150,7 +150,10 @@ def evaluate(kind, report, cfg=None, ok=True, error=""):
         if bare:
             add("Label holder", "warn", "none on the " + " and ".join(bare) + ": its front has no room beside the handle at this width")
         if any(gf[k].get("bins") for k in ks):
-            add("Bins", "ok", "; ".join(f"{k}-row drawer: {gf[k]['bins'][0]}U with a lip, {gf[k]['bins'][1]}U without" for k in ks if gf[k].get("bins")))
+            # units x 7 mm, + 4.4 for a stacking lip (the Gridfinity spec); the taller of the two stood in the back row for the checks above
+            add("Bins", "ok", "; ".join(
+                f"{k}-row drawer: {u}U with a lip ({hl:g} mm) or {n}U without ({hn:g} mm), checked with bins {max(hl, hn):g} mm tall ({room:g} mm from pocket floor to roof)"
+                for k, (u, n, hl, hn, room) in ((k, gf[k]["bins"]) for k in ks if gf[k].get("bins"))))
         if any(gf[k].get("flat") for k in ks):
             add("Flat floor", "ok", "; ".join(f"{k}-row drawer: {gf[k]['flat'][0]} mm deep to the top of its side walls, {gf[k]['flat'][1]} mm to the roof" for k in ks if gf[k].get("flat")))
     for l in lines:                                  # a depth given in mm rounds down to whole Gridfinity squares

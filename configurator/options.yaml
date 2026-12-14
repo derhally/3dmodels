@@ -427,7 +427,7 @@ types:
         default: 2
         unit: drawers
         allowed: "(ones + 2 * twos + 3 * threes <= 6) & (ones + twos + threes >= 1)"   # the case goes to 6 rows (unit.max_rows) and holds at least one drawer
-        note: 21 mm tall inside a cabinet. Takes 2U bins with a lip.
+        note: "21 mm tall inside a cabinet. Takes Gridfinity bins up to 2 units tall, lip or no lip (any bin up to 18.85 mm in all)."
       - id: twos
         label: 2-row drawers
         kind: int
@@ -436,7 +436,7 @@ types:
         default: 2
         unit: drawers
         allowed: "(ones + 2 * twos + 3 * threes <= 6) & (ones + twos + threes >= 1)"
-        note: 47 mm tall inside a cabinet. Takes 5U bins with a lip or 6U without.
+        note: "47 mm tall inside a cabinet. Takes bins 5 units tall with a stacking lip or 6 without (any bin up to 42 mm in all). If your bin generator gives the same height with the lip off, stay at 5."
       - id: threes
         label: 3-row drawers
         kind: int
@@ -445,7 +445,7 @@ types:
         default: 0
         unit: drawers
         allowed: "(ones + 2 * twos + 3 * threes <= 6) & (ones + twos + threes >= 1)"
-        note: 72 mm tall inside a cabinet. Takes 9U bins with a lip or 10U without. The shelves between drawers are 3 mm thick, and so are the roof and floor of a 4-drawer cabinet. The case can be 6 rows tall in all, so the three counts limit each other. One drawer alone makes a sleeve, whose drawer is 0.5 mm lower than a cabinet's.
+        note: 72 mm tall inside a cabinet. Takes bins 9 units tall with a stacking lip or 10 without (any bin up to 70 mm in all; stay at 9 if your generator gives the same height with the lip off). The shelves between drawers are 3 mm thick, and so are the roof and floor of a 4-drawer cabinet. The case can be 6 rows tall in all, so the three counts limit each other. One drawer alone makes a sleeve, whose drawer is 0.5 mm lower than a cabinet's.
       - id: order
         label: Tall drawers
         kind: choice

@@ -565,7 +565,7 @@ for rows, bh in KINDS:
     room = bh - DR["floor_skin"]
     u_lip = int((room - GF["lip"] - 0.3) // GF["height_unit"])
     u_no = int((room - 0.3) // GF["height_unit"])
-    b1 = bin_standin(u_lip) if u_lip * 7 + 4.4 >= u_no * 7 else bin_standin(u_no, lip=False)   # the taller of the two
+    b1 = bin_standin(u_lip) if u_lip * GF["height_unit"] + GF["lip"] >= u_no * GF["height_unit"] else bin_standin(u_no, lip=False)   # the taller of the two
     spots = [] if FLAT else [(gx0 + (i + 0.5) * GF["pitch"], gy0 + 0.5 * GF["pitch"], DR["floor_skin"]) for i in range(ACROSS)]
     back_row = [Pos(*q) * b1 for q in spots]
     tip = math.degrees(math.atan(DR["top_gap"] / ST["inside"]))
@@ -589,7 +589,7 @@ for rows, bh in KINDS:
         log(f"{tag}: {ht:.2f} tall in a {bh:.2f} bay; flat floor {z_grid:.2f} thick, {ht - z_grid - DR['wall_drop']:.2f} deep inside to the top of "
             f"the side walls, {bh - z_grid:.2f} from the floor to the roof")
     else:
-        log(f"{tag}: {ht:.2f} tall in a {bh:.2f} bay; takes bins {u_lip}U with lip ({u_lip * 7 + 4.4:.1f}) or {u_no}U without ({u_no * 7}), "
+        log(f"{tag}: {ht:.2f} tall in a {bh:.2f} bay; takes bins {u_lip}U with lip ({u_lip * GF['height_unit'] + GF['lip']:.1f}) or {u_no}U without ({u_no * GF['height_unit']:g}), "
             f"{room:.2f} from pocket floor to roof; a bin in a pocket overlaps the drawer {in_pocket:.3f} mm3")
     free = [a for a, v in lifts.items() if v < 0.01]
     log(f"{tag} {'empty' if FLAT else 'with the tallest bins in its back row'}, level, closed to the stop: worst overlap {max(slide):.3f} mm3")

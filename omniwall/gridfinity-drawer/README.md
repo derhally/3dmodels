@@ -52,6 +52,47 @@ drawer takes 2U bins with a lip (no longer 3U without), a 2-row drawer 5U with
 a lip or 6U without (no longer 6U with a lip), a 3-row drawer 9U with a lip or
 10U without.
 
+## Bin heights
+
+Zeid, 2026-12-14: "can you document the z units for each height drawer with
+the grid". This is for drawers with the Gridfinity floor; a flat floor has no
+grid (see "Flat drawer floor").
+
+A Gridfinity bin is measured in units of 7 mm from the bottom of its foot. The
+foot stands on the pocket floor, 0.8 above the drawer's underside, and the bin
+has to pass under the roof of its bay:
+
+| Drawer | Pocket floor to roof, sleeve / cabinet | Tallest bin, mm | Spec bin with a stacking lip (units × 7 + 4.4) | Spec bin without a lip (units × 7) | Bin that is units × 7 + 4.85 |
+|---|---|---|---|---|---|
+| 1 row | 20.30 / 20.77 | 18.85 | **2U** (18.4) | **2U** (14.0) | **2U** (18.85) |
+| 2 rows | 45.70 / 46.17 | 42.0 | **5U** (39.4) | **6U** (42.0) | **5U** (39.85) |
+| 3 rows | 71.10 / 71.57 | 70.0 | **9U** (67.4) | **10U** (70.0) | **9U** (67.85) |
+
+- **Tallest bin** is the height the build has checked: it stands bins that
+  tall in the back row and tests that the drawer slides to its stop, holds
+  there and still lifts out over the stop (the lift tips the drawer 2 to 3
+  degrees, which is what needs the air over the back row). A bin of any make
+  up to that height fits; measure its total height in the slicer. The 18.85 of
+  the 1-row drawer was checked separately for the last column (sleeve and
+  cabinet, 2026-12-14); the build itself checks 18.4.
+- **The last column** is for generators that make a bin units × 7 + 4.85 tall
+  whether the lip is on or off, so the lip setting changes nothing. Zeid's
+  bins are like that: his `box-1-1-3` measures 25.85 and `box-1-1-5` 39.85
+  (2026-12-14). With those use 2, 5 and 9 units; one more (3U 25.85, 6U 46.85,
+  10U 74.85) is taller than the bay.
+- A sleeve (one drawer in its own case) has 0.47 less room than a cabinet bay.
+  The numbers above hold for both.
+- Across, any standard 42 mm foot fits: the pockets are 41.6 wide at the top
+  and 36.3 at the floor. Zeid's 1 × 1 bins are 41.38 wide with a 4.75 foot and
+  clear the pocket by 0.31 a side at the least.
+- A bin one size too tall can still go in the front rows if the drawer never
+  has to come out, but the build does not check that, so it is not in the
+  table.
+
+`build.py` works the two spec columns out for every drawer (`gridfinity.
+height_unit` 7.0 and `gridfinity.lip` 4.4 in `params.yaml`) and writes them to
+`report.txt` as "takes bins …"; the configurator shows the same under "Bins".
+
 ## Other depths
 
 Zeid, 2026-12-14: "I'd like to be able to control the depth by # of gridfinity
