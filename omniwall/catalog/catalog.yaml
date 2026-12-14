@@ -33,6 +33,12 @@ colors:
   grid: "#e8a33d"
   holder: "#e6e8ec"
   stripper: "#2b5fb3"
+  case: "#e6e8ec"            # the Gridfinity drawer's case, its drawers by height, its pulls and its hooks
+  1-row drawer: "#3b74d4"
+  2-row drawer: "#3b74d4"
+  3-row drawer: "#3b74d4"
+  scoop: "#2b5fb3"
+  Slot hook: "#3b74d4"
 
 categories:
   - id: hooks

@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from '../vendor/three/OrbitControls.js';
 import { STLLoader } from '../vendor/three/STLLoader.js';
-import { makeLights, fitCamera } from '../assets/scene.js';
+import { loadParts, makeLights, fitCamera } from '../assets/scene.js';
 import yaml from 'https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.mjs';
 
 const $ = (id) => document.getElementById(id);
@@ -29,6 +29,7 @@ const icon = (k) => `<svg viewBox="0 0 40 36" aria-hidden="true" fill="none" str
 
 // ---------------------------------------------------------------- state
 const state = { kind: Object.keys(TYPES)[0], values: {} };
+let viewOf = null, sampleToken = 0;                  // what the 3D view shows: {kind, folder, build, data}; see "the sample"
 const cond = (expr, v) => !expr || Function(...Object.keys(v), `return (${expr});`)(...Object.values(v));
 // a number, or an "= expression" of the other fields worked out (as configure.py)
 const num = (x, v) => (typeof x === 'string' && x.startsWith('=') ? Number(cond(x.slice(1), v)) : Number(x));
@@ -97,7 +98,7 @@ function toHash() {
 const values = () => (state.values[state.kind] ||= normalise(state.kind, {}));
 const atDefault = (kind, v, f) => (f.kind === 'rows' ? v[f.id] === rowsDefault(v[f.of]) : v[f.id] === num(f.default, v));
 const isTested = (kind, v) => TYPES[kind].fields.every((f) => !f.in_name || atDefault(kind, v, f))   // main's folders use every channel
-  && (TYPES[kind].tested || []).some((s) => Object.entries(s).every(([k, x]) => String(v[k]) === String(x)));
+  && (TYPES[kind].tested || []).some((s) => Object.entries(s).every(([k, x]) => k[0] === '_' || String(v[k]) === String(x)));
 
 // ---------------------------------------------------------------- the form
 function renderTypes() {
@@ -142,6 +143,7 @@ function renderFields() {
   const w = (cells * 25.4 - 0.3).toFixed(1);         // every Omniwall part: cells x pitch - 0.3, so they tile
   const hgt = rows != null ? (rows * 25.4 - 0.3).toFixed(1) : '25.1';
   $('summary').textContent = `${t.name}: ${w} wide × ${hgt} tall × ${depth} deep (mm)` + (isTested(state.kind, v) ? ' · a size on main' : '');
+  queueMicrotask(refreshSample);
 }
 function setValue(k, x) {
   const before = values(), next = { ...before, [k]: x };
@@ -238,7 +240,11 @@ const urls = [];
 function finish(result, files) {
   idle();
   showResult(result, files);
+  if (!Object.keys(files).some((f) => /^print\/.*_print\.stl$/.test(f))) return;
+  sampleToken++;                                     // a sample still loading no longer goes in the view
   showParts(files);
+  viewOf = { kind: result.kind || state.kind, build: true };
+  caption(`<b>Your build:</b> ${E(result.prefix)}, its parts as they lie on the bed.`);
 }
 const SIZE = (n) => n > 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1e3))} kB`;
 const ABOUT = [
@@ -302,9 +308,6 @@ const COLORS = ['#3b74d4', '#e07b2a', '#2f9e6e', '#8a63d2'];
 function showParts(files) {
   const stls = Object.keys(files).filter((f) => /^print\/.*_print\.stl$/.test(f)).sort((a, b) => files[b].byteLength - files[a].byteLength);
   if (!stls.length) return;
-  $('empty').hidden = true;
-  view ||= makeView();
-  if (view.group) { view.scene.remove(view.group); view.group.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); }
   const group = new THREE.Group();
   let x = 0;
   stls.forEach((f, i) => {
@@ -319,10 +322,16 @@ function showParts(files) {
     group.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 28),
       new THREE.LineBasicMaterial({ color: '#1c2430', transparent: true, opacity: 0.45 })));
   });
+  display(group, new THREE.Box3().setFromObject(group), [-0.9, -1.6, 1.1]);
+}
+// puts a group of meshes in the 3D view, seen from `dir`
+function display(group, box, dir) {
+  $('empty').hidden = true;
+  view ||= makeView();
+  if (view.group) { view.scene.remove(view.group); view.group.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); }
   view.group = group;
   view.scene.add(group);
-  const box = new THREE.Box3().setFromObject(group);
-  const { cam, target } = fitCamera(box, [-0.9, -1.6, 1.1], [0, 0, 1], view.el.clientWidth, view.el.clientHeight, { pad: 1.2 });
+  const { cam, target } = fitCamera(box, dir, [0, 0, 1], view.el.clientWidth, view.el.clientHeight, { pad: 1.2 });
   view.cam = cam;
   view.half = { w: (cam.right - cam.left) / 2, h: (cam.top - cam.bottom) / 2 };
   view.controls?.dispose();
@@ -331,4 +340,50 @@ function showParts(files) {
   view.controls.enableDamping = true;
   view.controls.addEventListener('change', view.draw);
   view.resize();
+}
+
+// ---------------------------------------------------------------- the sample
+// Before a build the 3D view shows the nearest size on main as a sample: the meshes the
+// catalog's own 3D view uses, made from that model's assembly STEP (sample/<folder>.json,
+// written by publish.py for the site and made on the spot by serve.py).
+const WEIGHT = { rows: 2, depth: 1 / 20 };           // a row counts as two cells, 20 mm of depth as one; any other difference as three
+function nearestSample(kind, v) {
+  let best = null;
+  for (const s of TYPES[kind].tested || []) {
+    if (!s._folder) continue;
+    let d = 0;
+    for (const [k, x] of Object.entries(s)) {
+      if (k[0] === '_') continue;
+      d += typeof x === 'number' ? Math.abs(Number(v[k]) - x) * (WEIGHT[k] || 1) : (String(v[k]) === String(x) ? 0 : 3);
+    }
+    if (!best || d < best.d) best = { s, d };
+  }
+  return best && { folder: `${TYPES[kind].builder}/${best.s._folder}` };
+}
+function caption(html) {
+  $('caption').hidden = !html;
+  $('caption').innerHTML = html || '';
+}
+async function refreshSample() {
+  const kind = state.kind, v = values(), near = nearestSample(kind, v);
+  if (!near) return;
+  const same = isTested(kind, v);
+  const text = (d) => `<b>Sample:</b> ${d.page ? `<a href="${E(d.page)}">${E(d.name)}</a>` : E(d.name)}, `
+    + (same ? 'the size you have set.' : 'the nearest ready-made size. Yours will differ: press Build to see it.');
+  if (viewOf && viewOf.kind === kind && viewOf.build) return;              // this type's build stays in the view, as its files stay below
+  if (viewOf && viewOf.kind === kind && viewOf.folder === near.folder) {   // this sample is in the view already
+    caption(text(viewOf.data));
+    return;
+  }
+  const token = ++sampleToken, base = new URL('sample/', location.href);
+  try {
+    const r = await fetch(new URL(`${near.folder.replaceAll('/', '__')}.json`, base));
+    if (!r.ok) return;                               // no sample for this one: the view stays as it is
+    const d = await r.json();
+    const { group, box } = await loadParts(d.meshes.map((m) => ({ ...m, stl: new URL(m.stl, base).href })));
+    if (token !== sampleToken || building) return;   // the choice moved on, or a build is on its way
+    display(group, box, d.view || [-0.9, 1.7, 0.9]);
+    viewOf = { kind, folder: near.folder, build: false, data: d };
+    caption(text(d));
+  } catch (e) { console.warn('sample not shown', e); }
 }

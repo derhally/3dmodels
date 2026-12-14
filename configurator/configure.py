@@ -164,7 +164,7 @@ def tested(kind, values):
     t = OPTIONS["types"][kind]
     if any(f.get("in_name") and f["id"] not in at_default(kind, v) for f in t["fields"]):
         return False                                  # main's folders all use the defaults (every channel)
-    return any(all(v.get(k) == x for k, x in s.items()) for s in t.get("tested", []))
+    return any(all(v.get(k) == x for k, x in s.items() if not k.startswith("_")) for s in t.get("tested", []))
 
 
 def write_folder(root, kind, values, folder="configured"):

@@ -81,6 +81,14 @@ From the repo root:
 It opens http://127.0.0.1:8765/configurator/. The browser downloads the CAD
 engine once (Pyodide and about 25 MB of OpenCascade) and caches it.
 
+Before a build the 3D view shows a sample: the assembly of the nearest size on
+main (the `_folder` of a `tested` entry in `options.yaml`), with a caption that
+says whether it is the size set or only the nearest one. On the site these are
+the meshes the catalog's own 3D view of that model uses (`publish.py` writes
+`sample/<folder>.json` pointing at them); `serve.py` meshes the model's assembly
+STEP on the spot and keeps it in `catalog/cache/configurator-samples/`. A build
+replaces the sample with the built parts.
+
 To build one configuration without a browser:
 
     uv run --no-project --python 3.12 --with build123d --with pyyaml python configurator/build_one.py tool-bin cells=4 rows=3 depth=80 insert=hex

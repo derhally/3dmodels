@@ -24,8 +24,9 @@ import publish  # noqa: E402
 PORT = next((int(a) for a in sys.argv[1:] if a.isdigit()), 8765)
 TYPES = {".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json",
          ".html": "text/html; charset=utf-8", ".svg": "image/svg+xml", ".yaml": "text/plain; charset=utf-8",
-         ".py": "text/plain; charset=utf-8", ".txt": "text/plain; charset=utf-8"}   # not the Windows registry's guesses
+         ".py": "text/plain; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".stl": "model/stl"}   # not the Windows registry's guesses
 COLLS = catalog.load_collections()
+SAMPLES = catalog.CACHE / "configurator-samples"     # git-ignored, as the catalog's own cache
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -58,6 +59,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if rel not in publish.manifest():             # only what the builders read
                 return self.send(b"not served", "text/plain", 404)
             return self.file(REPO / rel)
+        if p.startswith("/configurator/sample/"):          # the sample shown before a build, meshed here from the model's assembly STEP
+            rel = p[len("/configurator/sample/"):]
+            if rel.endswith(".json"):
+                folder = next((f for f in publish.sample_folders() if publish.slug(f) + ".json" == rel), None)
+                d = publish.local_sample(COLLS, folder, SAMPLES) if folder else None
+                return self.send(json.dumps(d).encode(), TYPES[".json"]) if d else self.send(b"not found", "text/plain", 404)
+            path = (SAMPLES / rel).resolve()
+            ok = SAMPLES.resolve() in path.parents and path.suffix == ".stl"
+            return self.file(path) if ok else self.send(b"not found", "text/plain", 404)
         if p.startswith("/configurator/"):
             rel = p[len("/configurator/"):]
             return self.file(HERE / rel) if rel in publish.STATIC else self.send(b"not found", "text/plain", 404)

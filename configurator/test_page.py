@@ -63,11 +63,16 @@ try:
         for i, cfg in enumerate(CONFIGS):
             page.evaluate(f"location.hash = {json.dumps(cfg)}")
             page.wait_for_timeout(300)
+            try:                                     # what the 3D view shows before the build: the sample, or this type's last build
+                page.wait_for_function("!document.getElementById('caption').hidden", timeout=120_000)
+                before = page.inner_text("#caption")
+            except Exception:  # noqa: BLE001
+                before = None
             t = time.time()
             page.click("#build")
             page.wait_for_function("!document.querySelector('.cfg-busy') && !document.getElementById('build').disabled", timeout=900_000)
             r = {"config": cfg, "seconds": round(time.time() - t, 1), "title": page.text_content("#result-title"),
-                 "chip": page.inner_text("#result-chip"),
+                 "chip": page.inner_text("#result-chip"), "before": before, "view": page.inner_text("#caption"),
                  "checks": [li.inner_text().replace("\n", " | ") for li in page.query_selector_all("#checks li")],
                  "files": [a.get_attribute("download") for a in page.query_selector_all("#files a")]}
             link = page.query_selector("#files li.main a")

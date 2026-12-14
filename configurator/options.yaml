@@ -29,6 +29,8 @@
 #   always    sets for every build, each with an optional `when`
 #   checks    what the report must show (configurator/checks.py)
 #   tested    the sizes on main (field values), so the page can say which are print-tested
+#             _folder: that size's folder under the builder; before a build the page shows the nearest one as a sample
+#             (keys that start with _ are not field values)
 
 engine:
   pyodide: 314.0.7           # Python 3.14 for the browser; the OCP.wasm wheels are built for it (cp314, pyemscripten_2026_0)
@@ -121,11 +123,11 @@ types:
           - {id: caddy, label: Tool caddy, when: "seats == 'yes'", set: {unit: {pattern: mixed}}}
         note: Tool caddy has big holes at the back, small ones in the middle and a slot at the front.
     tested:                  # main's folders, as field values: cup-2x2x65, caddy-3x2x65, tall-3x3x65, tall-3x4x65, split-4x2x65
-      - {cells: 2, rows: 2, depth: 65, front: level, divider: none, seats: "yes", insert: hex}
-      - {cells: 3, rows: 2, depth: 65, front: level, divider: none, seats: "yes", insert: caddy}
-      - {cells: 3, rows: 3, depth: 65, front: tall, divider: none, seats: "yes", insert: square}
-      - {cells: 3, rows: 4, depth: 65, front: tall, divider: none, seats: "yes", insert: square}
-      - {cells: 4, rows: 2, depth: 65, front: level, divider: middle, seats: "yes", insert: square}
+      - {cells: 2, rows: 2, depth: 65, front: level, divider: none, seats: "yes", insert: hex, _folder: "cup-2x2x65"}
+      - {cells: 3, rows: 2, depth: 65, front: level, divider: none, seats: "yes", insert: caddy, _folder: "caddy-3x2x65"}
+      - {cells: 3, rows: 3, depth: 65, front: tall, divider: none, seats: "yes", insert: square, _folder: "tall-3x3x65"}
+      - {cells: 3, rows: 4, depth: 65, front: tall, divider: none, seats: "yes", insert: square, _folder: "tall-3x4x65"}
+      - {cells: 4, rows: 2, depth: 65, front: level, divider: middle, seats: "yes", insert: square, _folder: "split-4x2x65"}
 
   lean-bin:
     name: Lean bin
@@ -198,8 +200,8 @@ types:
     always:
       - {when: "rows >= 4", set: {bin: {foot: 34.0}}}   # the 4 x 4's foot (Zeid, 2026-10-28)
     tested:                  # 3x3x65, 4x4x65
-      - {cells: 3, rows: 3, depth: 65, seats: "yes", insert: pencil}
-      - {cells: 4, rows: 4, depth: 65, seats: "yes", insert: screwdriver}
+      - {cells: 3, rows: 3, depth: 65, seats: "yes", insert: pencil, _folder: "3x3x65"}
+      - {cells: 4, rows: 4, depth: 65, seats: "yes", insert: screwdriver, _folder: "4x4x65"}
 
   tray:
     name: Tray
@@ -241,10 +243,10 @@ types:
           - {id: dish, label: Lift-out dish, set: {unit: {style: dish}}}
         note: Shallow ramp is the 6-cell ramp's gentler scoop. Lift-out dish is a cradle with a separate dish.
     tested:                  # cove-3x1x65, ramp-3x1x65, ramp-6x1x65, dish-3x1x65
-      - {cells: 3, depth: 65, style: cove}
-      - {cells: 3, depth: 65, style: ramp}
-      - {cells: 6, depth: 65, style: shallow-ramp}
-      - {cells: 3, depth: 65, style: dish}
+      - {cells: 3, depth: 65, style: cove, _folder: "cove-3x1x65"}
+      - {cells: 3, depth: 65, style: ramp, _folder: "ramp-3x1x65"}
+      - {cells: 6, depth: 65, style: shallow-ramp, _folder: "ramp-6x1x65"}
+      - {cells: 3, depth: 65, style: dish, _folder: "dish-3x1x65"}
 
   shelf:                     # Zeid, 2026-12-13: "yes add it as a configurator choice" (the 8-cell shelf, omniwall/tray/ramp-8x2x120)
     name: Shelf
@@ -286,7 +288,7 @@ types:
           - {id: none, label: None}
         note: The hooks it hangs on, added to the 3MF as separate parts on a plate of their own, with the hooks' print settings (0.12 mm layers, 5 walls). One Slot hook 2U a channel, or two 1U hooks a channel, one in each row.
     tested:                  # ramp-8x2x120 (printed, Zeid 2026-12-05)
-      - {cells: 8, depth: 120}
+      - {cells: 8, depth: 120, _folder: "ramp-8x2x120"}
 
   arc-drawer:
     name: Arc drawer
@@ -332,12 +334,12 @@ types:
     checks:
       expected_flat_z: [11.1]  # the hull slot's 0.4 wide roof (housing.hull_slot), bridged like any small hole
     tested:                  # 2x2x65, 3x2x65, 3x3x65, 4x2x65, 5x2x65, 3x2x90
-      - {cells: 2, rows: 2, depth: 65}
-      - {cells: 3, rows: 2, depth: 65}
-      - {cells: 3, rows: 3, depth: 65}
-      - {cells: 4, rows: 2, depth: 65}
-      - {cells: 5, rows: 2, depth: 65}
-      - {cells: 3, rows: 2, depth: 90}
+      - {cells: 2, rows: 2, depth: 65, _folder: "2x2x65"}
+      - {cells: 3, rows: 2, depth: 65, _folder: "3x2x65"}
+      - {cells: 3, rows: 3, depth: 65, _folder: "3x3x65"}
+      - {cells: 4, rows: 2, depth: 65, _folder: "4x2x65"}
+      - {cells: 5, rows: 2, depth: 65, _folder: "5x2x65"}
+      - {cells: 3, rows: 2, depth: 90, _folder: "3x2x90"}
 
   gridfinity-drawer:
     name: Gridfinity drawer
@@ -433,8 +435,8 @@ types:
       expected_flat_z: [11.1]  # the hull slot's 0.4 wide roof, as on the arc drawer housing
       hook_pull_caution: 50    # assumed: a pull per top hook (N, build.py's rough wall load sum) over this shows as a caution; no hook has been pull-tested yet
     tested:                  # the size folders: 1, 2, 3, 1-1-1-1, 1-1-2-2 (built and CAD-checked 2026-12-13; not printed yet)
-      - {cells: 7, ones: 1, twos: 0, threes: 0}
-      - {cells: 7, ones: 0, twos: 1, threes: 0}
-      - {cells: 7, ones: 0, twos: 0, threes: 1}
-      - {cells: 7, ones: 4, twos: 0, threes: 0}
-      - {cells: 7, ones: 2, twos: 2, threes: 0, order: tall-bottom}
+      - {cells: 7, ones: 1, twos: 0, threes: 0, _folder: "1"}
+      - {cells: 7, ones: 0, twos: 1, threes: 0, _folder: "2"}
+      - {cells: 7, ones: 0, twos: 0, threes: 1, _folder: "3"}
+      - {cells: 7, ones: 4, twos: 0, threes: 0, _folder: "1-1-1-1"}
+      - {cells: 7, ones: 2, twos: 2, threes: 0, order: tall-bottom, _folder: "1-1-2-2"}

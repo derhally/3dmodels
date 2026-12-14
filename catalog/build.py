@@ -179,7 +179,7 @@ def main(args):
     shutil.copytree(HERE / "web", SITE, dirs_exist_ok=True)
     (SITE / ".nojekyll").write_text("")
     pages.write_site(CFG, colls, built, build_info())
-    n = publish.write(SITE / "configurator")
+    n = publish.write(SITE / "configurator", colls, built)
     print(f"configurator: {n} builder files copied")
     print("site written to", rel(SITE))
 
