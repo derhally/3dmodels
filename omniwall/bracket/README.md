@@ -78,9 +78,18 @@ and each hexagon's top is a 4 mm bridge. PETG,
 plate: printing by object, Bambu Studio refuses a second part beside one taller
 than the gantry rod's 47.4 mm clearance, and an arm stands 50.7. The Slot hook
 2Us are on a plate of their own with the hooks' settings (0.12 mm layers, 5
-walls). Sliced with Bambu Studio on zd-01 (2026-12-14), one solid arm: 120 reach
-1 h 13 min and 37.5 g; 222 reach 1 h 33 min and 63.8 g; 150 reach at 3 rows
-1 h 47 min and 64.2 g. A Slot hook 2U is 11 min and 1.2 g.
+walls). Sliced with Bambu Studio on zd-01 (2026-12-14), one arm, no warnings and no
+supports:
+
+| Arm | Honeycomb | Solid |
+|---|---|---|
+| 120 reach, 2 rows | 1 h 18 min, 26.2 g | 1 h 13 min, 37.5 g |
+| 222 reach, 2 rows | 1 h 40 min, 41.1 g | 1 h 33 min, 63.8 g |
+| 150 reach, 3 rows | 1 h 59 min, 39.1 g | 1 h 47 min, 64.2 g |
+
+So the honeycomb arm takes 30 to 39 % less plastic and 5 to 12 minutes longer
+(more wall, less infill). A Slot hook 2U is 11 min and 1.2 g. With 3 walls in
+place of 4 the 120 honeycomb arm sliced at 23.3 g (an experiment; the 3MF sets 4).
 
 ## Files
 
