@@ -382,9 +382,10 @@ def side_hexagons():
     return left + [Pos(W - SIDE + 1, y, z) * one for y, z in HEX_CELLS]
 
 
-def case():
-    """The case: back plate with the hook pockets, side walls, roof, floor and a shelf between
-    bays. Every bay floor carries the stop bumps; every bay ceiling rises toward its front edge."""
+def case_body():
+    """The case before its side walls' hexagons are cut: back plate with the hook pockets, side
+    walls, roof, floor and a shelf between bays. Every bay floor carries the stop bumps; every
+    bay ceiling rises toward its front edge."""
     s = SIDE
     b = Box(W, D, H, align=Align.MIN)
     rh, rl = BAY["roof_relief_height"], BAY["roof_relief_length"]
@@ -398,9 +399,15 @@ def case():
     pockets = [pocket(xc) for xc in hook_cols]
     for pv in pockets:
         b -= pv
-    b = solid(b - hull_slot(pockets))
+    return solid(b - hull_slot(pockets))
+
+
+def case(body):
+    """The case as printed: case_body with the hexagons cut through its side walls."""
+    b = body
     if HEX_CELLS:
-        b = solid(b.cut(*side_hexagons()))
+        b = kept(("side hexagons", shape_sig(body), HEX_A, SIDE, W, tuple(HEX_CELLS)), lambda: solid(body.cut(*side_hexagons())), big=True)
+    b = Pos(0, 0, 0) * b                             # a copy to label: the kept one stays as it is
     b.label = "case"
     return b
 
@@ -454,6 +461,8 @@ def bad_faces(part, limit=45.0):
     lim = -math.cos(math.radians(limit)) - 1e-3
     out = []
     for f in part.faces():
+        if f.geom_type == GeomType.PLANE and f.normal_at().Z >= lim:   # a flat face has one normal: no need to sample it
+            continue
         worst, where = 1.0, None
         for u in (0.1, 0.5, 0.9):
             for w in (0.1, 0.5, 0.9):
@@ -475,9 +484,12 @@ def faces_at_z(part, z, tol=0.05):
 
 
 def describe(part):
-    bb = part.bounding_box()
+    """Logs the part's size and validity; returns its signature (see kept)."""
+    bb, sig = part.bounding_box(), shape_sig(part)
+    valid = kept(("valid", sig), lambda: part.is_valid)       # the case with its hexagons takes a quarter of a minute to check
     log(f"{part.label}: {bb.size.X:.2f} x {bb.size.Y:.2f} x {bb.size.Z:.2f} mm, volume {part.volume:.0f} mm3, "
-        f"solids {len(part.solids())}, valid {part.is_valid}")
+        f"solids {len(part.solids())}, valid {valid}")
+    return sig
 
 
 lines = []
@@ -489,8 +501,13 @@ def log(s):
 
 
 # ---------------------------------------------------------------- the case
-c = case()
-describe(c)
+# The checks below (hooks, sliding, the stop, lifting out) run against the case before its
+# hexagons are cut. The hexagons only take material out of the side walls, where no hook or
+# drawer reaches, so every overlap is the same; the shapes intersected are far simpler.
+cb = case_body()
+cb_sig = shape_sig(cb)
+c = case(cb)
+c_sig = describe(c)
 log(f"bays from the top: {BAYS_ROWS} rows; case {W:.1f} wide x {H:.1f} tall x {D:.2f} deep; back plate {PLATE_T:.3f}; "
     + ("sleeve: " if N == 1 else f"cabinet: {N - 1} shelves of {SHELF}, ") + f"roof and floor {SLAB:.3f}; side walls {SIDE:g}")
 log("bay floors z " + ", ".join(f"{zb:.3f} (+{bh:.2f}, {rows} row{'s' * (rows > 1)})" for zb, bh, rows in BAYS)
@@ -502,11 +519,12 @@ for sz in seats:
 hks = hooks()
 for k, tops in hook_sets():
     hk = placed_hooks(panel, ROOT, k, hook_cols, tops, cx)
-    log(f"hooks vs case: {sum(overlap(c, h) for h in hk):.3f} mm3 total over {len(hk)} {HOOK_NAMES[k]}s"
+    in_case = kept(("hooks vs case", cb_sig, tuple(shape_sig(h) for h in hk)), lambda: sum(overlap(cb, h) for h in hk))
+    log(f"hooks vs case: {in_case:.3f} mm3 total over {len(hk)} {HOOK_NAMES[k]}s"
         + (f" (seats on rows {[ROWS - r for r, z in zip(SEAT_R, seats) if z in tops]} from the top)" if SEGMENTED else "")
         + f" (ridges reach {pk['ridge']['height'] - pk['side_clearance']:.3f} past the hook flank into its {dv['notch']['depth']} notches: a small overlap is expected)")
 if SEGMENTED:
-    back = c & Pos(hook_cols[0], (yf + 3) / 2, H / 2) * Box(20, yf + 3, H + 2)
+    back = cb & Pos(hook_cols[0], (yf + 3) / 2, H / 2) * Box(20, yf + 3, H + 2)
     kinds = (["slot_hook_2u"] if LONG_HEAD else []) + ["slot_hook_1u", "bridge_hook_1u"]
     for l in segmented_lines(dm, back, [(HOOK_NAMES[k], hooks(k, hook_cols[:1])) for k in kinds]):
         log(l)
@@ -520,34 +538,43 @@ for rows, bh in KINDS:
     ht = bh - DR["top_gap"]
     d, sc, pins = drawer(ht)
     d.label = tag
-    describe(d)
+    d_sig = describe(d)
     DRAWERS[(rows, bh)] = (d, sc, pins)
     if f"{ht:.2f}" in NO_LABEL:
         log(f"{tag}: no label holder (the {PULL} takes the front's height and there is no room beside it on a {x1 - x0:.0f} mm front)")
     zb = next(z for z, h_, r_ in BAYS if (r_, h_) == (rows, bh))
     # the bay this drawer rides in: the case round it, without the pockets behind the back plate
-    probe = solid(c & box(-1, PLATE_T - 1, zb - 1.5, W + 1, D + 1, zb + bh + 1.5))
+    probe = solid(cb & box(-1, PLATE_T - 1, zb - 1.5, W + 1, D + 1, zb + bh + 1.5))
     # the tallest bins it takes, as stand-ins in the back row (still under the roof at the stop)
     room = bh - DR["floor_skin"]
     u_lip = int((room - GF["lip"] - 0.3) // GF["height_unit"])
     u_no = int((room - 0.3) // GF["height_unit"])
     b1 = bin_standin(u_lip) if u_lip * 7 + 4.4 >= u_no * 7 else bin_standin(u_no, lip=False)   # the taller of the two
-    back_row = [] if FLAT else [Pos(gx0 + (i + 0.5) * GF["pitch"], gy0 + 0.5 * GF["pitch"], DR["floor_skin"]) * b1 for i in range(ACROSS)]
+    spots = [] if FLAT else [(gx0 + (i + 0.5) * GF["pitch"], gy0 + 0.5 * GF["pitch"], DR["floor_skin"]) for i in range(ACROSS)]
+    back_row = [Pos(*q) * b1 for q in spots]
+    tip = math.degrees(math.atan(DR["top_gap"] / ST["inside"]))
+    at = lambda s_, t, a=0.0: Pos(0, 0, zb) * moved(s_, t, a)
+
+    def ride():
+        """The drawer in its bay: (a bin in a pocket against the drawer, sliding, pulled past the stop,
+        tipped past the stop, {lift angle: worst overlap pulled out}), each an overlap in mm3."""
+        load = Compound(children=[d, *back_row])
+        in_pocket = overlap(back_row[0], d) if back_row else 0.0
+        slide = [overlap(probe, at(load, t)) for t in (0, 40, 90, 140, TRAVEL - 0.05)]
+        past = [overlap(probe, at(d, TRAVEL + e)) for e in (0.2, 0.5, 1.0)]
+        tipped = overlap(probe, Pos(0, 0, zb) * Pos(0, D, 0) * Rot(-tip, 0, 0) * Pos(0, -D, 0) * moved(d, TRAVEL + 0.3))
+        lifts = {ang: max(overlap(probe, at(load, TRAVEL + e, ang)) for e in (-1, 0, 2, 4, 6, 9, 12, 20, 40)) for ang in ST["lift_check"]}
+        return in_pocket, slide, past, tipped, lifts
+
+    # kept between builds under everything it uses: the bay, the drawer, the bin, where they stand and how they are moved
+    in_pocket, slide, past, tipped, lifts = kept(
+        ("drawer in its bay", shape_sig(probe), d_sig, shape_sig(b1), tuple(spots), zb, y_back, D, TRAVEL, tip, tuple(ST["lift_check"])), ride)
     if FLAT:
         log(f"{tag}: {ht:.2f} tall in a {bh:.2f} bay; flat floor {z_grid:.2f} thick, {ht - z_grid - DR['wall_drop']:.2f} deep inside to the top of "
             f"the side walls, {bh - z_grid:.2f} from the floor to the roof")
     else:
         log(f"{tag}: {ht:.2f} tall in a {bh:.2f} bay; takes bins {u_lip}U with lip ({u_lip * 7 + 4.4:.1f}) or {u_no}U without ({u_no * 7}), "
-            f"{room:.2f} from pocket floor to roof; a bin in a pocket overlaps the drawer {overlap(back_row[0], d):.3f} mm3")
-    load = Compound(children=[d, *back_row])
-    at = lambda s_, t, a=0.0: Pos(0, 0, zb) * moved(s_, t, a)
-    slide = [overlap(probe, at(load, t)) for t in (0, 40, 90, 140, TRAVEL - 0.05)]
-    past = [overlap(probe, at(d, TRAVEL + e)) for e in (0.2, 0.5, 1.0)]
-    tip = math.degrees(math.atan(DR["top_gap"] / ST["inside"]))
-    tipped = overlap(probe, Pos(0, 0, zb) * Pos(0, D, 0) * Rot(-tip, 0, 0) * Pos(0, -D, 0) * moved(d, TRAVEL + 0.3))
-    lifts = {}
-    for ang in ST["lift_check"]:
-        lifts[ang] = max(overlap(probe, at(load, TRAVEL + e, ang)) for e in (-1, 0, 2, 4, 6, 9, 12, 20, 40))
+            f"{room:.2f} from pocket floor to roof; a bin in a pocket overlaps the drawer {in_pocket:.3f} mm3")
     free = [a for a, v in lifts.items() if v < 0.01]
     log(f"{tag} {'empty' if FLAT else 'with the tallest bins in its back row'}, level, closed to the stop: worst overlap {max(slide):.3f} mm3")
     log(f"{tag} pulled level 0.2 to 1.0 past the stop: least overlap with the bumps {min(past):.3f} mm3; "
@@ -621,15 +648,23 @@ parts += [(scp, f"{NAME}_{PULL}_print", HERE / "print"), (pnp, f"{NAME}_{PULL}_p
 # The stop test: the front of the lowest bay and the rear of its drawer.
 zb, bh, rows = BAYS[0]
 z_top = H if N == 1 else zb + bh + SHELF
-ct = solid(c & box(-1, D - FT["case_front"], -1, W + 1, D + 1, z_top))
+ct = kept(("stop test case front", c_sig, W, D, FT["case_front"], z_top), lambda: solid(c & box(-1, D - FT["case_front"], -1, W + 1, D + 1, z_top)), big=True)
 dt = solid(DRAWERS[(rows, bh)][0] & box(-1, y_back - 1, -1, W + 1, y_back + FT["drawer_rear"], bh + 1))
 ctp, dtp = to_bed(Rot(90, 0, 0) * ct), to_bed(Rot(0, 0, 180) * dt)
 TEST = HERE / "test-prints"                          # local only (git-ignored)
 parts += [(ctp, f"{NAME}_stop_test_case_front_print", TEST), (dtp, f"{NAME}_stop_test_drawer_rear_print", TEST)]
-for part, stem, out in parts:
+def part_files(part, stem, out):
+    """Writes the part's STEP and STL; returns (STEP bytes, STL bytes, its overhanging faces)."""
     export_step(part, str(out / f"{stem}.step"))
     export_stl(part, str(out / f"{stem}.stl"))
-    bad = bad_faces(part)
+    return (out / f"{stem}.step").read_bytes(), (out / f"{stem}.stl").read_bytes(), bad_faces(part)
+
+
+for part, stem, out in parts:
+    # kept between builds under the part's signature: an unchanged part gets the files it had
+    step_bytes, stl_bytes, bad = kept(("print part", shape_sig(part)), lambda: part_files(part, stem, out), big=True)
+    (out / f"{stem}.step").write_bytes(step_bytes)
+    (out / f"{stem}.stl").write_bytes(stl_bytes)
     bb = part.bounding_box()
     if HEX_CELLS and (part is cp or part is ctp):              # the hexagons' tops as printed: short bridges, counted apart
         span = HEX_A / math.sqrt(3)
@@ -669,9 +704,11 @@ for pname, pobjs in plates:                          # Bambu Studio silently dro
     bbs = [o[1].bounding_box() for o in pobjs]
     span = (max(b.max.X for b in bbs) - min(b.min.X for b in bbs), max(b.max.Y for b in bbs) - min(b.min.Y for b in bbs))
     assert span[0] <= bed_w - 10 and span[1] <= bed_d - 10, f"plate {pname}: {span[0]:.1f} x {span[1]:.1f} doesn't fit the {bed_w:g} x {bed_d:g} bed"
-write_bambu_project(plates, HERE / "print" / f"{NAME}_all_parts.3mf", template=TEMPLATE)
+# an unchanged part keeps its mesh between builds (and one mesh serves every copy of a part in a project)
+same_mesh = lambda shape, make: kept(("3mf mesh", shape_sig(shape, about=shape.bounding_box().center())), make, big=True)
+write_bambu_project(plates, HERE / "print" / f"{NAME}_all_parts.3mf", template=TEMPLATE, keep=same_mesh)
 log(f"{NAME}_all_parts.3mf: {len(plates)} plates: " + ", ".join(f"{n_} ({len(o)})" for n_, o in plates))
 write_bambu_project([("case front", [("case front", centred(ctp), own("case"))]), ("drawer rear", [("drawer rear", centred(dtp), own("drawer"))])],
-                    TEST / f"{NAME}_stop_test.3mf", template=TEMPLATE)
+                    TEST / f"{NAME}_stop_test.3mf", template=TEMPLATE, keep=same_mesh)
 (HERE / "report.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
 result = Compound(children=closed)

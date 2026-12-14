@@ -8,6 +8,43 @@ import copy
 import math
 
 
+# ---------------------------------------------------------------- results kept between builds
+# The configurator builds one part after another in the same Python (in the browser too),
+# and most of a build's time goes into checks: shapes intersected with each other in many
+# positions. Such a result depends only on the shapes and the positions, so it is kept
+# under the shapes' signatures. A build whose hooks, case or drawer came out the same as
+# in an earlier build (another handle, say) looks the result up instead of working it out
+# again. A plain `python build.py` starts with nothing kept and works everything out.
+def shape_sig(s, about=None):
+    """A shape's signature where it stands: its volume, area, counts and every vertex,
+    hashed. Two shapes with the same signature are the same shape in the same place.
+    about: a point to take the vertices from, for a signature that doesn't change when
+    the shape is moved along with that point (its bounding box's centre, say)."""
+    import hashlib
+    ox, oy, oz = (about.X, about.Y, about.Z) if about is not None else (0.0, 0.0, 0.0)
+    pts = sorted((round(v.X - ox, 6), round(v.Y - oy, 6), round(v.Z - oz, 6)) for v in s.vertices())
+    what = (round(s.volume, 6), round(s.area, 6), len(s.faces()), len(s.edges()), pts)
+    return hashlib.sha1(repr(what).encode()).hexdigest()
+
+
+def kept(key, make, big=False):
+    """make()'s result, worked out once for each key in this Python. The key must name
+    everything the result depends on: shape signatures and the numbers used with them.
+    big: a shape, a mesh or a file's bytes rather than a number; only the 60 used last
+    stay (about three builds' worth), the numbers up to 4000."""
+    import sys
+    import types
+    stores = sys.modules.setdefault("omniwall_kept", types.ModuleType("omniwall_kept")).__dict__
+    store = stores.setdefault("big" if big else "small", {})
+    if key in store:
+        store[key] = store.pop(key)                   # used last: to the end of the line
+    else:
+        while len(store) >= (60 if big else 4000):    # a long session: drop the one unused longest rather than grow without end
+            del store[next(iter(store))]
+        store[key] = make()
+    return store[key]
+
+
 def pocket_columns(cells, pitch, edge, count=None):
     """x of the hook pocket columns across an object `cells` wide: one at every
     seam between cells (cells - 1), or `count` of them (Zeid, 2026-10-30): both
@@ -232,29 +269,55 @@ def segmented_pocket_void(dm, seats, back=False, z_bottom=0.0, long_head=0.0):
     return void
 
 
-def hook_overlaps(body, hooks, lift=0.0, out=(0.0,)):
+def hook_overlaps(body, hooks, lift=0.0, out=(0.0,), stop_at=None):
     """Worst overlap (mm3) of body, raised `lift` and `out` from the panel (each
-    value tried), with any of the hooks."""
+    value tried), with any of the hooks. `body` may be a list with one shape for
+    each hook (the part of the body that hook can reach, see segmented_fit).
+    stop_at: stop at the first `out` whose overlap reaches it (for a caller that
+    only asks whether any does). A pair whose bounding boxes are apart shares
+    nothing and is not intersected."""
+    bodies = body if isinstance(body, list) else [body] * len(hooks)
+    pairs = [(b, b.bounding_box(), h, h.bounding_box()) for b, h in zip(bodies, hooks) if b is not None and b.solids()]
     worst = 0.0
     for dy in out:
-        b = Pos(0, dy, lift) * body
-        for h in hooks:
-            r = b & h
+        for b0, bb, h, hb in pairs:
+            if bb.min.Y + dy > hb.max.Y or bb.max.Y + dy < hb.min.Y or bb.min.Z + lift > hb.max.Z or bb.max.Z + lift < hb.min.Z \
+                    or bb.min.X > hb.max.X or bb.max.X < hb.min.X:
+                continue
+            r = (Pos(0, dy, lift) * b0) & h
             worst = max(worst, sum(s.volume for s in r.solids()) if r is not None else 0.0)
+        if stop_at is not None and worst >= stop_at:
+            break
     return worst
 
 
 def segmented_fit(dm, body, hooks):
     """(worst overlap pushing the part straight on held segmented.push high, worst
     overlap pushing it down to its seats, held heights it goes on straight at) for
-    a part (or a slice of its back) on its seated hooks."""
+    a part (or a slice of its back) on its seated hooks. Kept between builds under
+    the body's and the hooks' signatures (see kept)."""
     push = dm["segmented"]["push"]
     sweep = [12, 9, 7, 6, 5, 4, 3, 2.5, 2, 1.5, 1, 0.5, 0.25, 0]
-    on = hook_overlaps(body, hooks, push, sweep)
-    down = max(hook_overlaps(body, hooks, push * i / 20) for i in range(21))
-    ok = [l / 2 for l in range(round(2 * (push - 4)), round(2 * (push + 6)) + 1)
-          if hook_overlaps(body, hooks, l / 2, sweep) < 1e-4]
-    return on, down, ok
+    heights = [l / 2 for l in range(round(2 * (push - 4)), round(2 * (push + 6)) + 1)]
+
+    def work():
+        # A hook only meets the part of the body that comes within its bounding box at some
+        # height and distance tried: cut that out of the body once per hook and intersect the
+        # hook with it (the same overlaps, from smaller shapes).
+        up, far, m = max(heights + [push]), max(sweep), 0.5
+        near = []
+        for h in hooks:
+            hb = h.bounding_box()
+            reach = Pos(hb.min.X - m, hb.min.Y - far - m, hb.min.Z - up - m) \
+                * Box(hb.size.X + 2 * m, hb.size.Y + far + 2 * m, hb.size.Z + up + 2 * m, align=Align.MIN)
+            near.append(body & reach)
+        on = hook_overlaps(near, hooks, push, sweep)
+        down = max(hook_overlaps(near, hooks, push * i / 20) for i in range(21))
+        # nearest the panel first: a height that doesn't go on straight shows it there
+        ok = [l for l in heights if hook_overlaps(near, hooks, l, sweep[::-1], stop_at=1e-4) < 1e-4]
+        return on, down, ok
+
+    return kept(("segmented_fit", shape_sig(body), tuple(shape_sig(h) for h in hooks), push), work)
 
 
 def keep_below_y(shape, y, h):

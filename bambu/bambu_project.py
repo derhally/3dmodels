@@ -112,7 +112,7 @@ def plates_in_a_row(name, objects, gap, bed_width, margin=10.0):
     return [(name, placed)], row
 
 
-def write_bambu_project(plates, path, bed=None, template=None, settings=None):
+def write_bambu_project(plates, path, bed=None, template=None, settings=None, keep=None):
     """Write a Bambu Studio 3MF with one build plate per entry in `plates`.
 
     `plates` is a list of (plate_name, [(object_name, shape), ...]) with shapes
@@ -121,7 +121,10 @@ def write_bambu_project(plates, path, bed=None, template=None, settings=None):
     its own process settings (Bambu Studio's key names, values as text).
     `template`: path of a project_settings.config; `settings`: settings for the
     whole project on top of it (see bambu_config). `bed` defaults to the
-    template's.
+    template's. `keep`: a function (shape, make) that returns make()'s result
+    for that shape, for a caller that remembers a shape's mesh between projects
+    (the mesh is taken about the shape's own centre, so it is the same wherever
+    the shape lies).
     Mirrors the layout Bambu Studio itself writes: one mesh file per object
     under 3D/Objects, plates in Metadata/model_settings.config, and plate i
     placed at a 1.2x-bed-size stride in a grid of ~sqrt(n) columns.
@@ -153,20 +156,24 @@ def write_bambu_project(plates, path, bed=None, template=None, settings=None):
                     assert k in config, f"{k} is not a Bambu Studio setting in {template}"
             part_id, obj_id = obj_id + 1, obj_id + 2
             c = shape.bounding_box().center()
-            raw_verts, raw_tris = shape.tessellate(0.005, 0.1)
-            # tessellate() gives each face its own copy of its boundary
-            # vertices; weld them so neighbouring faces share edges.
-            index, verts, remap = {}, [], []
-            for v in raw_verts:
-                key = (round(v.X - c.X, 5), round(v.Y - c.Y, 5), round(v.Z - c.Z, 5))
-                if key not in index:
-                    index[key] = len(verts)
-                    verts.append(key)
-                remap.append(index[key])
-            tris = [(remap[a], remap[b], remap[d]) for a, b, d in raw_tris]
-            tris = [tr for tr in tris if len(set(tr)) == 3]
-            mesh = "".join(f'<vertex x="{x:.5f}" y="{y:.5f}" z="{zz:.5f}"/>' for x, y, zz in verts)
-            mesh_t = "".join(f'<triangle v1="{a}" v2="{b}" v3="{d}"/>' for a, b, d in tris)
+
+            def meshed(shape=shape, c=c):
+                raw_verts, raw_tris = shape.tessellate(0.005, 0.1)
+                # tessellate() gives each face its own copy of its boundary
+                # vertices; weld them so neighbouring faces share edges.
+                index, verts, remap = {}, [], []
+                for v in raw_verts:
+                    key = (round(v.X - c.X, 5), round(v.Y - c.Y, 5), round(v.Z - c.Z, 5))
+                    if key not in index:
+                        index[key] = len(verts)
+                        verts.append(key)
+                    remap.append(index[key])
+                tris = [(remap[a], remap[b], remap[d]) for a, b, d in raw_tris]
+                tris = [tr for tr in tris if len(set(tr)) == 3]
+                return ("".join(f'<vertex x="{x:.5f}" y="{y:.5f}" z="{zz:.5f}"/>' for x, y, zz in verts),
+                        "".join(f'<triangle v1="{a}" v2="{b}" v3="{d}"/>' for a, b, d in tris))
+
+            mesh, mesh_t = keep(shape, meshed) if keep else meshed()
             sub = f"3D/Objects/object_{part_id}.model"
             files[sub] = (f'{head}<model unit="millimeter" xml:lang="en-US" {ns}>\n'
                           ' <metadata name="BambuStudio:3mfVersion">1</metadata>\n <resources>\n'

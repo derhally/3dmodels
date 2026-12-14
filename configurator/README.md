@@ -89,6 +89,23 @@ the meshes the catalog's own 3D view of that model uses (`publish.py` writes
 STEP on the spot and keeps it in `catalog/cache/configurator-samples/`. A build
 replaces the sample with the built parts.
 
+## Build time
+
+Most of a build is checks: shapes intersected with each other in many positions
+(hooks going on, a drawer sliding, stopping and lifting out). Two things keep
+that short without changing any result:
+
+- The Gridfinity cabinet's checks run against the case before its side-wall
+  hexagons are cut (they only take material out where no hook or drawer
+  reaches), and the hook sweep skips pairs whose bounding boxes are apart.
+- Results are kept between builds in the same Python, so also in the open page:
+  `kept()` in `omniwall/hook_geometry.py` stores a result under the signatures
+  (`shape_sig`) of the shapes it compared. Change only the handle and the case,
+  its hexagons, its validity check, the hook checks, and every unchanged part's
+  files and 3MF mesh are looked up instead of worked out again. A changed shape
+  has another signature, so nothing stale is used. Reloading the page starts
+  with nothing kept.
+
 To build one configuration without a browser:
 
     uv run --no-project --python 3.12 --with build123d --with pyyaml python configurator/build_one.py tool-bin cells=4 rows=3 depth=80 insert=hex
