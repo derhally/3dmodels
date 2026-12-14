@@ -7,7 +7,8 @@ measured: ledge faces at z 41.50: 1, area 469.7 mm2; grid underside z 41.500, gr
 grid vs bin seated: overlap 4.1600 mm3 (the tab ridges pressing 0.10 into the grooves, the preload that holds the grid centred); grid lifted 0.05: clearance 0.000
 grid 2.0 higher (on its way in): overlap 15.680 mm3, the ridges 0.7 into the walls: what each tab bends to get past
 hooks vs bin: 0.000 mm3 over 4 Slot hook 1Us (2 columns x seats on rows [1, 3] from the top; the snap ridges, if any)
-segmented fitting: held 16.7 high, pushed straight on: worst overlap 0.0000 mm3; pushed down 16.7: worst 0.194 mm3 per hook (the snap ridges riding over the heads); goes on straight held 15.5 to 22.5 high; Bridge hook 1Us on the same seats: 0.000 mm3
+segmented fitting, Slot hook 1Us: held 16.7 high, pushed straight on: worst overlap 0.0000 mm3; pushed down 16.7: worst 0.194 mm3 per hook (the snap ridges riding over the heads); goes on straight held 15.5 to 22.5 high
+segmented fitting, Bridge hook 1Us: held 16.7 high, pushed straight on: worst overlap 0.0000 mm3; pushed down 16.7: worst 0.194 mm3 per hook (the snap ridges riding over the heads); goes on straight held 15.5 to 21.0 high
 hooks vs grid: 0.000 mm3
 tool_bin_tall_3x3x65_bin_print: 75.9 x 67.4 x 75.9, faces 258, flattest face pointing down 45.0 deg from vertical, overhangs flatter than 45 deg: 0
 tool_bin_tall_3x3x65_grid_print: 72.5 x 51.7 x 8.0, faces 240, flattest face pointing down 45.0 deg from vertical, overhangs flatter than 45 deg: 0

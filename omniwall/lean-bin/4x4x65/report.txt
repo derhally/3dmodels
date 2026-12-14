@@ -21,7 +21,8 @@ handles Ø23 x 95 on a 75 shaft (tip to handle): closest pair 6.1 apart, closest
 handles Ø23 x 95 on a 100 shaft (tip to handle): closest pair 6.7 apart, closest to the bin 2.5, top 199 high, furthest 121 out from the panel
 handles Ø23 x 95 on a 150 shaft (tip to handle): closest pair 13.2 apart, closest to the bin 52.1, top 249 high, furthest 144 out from the panel
 hooks vs bin: 0.000 mm3 over 6 Slot hook 1Us (3 columns x seats on rows [1, 4] from the top; the snap ridges, if any)
-segmented fitting: held 16.7 high, pushed straight on: worst overlap 0.0000 mm3; pushed down 16.7: worst 0.194 mm3 per hook (the snap ridges riding over the heads); goes on straight held 15.5 to 22.5 high; Bridge hook 1Us on the same seats: 0.000 mm3
+segmented fitting, Slot hook 1Us: held 16.7 high, pushed straight on: worst overlap 0.0000 mm3; pushed down 16.7: worst 0.194 mm3 per hook (the snap ridges riding over the heads); goes on straight held 15.5 to 22.5 high
+segmented fitting, Bridge hook 1Us: held 16.7 high, pushed straight on: worst overlap 0.0000 mm3; pushed down 16.7: worst 0.194 mm3 per hook (the snap ridges riding over the heads); goes on straight held 15.5 to 21.0 high
 hooks vs grid: 0.000 mm3
 on the bed: centre of mass y 18.3, z 46.8; foot from y -0.9 to 31.9 (the bin runs -32.5 to 32.5): the centre of mass is over the foot
 lean_bin_4x4x65_bin_print: 101.3 x 65.0 x 101.3, faces 328, flattest face pointing down 45.0 deg from vertical (above the 0.6 bed chamfer), overhangs flatter than 45 deg: 0
