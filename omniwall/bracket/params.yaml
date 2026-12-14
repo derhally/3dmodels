@@ -34,6 +34,21 @@ arm:
   edge_round: 2.0          # assumed: one round along each side of the underside, from the foot along the slant and up the tip's end (so the tip's corners seen from above)
   bed_chamfer: 0.8         # assumed: 45 deg round the top face, which lies on the bed
 
+  style: honeycomb         # given (Zeid, 2026-12-14: "a cutout to reduce the amount of filament, maybe use honeycomb"): honeycomb = a T-beam with a honeycomb web (light: below); solid = the plain wedge
+  light:                   # style honeycomb. The flat top stays as a flange, the back as a block round the pocket; between them a thin web with a bead along the slant
+    web: 3.4               # assumed: the web down the middle: 8 wall lines, so it prints solid with no infill
+    flange: 3.0            # assumed: the top, the full width (15 layers on the bed)
+    flange_edge: 0.6       # assumed: 45 deg on the flange's lower outer edge
+    gusset: 2.0            # assumed: 45 deg from the web into the flange and into the back block
+    bead_width: 8.0        # assumed: the web thickens to this along the slant, which carries the push to the foot
+    bead: 3.0              # assumed: the bead's full-width height above the slant; then it flares back to the web at 45 deg (it prints flaring out)
+    bead_chamfer: 1.5      # assumed: 45 deg on the bead's two outer edges
+    block_front: 2.0       # assumed: the back block ends this far in front of the foot
+    block_chamfer: 3.0     # assumed: 45 deg on the block's two front corners, seen from above
+    hex: 7.0               # as the Gridfinity cases' side walls: hexagon across its flats. Flats face up and down, so each top is a 4.0 bridge as it prints
+    rib: 2.2               # as the cases: wall left between hexagons
+    rim: 2.0               # assumed: solid web kept round the honeycomb
+
 pocket:                    # the trays' print-tested upright pocket; overrides panel.yaml dovetail_mount.pocket
   spine_clearance: 0.15    # as the trays
   flank_gap: 0.1           # as the trays

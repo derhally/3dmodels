@@ -25,8 +25,21 @@ drawer builder adds arms of its own depth to its 3MF (`support_arms` in
 
 ## Shape
 
-A wedge: the top is flat from the panel out to the reach and 6 mm thick at the
-tip, the underside slants back to a 12 mm foot against the panel. A dovetail
+A wedge in outline: the top is flat from the panel out to the reach and 6 mm thick at the
+tip, the underside slants back to a 12 mm foot against the panel.
+
+Zeid, 2026-12-14: "can we have the support bracket have a cutout to reduce the
+amount of filament, maybe use honeycomb?" `arm.style: honeycomb` (the default)
+cuts the wedge down to a T-beam: the flat top stays as a flange 3 mm thick and
+the full 24 mm wide, the back stays a block 14 mm deep round the pocket, and
+between them only a 3.4 mm web is left down the middle, with a bead 8 mm wide
+along the slant and 7 mm hexagons through the web (the Gridfinity cases'
+pattern). Hexagons straight through the solid wedge would have added plastic,
+not saved it: the wedge prints with 15 % infill inside, and every hole would
+get its own walls through the full width. `arm.style: solid` keeps the plain
+wedge, which is stiffer against a knock from the side. Both hold the same load,
+because the hook sets the limit.
+ A dovetail
 pocket runs up its back from the open bottom to a seat in the top row, with a
 snap ridge pair in each of the hook's two rows (the trays' print-tested upright
 pocket, ridges 0.40). One round runs along each side of the underside, from the
@@ -58,12 +71,14 @@ than its hook (a solid 24 × 50 section at the wall).
 
 Top face down on the bed, the length along the bed's depth. Nothing overhangs
 this way up: the pocket's seat is a floor, the slant faces up, and the layers
-run along the arm, so the pull along the top stays inside the layers. PETG,
+run along the arm, so the pull along the top stays inside the layers. On the
+honeycomb arm the web stands on the flange, the bead flares out from it at 45°,
+and each hexagon's top is a 4 mm bridge. PETG,
 0.2 mm layers, 4 walls (set in the 3MF). The arms are separate objects, one to a
 plate: printing by object, Bambu Studio refuses a second part beside one taller
 than the gantry rod's 47.4 mm clearance, and an arm stands 50.7. The Slot hook
 2Us are on a plate of their own with the hooks' settings (0.12 mm layers, 5
-walls). Sliced with Bambu Studio on zd-01 (2026-12-14), one arm: 120 reach
+walls). Sliced with Bambu Studio on zd-01 (2026-12-14), one solid arm: 120 reach
 1 h 13 min and 37.5 g; 222 reach 1 h 33 min and 63.8 g; 150 reach at 3 rows
 1 h 47 min and 64.2 g. A Slot hook 2U is 11 min and 1.2 g.
 

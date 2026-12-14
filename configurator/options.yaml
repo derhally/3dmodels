@@ -307,6 +307,14 @@ types:
          note: "The free rows it needs right under the part. 3 rows puts the hook 25 mm higher above the arm's bottom edge, which lowers the pull on that hook to 0.6 of the 2-row arm's."}
       - {id: count, label: Arms, kind: int, min: 1, max: 8, default: 2, unit: arms, in_name: "_{count}arms", set: {arm: {count: "= count"}},
          note: "Each arm goes in one slot column, 25.4 mm apart or more, anywhere under the part. Two near the part's ends is the least; every arm added shares the load. They are separate objects in the 3MF, one to a plate."}
+      - id: style
+        label: Arm
+        kind: choice
+        default: honeycomb
+        choices:    # Zeid, 2026-12-14: "can we have the support bracket have a cutout to reduce the amount of filament, maybe use honeycomb?"
+          - {id: honeycomb, label: Honeycomb, set: {arm: {style: honeycomb}}}
+          - {id: solid, label: Solid, set: {arm: {style: solid}}, in_name: _solid}
+        note: Honeycomb makes the arm a T-beam to save plastic. The flat top stays full width, and under it is a 3.4 mm web with hexagons through it and a thicker bead along the slant. Solid is the plain wedge, which prints mostly hollow inside and is stiffer against a knock from the side. Both hold the same load, because the hook sets the limit.
       - id: hook_parts
         label: Hooks
         kind: choice
@@ -316,7 +324,7 @@ types:
           - {id: none, label: None, set: {hook_parts: null}}
         note: Each arm hangs on one Slot hook 2U, which grips two slots so the arm cannot swing. They are added to the 3MF on a plate of their own, with the hooks' print settings (0.12 mm layers, 5 walls).
     tested:                  # 2x120 (built and CAD-checked 2026-12-14; not printed yet)
-      - {reach: 120, rows: 2, _folder: "2x120"}
+      - {reach: 120, rows: 2, style: honeycomb, _folder: "2x120"}
 
   arc-drawer:
     name: Arc drawer

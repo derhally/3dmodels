@@ -64,6 +64,10 @@ def arm_solid(panel, A, PK, reach=None):
     bed = [e for e in body.edges() if e.bounding_box().min.Z > top - 1e-3]
     body = body.chamfer(A["bed_chamfer"], None, bed).solids()[0]
 
+    cells = []
+    if A.get("style", "solid") == "honeycomb":
+        body, cells = arm_lighten(body, A, R, top)
+
     # the pocket: one channel from the open bottom up to the seat, a ridge pair in each of the hook's two rows
     cx = dv["block_width"] / 2
     hh = dv["head_width"] / 2 + pk["side_clearance"]
@@ -77,7 +81,67 @@ def arm_solid(panel, A, PK, reach=None):
         v = v - v_groove_prism(x_face, inward, zc, yb, y_ridge_end, r["height"], r["flank_angle"], r["tip_radius"])   # noqa: F405
     cut = body - Pos(-cx, 0, seat - HH) * v
     assert len(cut.solids()) == 1 and cut.volume < body.volume - 100, "pocket cut failed"
+    F["hex_cells"] = cells                            # the web's hexagons (y, z), for the report
     return cut.solids()[0], F
+
+
+def arm_lighten(body, A, R, top):
+    """The solid wedge `body` cut down to a T-beam, to save plastic (Zeid, 2026-12-14:
+    "a cutout to reduce the amount of filament, maybe use honeycomb"): the flat top
+    stays as a flange the full width, the back stays a block round the pocket, and
+    between them only a thin web down the middle is left, with a thicker bead along
+    the slant and a honeycomb cut through the web. Holes straight through the full
+    24 mm would add plastic: each gets its own walls, more than the 15 % infill
+    they replace. It prints top down like the solid arm: flange on the bed, web
+    standing on it, the bead flaring out at 45 deg, each hexagon's top a short bridge.
+    Returns (solid, hexagon centres (y, z))."""
+    L = A["light"]
+    w, tw, wb = A["width"], L["web"], L["bead_width"]
+    tf, g, e = L["flange"], L["gusset"], L["flange_edge"]
+    foot, tip = A["foot"], A["tip"]
+    slope = (top - tip) / (R - foot)                  # the slant, z per y
+    zs = lambda y: (y - foot) * slope
+    hb, fl, c = L["bead"], (wb - tw) / 2, L["bead_chamfer"]
+    yb, cb = foot + L["block_front"], L["block_chamfer"]
+    far = 60.0
+    # 1: right of the web and the bead, a prism along the slant (x, height above the slant)
+    y0 = -20.0
+    sec = Polygon((wb / 2 - c - 6, -6), (wb / 2, c), (wb / 2, hb), (tw / 2, hb + fl), (tw / 2, 200), (far, 200), (far, -6), align=None)
+    sec = Plane(origin=(0, y0, zs(y0)), x_dir=(1, 0, 0), z_dir=(0, -1, 0)) * sec          # into the XZ plane at y0: local (x, y) -> (x, z)
+    d = Vector(0, R - foot, top - tip).normalized()
+    side = extrude(sec, (R + 60) / d.Y, dir=(d.X, d.Y, d.Z))
+    # 2: under the flange, with a 45 deg gusset into the web and a small chamfer on the flange's lower edge
+    under = Polygon((tw / 2 - 1, -50), (far, -50), (far, top - tf + e + (far - w / 2)), (w / 2 - e, top - tf), (tw / 2 + g, top - tf),
+                    (tw / 2 - 1, top - tf - g - 1), align=None)
+    under = extrude(Plane(origin=(0, -20, 0), x_dir=(1, 0, 0), z_dir=(0, -1, 0)) * under, -(R + 60))
+    # 3: in front of the back block, whose front corners are cut at 45 deg and which runs into the web by a gusset
+    front = Polygon((tw / 2 - 1, yb + g + 1), (tw / 2 + g, yb), (w / 2 - cb, yb), (w / 2 + 5, yb - cb - 5), (far, yb - cb - 5), (far, R + 60),
+                    (tw / 2 - 1, R + 60), align=None)
+    front = extrude(Pos(0, 0, -20) * front, top + 40)
+    cutter = side & under & front
+    out = body - cutter - mirror(cutter, Plane.YZ)
+    assert len(out.solids()) == 1 and out.is_valid, "the T-beam cut failed"
+    out = out.solids()[0]
+    # 4: flat-topped hexagons through the web, wherever a whole one fits inside the rim
+    a, rib, m = L["hex"], L["rib"], L["rim"]
+    r = a / math.sqrt(3)                              # corner radius; each flat is r long
+    px, pz = (a + rib) * math.sqrt(3) / 2, a + rib    # columns along y, rows along z
+    inside = lambda y, z: y >= yb + g + m and z <= top - tf - g - m and z >= zs(y) + hb + fl + m
+    corners = [(r, 0), (r / 2, a / 2), (-r / 2, a / 2), (-r, 0), (-r / 2, -a / 2), (r / 2, -a / 2)]
+    cells = []
+    z_top = top - tf - g - m - a / 2                  # top row's centres: the pattern hangs from the flange
+    for i in range(int(R / px) + 2):
+        yc = yb + g + m + r + i * px
+        for j in range(int(top / pz) + 2):
+            zc = z_top - (i % 2) * pz / 2 - j * pz
+            if all(inside(yc + u, zc + v) for u, v in corners):
+                cells.append((round(yc, 4), round(zc, 4)))
+    if cells:
+        one = extrude(Plane.YZ.offset(-tw / 2 - 1) * RegularPolygon(r, 6), tw + 2)
+        holed = out.cut(*[Pos(0, y, z) * one for y, z in cells])
+        assert len(holed.solids()) == 1 and holed.is_valid, "the honeycomb cut failed"
+        out = holed.solids()[0]
+    return out, cells
 
 
 def arm_print(arm, F):
@@ -125,3 +189,15 @@ def arm_columns(seams, n):
     assert 1 <= n <= m, f"{n} arms: this width has {m} slot columns"
     pick = [m // 2] if n == 1 else sorted({round(i * (m - 1) / (n - 1)) for i in range(n)})
     return [seams[i] for i in pick]
+
+
+def arm_bridges(bad, A, F):
+    """Splits a print-orientation arm's overhanging faces (bad_faces) into the
+    honeycomb's hexagon tops, which are flat bridges one flat long across the web,
+    and the rest. Returns (tops, rest, bridge length)."""
+    if not F.get("hex_cells"):
+        return [], bad, 0.0
+    span = A["light"]["hex"] / math.sqrt(3)
+    area = span * A["light"]["web"]
+    tops = [q for q in bad if q[0] > 89 and abs(q[1] - area) < 0.03 * area]
+    return tops, [q for q in bad if q not in tops], span

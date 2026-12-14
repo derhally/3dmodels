@@ -83,6 +83,7 @@ support_arms:              # ../bracket's arms under the case (Zeid, 2026-12-14:
   count: 0                 # given (a setting): how many, one per slot column, both end columns first. 0 = none
   setback: 2.0             # assumed: the arms' tips end this far behind the case's front, so they reach under the front edge an open drawer bears on and do not show
   rows: null               # the arms' height in rows: null = ../bracket/params.yaml's (2); 3 lowers the pull on each arm's hook to 0.6
+  style: null              # honeycomb or solid: null = ../bracket/params.yaml's (honeycomb)
 
 load:                      # build.py's rough wall load sum (report.txt); nothing here changes the model
   contents_per_unit: 0.075 # assumed: kg of contents on each Gridfinity unit of floor per panel row of drawer height (small metal parts half filling the bins): 1.5 kg per row in the 4 x 5 drawer

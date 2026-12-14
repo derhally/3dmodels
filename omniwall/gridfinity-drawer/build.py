@@ -643,8 +643,9 @@ arms, arm_hooks, arm_p = [], [], None
 if N_ARMS:
     BR = yaml.safe_load((ROOT / "bracket" / "params.yaml").read_text(encoding="utf-8"))
     exec((ROOT / "bracket" / "arm_geometry.py").read_text(encoding="utf-8"))
-    BA = {**BR["arm"], "reach": round(D - SA["setback"], 3), "count": N_ARMS, **({"rows": SA["rows"]} if SA.get("rows") else {})}
-    arm1, AF = kept(("support arm", tuple(sorted(BA.items())), tuple(sorted(BR["pocket"].items()))),
+    BA = {**BR["arm"], "reach": round(D - SA["setback"], 3), "count": N_ARMS, **({"rows": SA["rows"]} if SA.get("rows") else {}),
+          **({"style": SA["style"]} if SA.get("style") else {})}
+    arm1, AF = kept(("support arm", repr(sorted(BA.items())), tuple(sorted(BR["pocket"].items()))),
                     lambda: arm_solid(panel, BA, BR["pocket"]))
     drop = AF["rows"] * pitch                         # the arm's bottom edge below the case's
     arm_cols = arm_columns(pocket_columns(U["cells"], pitch, edge), N_ARMS)
@@ -655,7 +656,7 @@ if N_ARMS:
     arm_p = arm_print(arm1, AF)
     lever_a = arm_lever(panel, BA, LD["top_arm"])
     ab = arm1.bounding_box()
-    log(f"support arm: {ab.size.X:.2f} x {ab.size.Y:.2f} x {ab.size.Z:.2f} mm, volume {arm1.volume:.0f} mm3, solids {len(arm1.solids())}, valid {arm1.is_valid}; "
+    log(f"support arm ({BA.get('style', 'solid')}): {ab.size.X:.2f} x {ab.size.Y:.2f} x {ab.size.Z:.2f} mm, volume {arm1.volume:.0f} mm3, solids {len(arm1.solids())}, valid {arm1.is_valid}; "
         f"hooks vs arm {overlap(arm1, Pos(0, 0, drop) * placed_hooks(panel, ROOT, 'slot_hook_2u', [0.0], [AF['seat'] - drop], cx)[0]):.3f} mm3")
     m_open = moment + extra
     sum_h2 = top_hooks * (drop + arm) ** 2 + N_ARMS * lever_a ** 2
@@ -721,6 +722,10 @@ for part, stem, out in parts:
         tops = [q for q in bad if q[0] > 89 and abs(q[1] - span * SIDE) < 0.02 * span * SIDE]
         bad = [q for q in bad if q not in tops]
         log(f"{stem}: side wall hexagons: {len(tops)} tops are flat bridges of {span:.1f} mm ({2 * len(HEX_CELLS)} hexagons {HEX_A:g} across flats in the case, pattern {SD['pattern']})")
+    if N_ARMS and part is arm_p and AF["hex_cells"]:           # the arm's web honeycomb, the same way
+        tops, bad, span = arm_bridges(bad, BA, AF)
+        log(f"{stem}: web honeycomb: {len(tops)} tops are flat bridges of {span:.1f} mm ({len(AF['hex_cells'])} hexagons {BA['light']['hex']:g} across flats "
+            f"through the {BA['light']['web']:g} web)")
     log(f"{stem}: {bb.size.X:.1f} x {bb.size.Y:.1f} x {bb.size.Z:.1f}, faces {len(part.faces())}, overhangs flatter than 45 deg: {len(bad)}")
     for q in sorted(bad, key=lambda t: -t[1])[:10]:
         log(f"    {q[0]:.1f} deg from vertical, area {q[1]} mm2, at ({q[2].X:.1f}, {q[2].Y:.1f}, {q[2].Z:.1f})")

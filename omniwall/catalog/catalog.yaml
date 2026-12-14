@@ -590,6 +590,8 @@ parts:
     summary: Separate arms that hang under any Omniwall part, one per slot column, and hold its bottom up.
     how: >-
       Each arm hangs on one Slot hook 2U in the two rows right under the part.
+      It is a T-beam: a flat top the full width, and under it a thin web with a
+      honeycomb through it and a bead along the slant.
       Its flat top lies 0.1 mm under the part's bottom, so a loaded shelf, tray,
       bin or drawer case settles onto it. Use two near the part's ends or more
       across: arms are 24 mm wide and can hang in neighbouring slot columns. A

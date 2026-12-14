@@ -104,8 +104,14 @@ for sub in ("step", "print"):
 bb = arm.bounding_box()
 tol = tolerance(arm)
 assert tol < 1e-3, f"arm: edge tolerance {tol:.4f} (SolidCraft opens it as an open body)"
+STYLE = A.get("style", "solid")
+assert STYLE in ("solid", "honeycomb"), f"arm.style {STYLE}: solid or honeycomb"
 log(f"{NAME}: an arm {F['rows']} rows tall, top {top:.2f} above its bottom edge ({A['rest_gap']} under the part above), "
     f"reach {R:g}, {A['width']:g} wide, {A['tip']:g} thick at the tip; hook seat z {seat:.2f}, {top - seat:.2f} of arm over it")
+if STYLE == "honeycomb":
+    LT = A["light"]
+    log(f"style honeycomb: a T-beam, flange {LT['flange']:g} thick and {A['width']:g} wide, web {LT['web']:g} with {len(F['hex_cells'])} hexagons, "
+        f"bead {LT['bead_width']:g} wide along the slant, back block {A['foot'] + LT['block_front']:g} deep")
 log(f"arm: {bb.size.X:.2f} x {bb.size.Y:.2f} x {bb.size.Z:.2f} mm, volume {arm.volume:.1f} mm3, "
     f"{len(arm.faces())} faces, solids {len(arm.solids())}, valid {arm.is_valid}, max edge tolerance {tol:.1e}")
 export_step(arm, HERE / "step" / f"{NAME}.step")
@@ -137,6 +143,11 @@ export_step(p, HERE / "print" / f"{stem}.step")
 export_stl(p, str(HERE / "print" / f"{stem}.stl"))
 bad = bad_faces(p)
 pb = p.bounding_box()
+tops, bad, span = arm_bridges(bad, A, F)
+if F["hex_cells"]:
+    assert len(tops) == len(F["hex_cells"]), f"{len(tops)} bridges found for {len(F['hex_cells'])} hexagons"
+    log(f"{stem}: web honeycomb: {len(tops)} tops are flat bridges of {span:.1f} mm ({len(F['hex_cells'])} hexagons {A['light']['hex']:g} across flats "
+        f"through the {A['light']['web']:g} web)")
 log(f"{stem}: {pb.size.X:.1f} x {pb.size.Y:.1f} x {pb.size.Z:.1f}, top face on the bed, faces {len(p.faces())}, overhangs flatter than 45 deg: {len(bad)}")
 for b in sorted(bad, key=lambda t: -t[1])[:10]:
     log(f"    {b[0]:.1f} deg from vertical, area {b[1]} mm2, at ({b[2].X:.1f}, {b[2].Y:.1f}, {b[2].Z:.1f})")
