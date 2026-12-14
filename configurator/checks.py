@@ -161,6 +161,14 @@ def evaluate(kind, report, cfg=None, ok=True, error=""):
             add("Wall load (estimate)", "ok" if opened <= limit else "warn",
                 f"about {closed:.0f} N on each of the {m.group(2)} top hooks with {m.group(1)} kg per row in every drawer, {opened:.0f} N with the tallest drawer "
                 f"open" + ("" if opened <= limit else f". Over {limit} N: load it lightly or hang it under other parts. No hook has been pull-tested yet"))
+    # support bracket: what one arm holds before its hook reaches the caution line (the builder's rough sum)
+    for l in lines:
+        m = re.match(r"arm load \(estimate\): .* pulls it ([\d.]+) N per kg, so ([\d.]+) N \(my caution line\) is ([\d.]+) kg on one arm's tip "
+                     r"or ([\d.]+) kg spread evenly", l)
+        if m:
+            add("Arm load (estimate)", "ok",
+                f"about {m.group(3)} kg resting on one arm's tip, or {m.group(4)} kg spread along it, pulls its hook {m.group(2)} N, the caution line. "
+                "More arms share the load. No hook has been pull-tested yet")
     for l in lines:
         if l.startswith("drawer of the unit above"):
             hits = re.findall(r"(\w+(?: [\d.]+)?): ([\d.]+), [\d.]+", l.split("):", 1)[1])

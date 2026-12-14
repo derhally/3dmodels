@@ -141,13 +141,27 @@ SIDE = (W - ACROSS * GF["pitch"]) / 2 - DR["side_clearance"] - DR["wall"]   # ca
 assert SIDE >= BAY["side"] - 1e-6, f"{ACROSS} Gridfinity units leave {SIDE:.2f} side walls on {U['cells']} cells, under {BAY['side']}"
 x0, x1 = SIDE + DR["side_clearance"], W - SIDE - DR["side_clearance"]
 y_back = PLATE_T + BAY["back_clearance"]             # closed drawer's rear face
-GX, GY = ACROSS * GF["pitch"], GF["deep"] * GF["pitch"]
-gx0, gy0 = x0 + DR["wall"], y_back + DR["rear_wall"]  # grid origin (rear left corner)
-y_plate = gy0 + GY                                   # back of the front plate
-D = y_plate + DR["front_thickness"]                  # case depth = drawer front face, closed
-PROF = GF["bottom_chamfer"] + GF["straight"] + GF["top_chamfer"] - GF["ridge_flat"] / 2   # baseplate profile height
 FLAT = DR["floor"] == "flat"                         # a flat drawer floor in place of the moulded baseplate (Zeid, 2026-12-13)
 assert DR["floor"] in ("gridfinity", "flat"), f"drawer.floor {DR['floor']}: gridfinity or flat"
+gx0, gy0 = x0 + DR["wall"], y_back + DR["rear_wall"]  # grid origin (rear left corner)
+# Depth (Zeid, 2026-12-14: "control the depth by # of grid finity squares or by mm"): gridfinity.deep
+# squares, or unit.depth, the furthest the case may reach from the panel in mm. A Gridfinity floor
+# takes as many squares as fit in that and the case ends where they end, so nothing is spare; a
+# flat floor makes the case exactly that deep.
+ENDS = gy0 + DR["front_thickness"]                   # what the case is deeper than the drawer's inside: back plate, gap, rear wall, front plate
+if U.get("depth") and FLAT:
+    GY = float(U["depth"]) - ENDS
+elif U.get("depth"):
+    GY = int((float(U["depth"]) - ENDS + 1e-6) // GF["pitch"]) * GF["pitch"]
+else:
+    GY = GF["deep"] * GF["pitch"]
+DEEP = GY / GF["pitch"]                              # Gridfinity squares from back to front (a whole number unless the floor is flat)
+GX = ACROSS * GF["pitch"]
+y_plate = gy0 + GY                                   # back of the front plate
+D = y_plate + DR["front_thickness"]                  # case depth = drawer front face, closed
+assert GY >= U["min_deep"] * GF["pitch"] - 1e-6, f"depth {D:.1f}: the drawer needs {U['min_deep']} Gridfinity squares of depth ({U['min_deep'] * GF['pitch'] + ENDS:.1f} mm) for its stop and its travel"
+assert D <= U["max_depth"] + 1e-6, f"depth {D:.1f}: over {U['max_depth']}, the tallest the printer builds (the case prints on its back)"
+PROF = GF["bottom_chamfer"] + GF["straight"] + GF["top_chamfer"] - GF["ridge_flat"] / 2   # baseplate profile height
 # Top of the drawer floor: the baseplate's ridge tops, or a flat floor just thick enough for the
 # stop grooves under it (groove, its 45 deg gable, then the floor skin). Width, depth and the
 # grooves stay the same either way, so both kinds of drawer fit the same case.
@@ -192,7 +206,7 @@ def floor_block():
     b = box(x0, y_back, 0, x1, D, z_grid)
     pkt = None if FLAT else grid_pocket()
     for i in range(ACROSS if pkt else 0):
-        for j in range(GF["deep"]):
+        for j in range(round(DEEP)):
             b -= Pos(gx0 + (i + 0.5) * GF["pitch"], gy0 + (j + 0.5) * GF["pitch"], DR["floor_skin"]) * pkt
     c = DR["bed_chamfer"]                           # 45 deg on the outside bottom edges
     for xa, sx in ((x0, 1), (x1, -1)):
@@ -530,7 +544,7 @@ if SEGMENTED:
         log(l)
 
 # ---------------------------------------------------------------- the drawers, one of each height
-log(f"drawers {x1 - x0:.2f} wide x {D - y_back:.2f} long, inside {GX:.0f} x {GY:.0f} ({ACROSS} x {GF['deep']} Gridfinity); "
+log(f"drawers {x1 - x0:.2f} wide x {D - y_back:.2f} long, inside {GX:.0f} x {GY:.0f} ({ACROSS} x {DEEP:g} Gridfinity); "
     f"travel {TRAVEL:.1f} ({TRAVEL / (D - y_back) * 100:.0f} %), {ST['inside']} stays in; tooth {y_bump - TRAVEL - y_back:.1f} from the rear")
 DRAWERS = {}                                         # (rows, bay height): (drawer, scoop, pins)
 for rows, bh in KINDS:
@@ -560,7 +574,7 @@ for rows, bh in KINDS:
         tipped past the stop, {lift angle: worst overlap pulled out}), each an overlap in mm3."""
         load = Compound(children=[d, *back_row])
         in_pocket = overlap(back_row[0], d) if back_row else 0.0
-        slide = [overlap(probe, at(load, t)) for t in (0, 40, 90, 140, TRAVEL - 0.05)]
+        slide = [overlap(probe, at(load, t)) for t in (*(t for t in (0, 40, 90, 140, 190, 240, 290) if t < TRAVEL - 1), TRAVEL - 0.05)]   # every 50 or so up to the stop, whatever the depth
         past = [overlap(probe, at(d, TRAVEL + e)) for e in (0.2, 0.5, 1.0)]
         tipped = overlap(probe, Pos(0, 0, zb) * Pos(0, D, 0) * Rot(-tip, 0, 0) * Pos(0, -D, 0) * moved(d, TRAVEL + 0.3))
         lifts = {ang: max(overlap(probe, at(load, TRAVEL + e, ang)) for e in (-1, 0, 2, 4, 6, 9, 12, 20, 40)) for ang in ST["lift_check"]}
@@ -605,7 +619,7 @@ if stacked:
 # with every drawer loaded, closed, and with the tallest drawer out at its stop.
 LD = P["load"]
 grams = lambda s_: s_.volume / 1000 * LD["density"] * LD["solid_share"]
-per_row = LD["contents_per_unit"] * ACROSS * GF["deep"]   # kg in a drawer per row of its height
+per_row = LD["contents_per_unit"] * ACROSS * DEEP   # kg in a drawer per row of its height
 arm = (ROWS - 1) * pitch + LD["top_arm"]             # top hooks above the case's bottom back edge, which it turns on
 moment = grams(c) / 1000 * 9.81 * c.center().Y
 worst_n = max(placed, key=lambda t: t[1])[0]

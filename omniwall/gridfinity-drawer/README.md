@@ -52,6 +52,25 @@ drawer takes 2U bins with a lip (no longer 3U without), a 2-row drawer 5U with
 a lip or 6U without (no longer 6U with a lip), a 3-row drawer 9U with a lip or
 10U without.
 
+## Other depths
+
+Zeid, 2026-12-14: "I'd like to be able to control the depth by # of gridfinity
+squares or by mm". `gridfinity.deep` takes 2 to 7 squares; the case reaches
+squares × 42 + 18.575 from the panel:
+
+| Squares | 2 | 3 | 4 | **5** | 6 | 7 |
+|---|---|---|---|---|---|---|
+| Case depth | 102.6 | 144.6 | 186.6 | 228.6 | 270.6 | 312.6 |
+
+`unit.depth` (mm) takes its place when set: the furthest the case may reach.
+With the Gridfinity floor the builder fits as many squares as that allows and
+ends the case where they end (240 gives 5 squares, 228.6); with the flat floor
+the case is exactly that deep. The drawer always keeps its last 43.5 mm in the
+case at the stop, so a 2-square drawer opens 48.5 mm and a 7-square one 258.5.
+The case prints on its back, so its depth is the print height: 7 squares
+(312.6) is the most the H2C's 325 takes. Built and CAD-checked at every count
+and at 200, 240 and 300 mm; only 5 squares is sliced.
+
 ## Other widths
 
 `unit.cells` takes 4 to 12 cells (304.5 mm, the widest that fits the H2C bed).

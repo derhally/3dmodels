@@ -39,6 +39,7 @@ colors:
   3-row drawer: "#3b74d4"
   scoop: "#2b5fb3"
   Slot hook: "#3b74d4"
+  arm: "#e6e8ec"             # the support bracket's arm
 
 categories:
   - id: hooks
@@ -63,6 +64,12 @@ categories:
       Low trays for small parts, one row tall and 65 mm deep, like the drawers. They hang on the
       same hooks by dovetail pockets in
       their back wall and print upright without supports.
+  - id: supports
+    name: Supports
+    blurb: >-
+      Arms that hang under another part and hold its bottom up. Every Omniwall
+      part's bottom sits at the same height against the panel's rows, so one arm
+      fits under any of them.
   - id: tool-bins
     name: Tool bins
     blurb: >-
@@ -572,6 +579,33 @@ parts:
       - omniwall/tray/ramp-8x2x120/print/tray_ramp_8x2x120_print.stl
       - omniwall/tray/ramp-8x2x120/print/tray_ramp_8x2x120_print.step
       - omniwall/tray/ramp-8x2x120/step/tray_ramp_8x2x120_assembly.step
+
+  - id: bracket-2x120
+    kind: assembly
+    category: supports
+    name: Support bracket 2 × 120
+    folder: omniwall/bracket/2x120
+    front: [0, 1, 0]
+    status: design
+    summary: Separate arms that hang under any Omniwall part, one per slot column, and hold its bottom up.
+    how: >-
+      Each arm hangs on one Slot hook 2U in the two rows right under the part.
+      Its flat top lies 0.1 mm under the part's bottom, so a loaded shelf, tray,
+      bin or drawer case settles onto it. Use two near the part's ends or more
+      across: arms are 24 mm wide and can hang in neighbouring slot columns. A
+      rough sum, with nothing pull-tested: 1.6 kg resting on one arm's tip pulls
+      its hook 50 N.
+    specs:
+      Size: 24 × 120 × 50.7 mm (W × reach × H)
+      Tip: 6 mm thick
+      Hooks: 1 Slot hook 2U per arm
+      Grid: one slot column, 2 rows
+    print: Top face down, no supports. PETG, 0.2 mm layers, 4 walls; two arms as separate objects, hooks on plate 2 at 0.12 mm, 5 walls (all set in the 3MF).
+    downloads:
+      - omniwall/bracket/2x120/print/bracket_2x120_all_parts.3mf
+      - omniwall/bracket/2x120/print/bracket_2x120_arm_print.stl
+      - omniwall/bracket/2x120/print/bracket_2x120_arm_print.step
+      - omniwall/bracket/2x120/step/bracket_2x120_assembly.step
 
   - id: tray-dish-3x1x65
     kind: assembly

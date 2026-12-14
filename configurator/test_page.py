@@ -24,11 +24,14 @@ CONFIGS = [   # the address after #: type & field=value
     "lean-bin&cells=4&rows=4&insert=screwdriver",
     "tray&cells=4&depth=90&style=dish",
     "shelf&cells=6&depth=100",
+    "bracket&reach=150&count=3",
     "arc-drawer&cells=3&rows=2&depth=80",
     "gridfinity-drawer&ones=1&twos=1&threes=0",
     "gridfinity-drawer&cells=9&ones=0&twos=2&threes=0",
     "gridfinity-drawer&ones=1&twos=1&threes=0&floor=flat",
     "gridfinity-drawer&ones=1&twos=1&threes=0&handle=u",
+    "gridfinity-drawer&ones=1&twos=1&threes=0&deep=3",
+    "gridfinity-drawer&ones=1&twos=1&threes=0&depth=200&floor=flat",
 ]
 
 OUT.mkdir(parents=True, exist_ok=True)

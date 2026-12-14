@@ -21,6 +21,7 @@ const ICONS = {
   'lean-bin': '<path d="M6 30V6h7l21 13-12 11z"/><path d="M11 13l17 10" class="ins"/>',
   'tray': '<path d="M6 30V18h4c5 0 5 7 10 7h14v5z"/>',
   'shelf': '<path d="M6 30V7h4c4 0 3 18 9 18h13v-8h3v13z"/>',
+  'bracket': '<path d="M6 5h30" class="ins"/><path d="M6 31V9h29v3L11 31z"/>',
   'arc-drawer': '<path d="M6 30V6h28v24z"/><path d="M10 10h20v16H10z" class="ins"/>',
   'gridfinity-drawer': '<path d="M6 32V4h30v28z"/><path d="M6 11h30M6 18h30" /><path d="M10 26h6m3 0h6m3 0h6" class="ins"/>',
 };
@@ -140,9 +141,9 @@ function renderFields() {
   const t = TYPES[state.kind];
   const sz = t.size || {};                           // a type without cells, rows or depth fields gives them here (options.yaml)
   const [cells, rows, depth] = ['cells', 'rows', 'depth'].map((k) => (sz[k] != null ? num(sz[k], v) : v[k]));
-  const w = (cells * 25.4 - 0.3).toFixed(1);         // every Omniwall part: cells x pitch - 0.3, so they tile
-  const hgt = rows != null ? (rows * 25.4 - 0.3).toFixed(1) : '25.1';
-  $('summary').textContent = `${t.name}: ${w} wide × ${hgt} tall × ${depth} deep (mm)` + (isTested(state.kind, v) ? ' · a size on main' : '');
+  const w = sz.width != null ? Number(num(sz.width, v)).toFixed(1) : (cells * 25.4 - 0.3).toFixed(1);   // every Omniwall part: cells x pitch - 0.3, so they tile
+  const hgt = sz.height != null ? Number(num(sz.height, v)).toFixed(1) : rows != null ? (rows * 25.4 - 0.3).toFixed(1) : '25.1';
+  $('summary').textContent = `${t.name}: ${w} wide × ${hgt} tall × ${Number(Number(depth).toFixed(1))} deep (mm)` + (isTested(state.kind, v) ? ' · a size on main' : '');
   queueMicrotask(refreshSample);
 }
 function setValue(k, x) {
@@ -346,7 +347,7 @@ function display(group, box, dir) {
 // Before a build the 3D view shows the nearest size on main as a sample: the meshes the
 // catalog's own 3D view uses, made from that model's assembly STEP (sample/<folder>.json,
 // written by publish.py for the site and made on the spot by serve.py).
-const WEIGHT = { rows: 2, depth: 1 / 20 };           // a row counts as two cells, 20 mm of depth as one; any other difference as three
+const WEIGHT = { rows: 2, depth: 1 / 20, reach: 1 / 20 };   // a row counts as two cells, 20 mm of depth (or reach) as one; any other difference as three
 function nearestSample(kind, v) {
   let best = null;
   for (const s of TYPES[kind].tested || []) {

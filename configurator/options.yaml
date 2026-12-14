@@ -25,7 +25,8 @@
 #             as a list, and default auto is panel.yaml's dovetail_mount.segmented
 #             rule (top and bottom rows from min_rows tall, rows_apart apart).
 #   names     extra parts for `prefix`, each an "= expression" of the fields (worked out in Python only)
-#   size      cells, rows and depth for the page's summary line, when the type has no such fields (numbers or "= expressions")
+#   size      cells, rows and depth for the page's summary line, when the type has no such fields (numbers or "= expressions");
+#             width and height in mm take the place of cells and rows for a part that is not whole cells (the bracket's arm)
 #   always    sets for every build, each with an optional `when`
 #   checks    what the report must show (configurator/checks.py)
 #   tested    the sizes on main (field values), so the page can say which are print-tested
@@ -290,6 +291,33 @@ types:
     tested:                  # ramp-8x2x120 (printed, Zeid 2026-12-05)
       - {cells: 8, depth: 120, _folder: "ramp-8x2x120"}
 
+  bracket:                   # Zeid, 2026-12-14: "it can be multiple brackets under the item that needs support", "can i use the bracket for any other omniwall model, like the 120mm shelf?"
+    name: Support bracket
+    blurb: Arms that hang under any part and hold its bottom up
+    builder: omniwall/bracket
+    prefix: bracket_{rows}x{reach}
+    size:                    # for the page's summary line: an arm is 24 mm wide, and its top is 0.1 under the part above
+      width: 24
+      height: "= rows * 25.4 - 0.1"
+      depth: "= reach"
+    fields:
+      - {id: reach, label: Reach, kind: number, min: 40, max: 300, step: 1, default: 120, unit: mm, set: {arm: {reach: "= reach"}},
+         note: "How far the arm's flat top reaches out from the wall. Match the depth of the part it goes under, or stop short of it: under a drawer case the tip is where the case bears when a drawer is open. A longer arm does not lower the pull on its hook."}
+      - {id: rows, label: Height, kind: int, min: 2, max: 3, default: 2, unit: rows, set: {arm: {rows: "= rows"}},
+         note: "The free rows it needs right under the part. 3 rows puts the hook 25 mm higher above the arm's bottom edge, which lowers the pull on that hook to 0.6 of the 2-row arm's."}
+      - {id: count, label: Arms, kind: int, min: 1, max: 8, default: 2, unit: arms, in_name: "_{count}arms", set: {arm: {count: "= count"}},
+         note: "Each arm goes in one slot column, 25.4 mm apart or more, anywhere under the part. Two near the part's ends is the least; every arm added shares the load. They are separate objects in the 3MF, two or three to a plate."}
+      - id: hook_parts
+        label: Hooks
+        kind: choice
+        default: slot_hook_2u
+        choices:
+          - {id: slot_hook_2u, label: Slot hook 2U, set: {hook_parts: slot_hook_2u}, in_name: _slot2u}
+          - {id: none, label: None, set: {hook_parts: null}}
+        note: Each arm hangs on one Slot hook 2U, which grips two slots so the arm cannot swing. They are added to the 3MF on a plate of their own, with the hooks' print settings (0.12 mm layers, 5 walls).
+    tested:                  # 2x120 (built and CAD-checked 2026-12-14; not printed yet)
+      - {reach: 120, rows: 2, _folder: "2x120"}
+
   arc-drawer:
     name: Arc drawer
     blurb: Housing with a drawer that tilts open on an arc
@@ -350,7 +378,7 @@ types:
       bays: "= '-'.join((['1'] * ones + ['2'] * twos + ['3'] * threes) if order == 'tall-bottom' else (['3'] * threes + ['2'] * twos + ['1'] * ones))"
     size:                    # for the page's summary line: this type has no rows or depth field
       rows: "= ones + 2 * twos + 3 * threes"
-      depth: 228.6           # 5 Gridfinity units deep
+      depth: "= (depth == 0) * (deep * 42 + 18.575) + (depth > 0) * (depth - (floor != 'flat') * ((depth - 18.575) % 42))"   # squares x 42 + 18.575, or the limit (less what no whole square fills)
     fields:
       - id: cells
         label: Width
@@ -361,7 +389,28 @@ types:
         unit: cells
         in_name: "_{cells}cells"
         set: {unit: {cells: "= cells"}}
-        note: Each drawer holds as many Gridfinity units across as fit, 5 deep. 7 cells hold 4 units with nothing spare; 4 cells hold 2, 9 hold 5 and 12 hold 7 almost as tightly. Other widths put the spare into thicker case side walls (6 cells, 3 units, 10.7 mm walls; 8 cells, 4 units, 15.1 mm). Under 7 cells a 1-row drawer has no room for a label holder, and 4 and 5 cells have one stop bump instead of two or more. Over 9 cells the 1.6 mm shelves and the drawer floors span far and may bow under a heavy load; that is not tested.
+        note: Each drawer holds as many Gridfinity units across as fit. 7 cells hold 4 units with nothing spare; 4 cells hold 2, 9 hold 5 and 12 hold 7 almost as tightly. Other widths put the spare into thicker case side walls (6 cells, 3 units, 10.7 mm walls; 8 cells, 4 units, 15.1 mm). Under 7 cells a 1-row drawer has no room for a label holder, and 4 and 5 cells have one stop bump instead of two or more. Over 9 cells the 1.6 mm shelves and the drawer floors span far and may bow under a heavy load; that is not tested.
+      - id: deep
+        label: Depth
+        kind: int
+        min: 2
+        max: 7                 # 312.6 mm: the case prints on its back, so its depth is the print height
+        default: 5
+        unit: squares
+        in_name: "_{deep}deep"
+        set: {gridfinity: {deep: "= deep"}}
+        note: "Gridfinity squares from back to front (Zeid, 2026-12-14). The case reaches squares x 42 + 18.6 mm from the wall: 103, 145, 187, 229, 271 or 313 mm. The open drawer comes out all but its last 43.5 mm."
+      - id: depth
+        label: Or fit a depth
+        kind: number
+        min: 0
+        max: 315
+        step: 1
+        default: 0
+        unit: mm
+        in_name: "_{depth}mm"
+        set: {unit: {depth: "= depth if depth else None"}}
+        note: "0 = use the squares above. Otherwise the furthest the case may reach from the wall, 103 mm or more. A Gridfinity floor takes as many squares as fit in that and the case ends where they end, so nothing is spare. A flat floor is made exactly this deep."
       - id: ones
         label: 1-row drawers
         kind: int

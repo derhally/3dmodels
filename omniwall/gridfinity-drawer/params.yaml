@@ -19,6 +19,9 @@ unit:
   cells: 7                 # derived: best match for 4 Gridfinity units (see above). Other widths (Zeid, 2026-12-13: "can i also customize the width?"): 4 to 12 cells build; see gridfinity.across
   gap: 0.3                 # as the arc drawer: width = cells x pitch - gap, so units tile
   bays: [2]                # given (Zeid, 2026-12-13: 1+1+1+1, 1+1+2+2, 1, 2, 3): the drawers from the top down, each 1 to 3 panel rows tall. One entry is a sleeve, more a cabinet with a shelf between drawers
+  depth: null              # given (Zeid, 2026-12-14: "control the depth by # of grid finity squares or by mm"): the furthest the case may reach from the panel, mm. null = gridfinity.deep squares. A Gridfinity floor takes as many squares as fit in it and the case ends there (5 squares in 229 to 270); a flat floor makes the case exactly this deep
+  min_deep: 2              # assumed: shortest drawer inside, in Gridfinity squares (102.6 mm case): 43.5 stays in at the stop, so it still pulls out 48.5
+  max_depth: 315.0         # derived: the case prints on its back, so its depth is the print height (H2C: 325 less a margin). 7 squares are 312.6
   max_rows: 6              # assumed: tallest case offered; the wall load sums stop there and the case is 152 x 178 on the bed
   channels: null           # hook pocket columns: null = one at every seam between cells (6 on 7 cells), as the other Omniwall parts
   channel_rows: [1, 2]     # case heights (rows) hung on one channel down each column, which the case slides down over from its own height above. Add 4 for two Slot hook 2Us a column in a 4-row case (Zeid's idea, 2026-12-13; a 102 mm slide over 24 ridge pairs, untested), 6 for three. Other heights get seats the hooks go into from the back
@@ -30,7 +33,7 @@ hook_parts: null           # slot_hook_2u, slot_hook_1u or bridge_hook_1u: adds 
 gridfinity:
   pitch: 42.0              # spec: grid
   across: null             # units across the drawer: null = as many as fit the width with side walls of at least bay.side (7 cells: 4, with nothing spare). A number here forces that count
-  deep: 5                  # given (Zeid: "around 230 mm" deep): 5 units make the case 228.7 from the panel
+  deep: 5                  # given (Zeid: "around 230 mm" deep; 2026-12-14: any number of squares): squares from back to front, 2 to 7. The case is deep x 42 + 18.575 from the panel: 102.6, 144.6, 186.6, 228.6, 270.6, 312.6. unit.depth (mm) takes its place when set
   pocket_bottom: 36.3      # spec: baseplate pocket, flat bottom (corner radius 1.15)
   bottom_chamfer: 0.7      # spec: 45 deg, bottom of the pocket wall
   straight: 1.8            # spec: vertical part of the pocket wall

@@ -1,0 +1,68 @@
+# Omniwall support bracket
+
+Separate arms that hang under any Omniwall part and hold its bottom up. Zeid,
+2026-12-14: "is the bracket just a separate piece that I can add and then add
+whatever drawer on top of it?", "can i use the bracket for any other omniwall
+model, like the 120mm shelf?", "it can be multiple brackets under the item that
+needs support". Own design; built and CAD-checked, not printed yet.
+
+One arm goes in one slot column, on one Slot hook 2U, in the two rows right
+under the part. Its flat top lies 0.1 mm under the part's bottom, so a loaded
+part settles onto it. Every Omniwall part's bottom sits at the same height
+against the rows (0.15 above a row line), so the same arm fits under trays, the
+shelf, bins, drawer housings and the Gridfinity cases and sleeves. Use two near
+the part's ends, or more across: arms are 24 mm wide and slot columns 25.4
+apart, so they can hang in neighbouring columns.
+
+| Size | Folder, file prefix | W × reach × H, mm | Hook |
+|---|---|---|---|
+| 2 rows, 120 reach | [`2x120/`](2x120/), `bracket_2x120_*` | 24 × 120 × 50.7 | 1 Slot hook 2U per arm |
+
+The configurator (`../../configurator/`, type "Support bracket") builds other
+reaches (40 to 300 mm), 3-row arms and any count of arms in the 3MF.
+
+## Shape
+
+A wedge: the top is flat from the panel out to the reach and 6 mm thick at the
+tip, the underside slants back to a 12 mm foot against the panel. A dovetail
+pocket runs up its back from the open bottom to a seat in the top row, with a
+snap ridge pair in each of the hook's two rows (the trays' print-tested upright
+pocket, ridges 0.40). One round runs along each side of the underside, from the
+foot along the slant and up the tip; the top's edge has a 45° chamfer because it
+lies on the bed.
+
+## What it holds (a rough sum, nothing pull-tested)
+
+A loaded arm turns on its bottom edge against the panel, and its hook holds the
+panel 37.4 mm above that edge (2 rows; 62.8 mm with 3 rows). A weight resting
+on the tip pulls the hook by weight × reach / 37.4. With 50 N per hook as a
+caution line (my own number; no hook has been pull-tested):
+
+| Reach | 2 rows: at the tip / spread along the arm | 3 rows |
+|---|---|---|
+| 80 | 2.4 kg / 4.8 kg | 4.0 / 8.0 |
+| 120 | 1.6 / 3.2 | 2.7 / 5.3 |
+| 200 | 1.0 / 1.9 | 1.6 / 3.2 |
+| 300 | 0.6 / 1.3 | 1.1 / 2.1 |
+
+That is per arm, and only the share of the weight that rests on the arm: the
+part above still hangs on its own hooks. Under a part that tips forward (a
+drawer case with a drawer pulled out), the arms take the tipping instead: one
+2-row arm takes 1.9 N m at 50 N on its hook, whatever its reach, so a longer arm
+does not help there; more arms or 3-row arms do. The arm itself is far stronger
+than its hook (a solid 24 × 50 section at the wall).
+
+## Printing
+
+Top face down on the bed, the length along the bed's depth. Nothing overhangs
+this way up: the pocket's seat is a floor, the slant faces up, and the layers
+run along the arm, so the pull along the top stays inside the layers. PETG,
+0.2 mm layers, 4 walls (set in the 3MF). The arms are separate objects, two or
+three to a plate (they print by object, 104 mm apart); the Slot hook 2Us are on
+a plate of their own with the hooks' settings (0.12 mm layers, 5 walls).
+
+## Files
+
+- `params.yaml`: every dimension, with where it came from. `2x120/params.yaml`: that size's overrides.
+- `arm_geometry.py`: the arm, shared with builders that add arms to their own 3MF.
+- `build.py <folder>`: writes the folder's `step/`, `print/` and `report.txt`.
