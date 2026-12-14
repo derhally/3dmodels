@@ -435,8 +435,8 @@ types:
       expected_flat_z: [11.1]  # the hull slot's 0.4 wide roof, as on the arc drawer housing
       hook_pull_caution: 50    # assumed: a pull per top hook (N, build.py's rough wall load sum) over this shows as a caution; no hook has been pull-tested yet
     tested:                  # the size folders: 1, 2, 3, 1-1-1-1, 1-1-2-2 (built and CAD-checked 2026-12-13; not printed yet)
-      - {cells: 7, ones: 1, twos: 0, threes: 0, _folder: "1"}
-      - {cells: 7, ones: 0, twos: 1, threes: 0, _folder: "2"}
-      - {cells: 7, ones: 0, twos: 0, threes: 1, _folder: "3"}
-      - {cells: 7, ones: 4, twos: 0, threes: 0, _folder: "1-1-1-1"}
-      - {cells: 7, ones: 2, twos: 2, threes: 0, order: tall-bottom, _folder: "1-1-2-2"}
+      - {cells: 7, ones: 1, twos: 0, threes: 0, floor: gridfinity, handle: scoop, sides: bays, _folder: "1"}
+      - {cells: 7, ones: 0, twos: 1, threes: 0, floor: gridfinity, handle: scoop, sides: bays, _folder: "2"}
+      - {cells: 7, ones: 0, twos: 0, threes: 1, floor: gridfinity, handle: scoop, sides: bays, _folder: "3"}
+      - {cells: 7, ones: 4, twos: 0, threes: 0, floor: gridfinity, handle: scoop, sides: bays, _folder: "1-1-1-1"}
+      - {cells: 7, ones: 2, twos: 2, threes: 0, order: tall-bottom, floor: gridfinity, handle: scoop, sides: bays, _folder: "1-1-2-2"}
