@@ -169,6 +169,23 @@ def evaluate(kind, report, cfg=None, ok=True, error=""):
             add("Arm load (estimate)", "ok",
                 f"about {m.group(3)} kg resting on one arm's tip, or {m.group(4)} kg spread along it, pulls its hook {m.group(2)} N, the caution line. "
                 "More arms share the load. No hook has been pull-tested yet")
+    n_arms = next((m.group(1) for l in lines for m in [re.match(r"support arms: (\d+) under the case", l)] if m), None)
+    for l in lines:
+        m = re.match(r"wall load with the arms \(estimate, drawer \d+ open at its stop\): ([\d.]+) N on each arm's hook if the arms take all the tipping "
+                     r".*, or ([\d.]+) N on each top hook and ([\d.]+) N on each arm's hook if they share .*; without arms ([\d.]+) N", l)
+        if m:
+            alone, top, shared, without = (float(x) for x in m.groups())
+            limit = cfg.get("hook_pull_caution", 50)
+            short = without > limit and alone > limit
+            if without <= limit:                      # the case holds on its own hooks; the arms are extra
+                add("Support arms (estimate)", "ok",
+                    f"{n_arms} arms under a case its own hooks already hold ({without:.0f} N per top hook with the tallest drawer open). "
+                    f"Sharing as one body: {top:.0f} N per top hook and {shared:.0f} N per arm hook")
+            else:
+                add("Support arms (estimate)", "warn" if short else "ok",
+                    f"{n_arms} arms, tallest drawer open: between {shared:.0f} N on each arm's hook (sharing with the case's {top:.0f} N per top hook) and {alone:.0f} N "
+                    f"(the arms taking all the tipping); {without:.0f} N per top hook without them"
+                    + (f". Over {limit} N either way: add arms or load it lightly. No hook has been pull-tested yet" if short else ""))
     for l in lines:
         if l.startswith("drawer of the unit above"):
             hits = re.findall(r"(\w+(?: [\d.]+)?): ([\d.]+), [\d.]+", l.split("):", 1)[1])

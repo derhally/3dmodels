@@ -71,6 +71,22 @@ The case prints on its back, so its depth is the print height: 7 squares
 (312.6) is the most the H2C's 325 takes. Built and CAD-checked at every count
 and at 200, 240 and 300 mm; only 5 squares is sliced.
 
+## Support arms
+
+Zeid, 2026-12-14: "having the bracket as an option is good for the case to rest
+on regardless". `support_arms.count` adds that many of [`../bracket`](../bracket/)'s
+arms under the case: in the assembly, in the 3MF (separate objects, two or
+three to a plate, with a Slot hook 2U each) and in the wall load sum. Each arm
+goes in a slot column in the two rows below the case, both end columns first,
+and reaches to 2 mm behind the case's front, so it also lies under the front
+edge an open drawer bears on. The report gives the pull on the hooks two ways,
+because how the arms and the case's own hooks share the tipping depends on play
+that is not measured: the arms taking all of it, and both sharing as one body.
+Under a 1-row sleeve the arms likely take most (the sleeve's own hooks hold it
+only 12 mm above its bottom edge): with the build's 1.5 kg per row and the
+drawer open, 67 N per arm hook with two arms, 33 N with four, against 69 N per
+top hook with none. Nothing is pull-tested.
+
 ## Other widths
 
 `unit.cells` takes 4 to 12 cells (304.5 mm, the widest that fits the H2C bed).

@@ -633,9 +633,41 @@ top_hooks = len(hook_cols)
 log(f"wall load (estimate, {per_row:g} kg of contents per row of drawer height): pull on each of the {top_hooks} top hooks "
     f"{moment / arm / top_hooks:.0f} N with every drawer closed, {(moment + extra) / arm / top_hooks:.0f} N with drawer {worst_n} open at its stop")
 
+# Support arms under the case (../bracket): one per slot column, each on a Slot hook 2U in the
+# two rows below, their flat tops just under the case's floor, reaching to behind its front.
+SA = P["support_arms"]
+N_ARMS = int(SA.get("count") or 0)
+arms, arm_hooks, arm_p = [], [], None
+if N_ARMS:
+    BR = yaml.safe_load((ROOT / "bracket" / "params.yaml").read_text(encoding="utf-8"))
+    exec((ROOT / "bracket" / "arm_geometry.py").read_text(encoding="utf-8"))
+    BA = {**BR["arm"], "reach": round(D - SA["setback"], 3), "count": N_ARMS, **({"rows": SA["rows"]} if SA.get("rows") else {})}
+    arm1, AF = kept(("support arm", tuple(sorted(BA.items())), tuple(sorted(BR["pocket"].items()))),
+                    lambda: arm_solid(panel, BA, BR["pocket"]))
+    drop = AF["rows"] * pitch                         # the arm's bottom edge below the case's
+    arm_cols = arm_columns(pocket_columns(U["cells"], pitch, edge), N_ARMS)
+    arms = [Pos(xc, 0, -drop) * arm1 for xc in arm_cols]
+    for a_ in arms:
+        a_.label = "support arm"
+    arm_hooks = placed_hooks(panel, ROOT, "slot_hook_2u", arm_cols, [AF["seat"] - drop], cx)
+    arm_p = arm_print(arm1, AF)
+    lever_a = arm_lever(panel, BA, LD["top_arm"])
+    ab = arm1.bounding_box()
+    log(f"support arm: {ab.size.X:.2f} x {ab.size.Y:.2f} x {ab.size.Z:.2f} mm, volume {arm1.volume:.0f} mm3, solids {len(arm1.solids())}, valid {arm1.is_valid}; "
+        f"hooks vs arm {overlap(arm1, Pos(0, 0, drop) * placed_hooks(panel, ROOT, 'slot_hook_2u', [0.0], [AF['seat'] - drop], cx)[0]):.3f} mm3")
+    m_open = moment + extra
+    sum_h2 = top_hooks * (drop + arm) ** 2 + N_ARMS * lever_a ** 2
+    log(f"support arms: {N_ARMS} under the case in the slot columns x {[round(x, 2) for x in arm_cols]}, {AF['rows']} rows tall, reach {BA['reach']:g} "
+        f"({SA['setback']:g} behind the case's front), tops {BA['rest_gap']:g} under the case's floor (measured {-max(a_.bounding_box().max.Z for a_ in arms):.2f}); "
+        f"arms vs case {sum(overlap(cb, a_) for a_ in arms):.3f} mm3")
+    log(f"wall load with the arms (estimate, drawer {worst_n} open at its stop): {m_open / lever_a / N_ARMS:.0f} N on each arm's hook if the arms take all the tipping "
+        f"(likely under a 1-row case, whose own hooks hold only {arm:.0f} mm above its bottom edge), or {m_open * (drop + arm) / sum_h2:.0f} N on each top hook and "
+        f"{m_open * lever_a / sum_h2:.0f} N on each arm's hook if they share as one body turning on the arms' bottom edge; without arms "
+        f"{m_open / arm / top_hooks:.0f} N on each top hook")
+
 for sub in ("step", "print", "test-prints"):
     (HERE / sub).mkdir(parents=True, exist_ok=True)
-closed = [c, *hks]
+closed = [c, *hks, *arms, *arm_hooks]
 for n, rows, d, sc, pins in placed:
     closed += [d, sc, *pins]
 # One assembly file: everything in place on its hooks, the bottom drawer out at its stop.
@@ -659,6 +691,8 @@ for (rows, bh), (d, sc, pins) in DRAWERS.items():
     drawer_prints[(rows, bh)] = to_bed(Rot(0, 0, 180) * d)
     parts.append((drawer_prints[(rows, bh)], f"{NAME}_{rows}row_drawer_print", HERE / "print"))
 parts += [(scp, f"{NAME}_{PULL}_print", HERE / "print"), (pnp, f"{NAME}_{PULL}_pin_print", HERE / "print")]
+if N_ARMS:
+    parts.append((arm_p, f"{NAME}_support_arm_print", HERE / "print"))
 # The stop test: the front of the lowest bay and the rear of its drawer.
 zb, bh, rows = BAYS[0]
 z_top = H if N == 1 else zb + bh + SHELF
@@ -712,8 +746,13 @@ for k in range(0, N, PER_PLATE):
                  (f"pin {n}a", Pos(xa + sw + gap + pw / 2, y, 0) * centred(pnp)),
                  (f"pin {n}b", Pos(xa + sw + 2 * gap + 1.5 * pw, y, 0) * centred(pnp))]
     plates.append((f"{PULL}s and pins" + (f" {k // PER_PLATE + 1}" if N > PER_PLATE else ""), objs))
+if N_ARMS:                                           # the support arms, separate objects, two or three to a plate
+    plates += arm_plates("support", arm_p, N_ARMS, gap, bed_w, {k: str(v) for k, v in BR.get("print", {}).get("arm", {}).items()})
 if P.get("hook_parts"):                              # the hooks as parts, when params.yaml asks
     plates += [hook_plate(panel, ROOT, k, len(hook_cols) * len(tops)) for k, tops in hook_sets()]
+    if N_ARMS:                                       # and a Slot hook 2U for each arm
+        an, aobjs = hook_plate(panel, ROOT, "slot_hook_2u", N_ARMS)
+        plates.append((an + " for the arms", aobjs))
 for pname, pobjs in plates:                          # Bambu Studio silently drops objects that are off the plate
     bbs = [o[1].bounding_box() for o in pobjs]
     span = (max(b.max.X for b in bbs) - min(b.min.X for b in bbs), max(b.max.Y for b in bbs) - min(b.min.Y for b in bbs))

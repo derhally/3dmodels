@@ -40,6 +40,8 @@ one in a slot column on a Slot hook 2U. The page asks the reach in mm, 2 or 3
 rows of height and how many arms go in the 3MF. Its checks: the arm is valid,
 prints without supports top down, fits its hook, and a rough sum of what one
 arm holds before its hook reaches the 50 N caution line.
+The Gridfinity drawer's "Support arms" field adds the same arms, as deep as
+the case, to its 3MF (`support_arms.count`).
 
 Back channels: every builder takes a `channels` count (`bin`, `tray` or `unit`
 in params.yaml; null = one pocket at every seam, as on main). `pocket_columns` in

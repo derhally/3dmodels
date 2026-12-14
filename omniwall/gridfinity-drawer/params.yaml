@@ -79,6 +79,11 @@ stop:                      # floor stop: bumps on the bay floor, grooves with a 
   lift_check: [1.8, 2.0, 2.2, 2.5]   # the lift angles (deg) build.py tries when it takes each drawer out past the bumps
   tooth_length: 3.0        # assumed: full-depth length of each tooth behind its V notch; a 45 deg ramp behind it lets the drawer ride over the bumps going in
 
+support_arms:              # ../bracket's arms under the case (Zeid, 2026-12-14: "having the bracket as an option is good for the case to rest on regardless"): in the assembly, the 3MF and the wall load sum
+  count: 0                 # given (a setting): how many, one per slot column, both end columns first. 0 = none
+  setback: 2.0             # assumed: the arms' tips end this far behind the case's front, so they reach under the front edge an open drawer bears on and do not show
+  rows: null               # the arms' height in rows: null = ../bracket/params.yaml's (2); 3 lowers the pull on each arm's hook to 0.6
+
 load:                      # build.py's rough wall load sum (report.txt); nothing here changes the model
   contents_per_unit: 0.075 # assumed: kg of contents on each Gridfinity unit of floor per panel row of drawer height (small metal parts half filling the bins): 1.5 kg per row in the 4 x 5 drawer
   density: 1.27            # PETG, g/cm3

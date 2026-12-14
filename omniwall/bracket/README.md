@@ -19,7 +19,9 @@ apart, so they can hang in neighbouring columns.
 | 2 rows, 120 reach | [`2x120/`](2x120/), `bracket_2x120_*` | 24 × 120 × 50.7 | 1 Slot hook 2U per arm |
 
 The configurator (`../../configurator/`, type "Support bracket") builds other
-reaches (40 to 300 mm), 3-row arms and any count of arms in the 3MF.
+reaches (40 to 300 mm), 3-row arms and any count of arms in the 3MF. The Gridfinity
+drawer builder adds arms of its own depth to its 3MF (`support_arms` in
+`../gridfinity-drawer/params.yaml`, "Support arms" in the configurator).
 
 ## Shape
 

@@ -470,6 +470,16 @@ types:
           - {id: whole, label: Honeycomb over the whole side, set: {sides: {pattern: whole}}, in_name: _honeycomb}
           - {id: solid, label: Solid, set: {sides: {pattern: none}}, in_name: _solid}
         note: Both are honeycombs cut through the case's side walls. Per drawer puts a field of 7 mm hexagons beside each drawer and leaves the wall solid where a shelf joins it. Over the whole side runs 10 mm hexagons across the side, which cuts into about half of each shelf joint. The drawers stay closed either way. A build with hexagons takes two to three times as long.
+      - id: arms
+        label: Support arms
+        kind: int
+        min: 0
+        max: "= cells - 1"     # one per slot column
+        default: 0
+        unit: arms
+        in_name: "_{arms}arms"
+        set: {support_arms: {count: "= arms"}}
+        note: "Bracket arms under the case, added to the 3MF (Zeid, 2026-12-14). Each hangs on its own Slot hook 2U in the two rows below the case and reaches to just behind its front, so the case rests on them when a loaded drawer is open. They need two free rows under the case. Worth having under a 1-row sleeve, where four or more keep the pull on each hook low; a cabinet holds without them. The same arms are the Support bracket type."
       - id: hook_parts
         label: Hooks
         kind: choice
