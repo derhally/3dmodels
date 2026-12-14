@@ -1,0 +1,4 @@
+# Two support arms, 2 rows tall, reaching 120 mm: as deep as the 8-cell shelf
+# (../../tray/ramp-8x2x120). Everything not set here comes from ../params.yaml.
+unit:
+  file_prefix: bracket_2x120

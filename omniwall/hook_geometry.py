@@ -8,6 +8,64 @@ import copy
 import math
 
 
+# ---------------------------------------------------------------- results kept between builds
+# The configurator builds one part after another in the same Python (in the browser too),
+# and most of a build's time goes into checks: shapes intersected with each other in many
+# positions. Such a result depends only on the shapes and the positions, so it is kept
+# under the shapes' signatures. A build whose hooks, case or drawer came out the same as
+# in an earlier build (another handle, say) looks the result up instead of working it out
+# again. A plain `python build.py` starts with nothing kept and works everything out.
+def shape_sig(s, about=None):
+    """A shape's signature where it stands: its volume, area, counts and every vertex,
+    hashed. Two shapes with the same signature are the same shape in the same place.
+    about: a point to take the vertices from, for a signature that doesn't change when
+    the shape is moved along with that point (its bounding box's centre, say)."""
+    import hashlib
+    ox, oy, oz = (about.X, about.Y, about.Z) if about is not None else (0.0, 0.0, 0.0)
+    pts = sorted((round(v.X - ox, 6), round(v.Y - oy, 6), round(v.Z - oz, 6)) for v in s.vertices())
+    what = (round(s.volume, 6), round(s.area, 6), len(s.faces()), len(s.edges()), pts)
+    return hashlib.sha1(repr(what).encode()).hexdigest()
+
+
+def kept(key, make, big=False):
+    """make()'s result, worked out once for each key in this Python. The key must name
+    everything the result depends on: shape signatures and the numbers used with them.
+    big: a shape, a mesh or a file's bytes rather than a number; only the 60 used last
+    stay (about three builds' worth), the numbers up to 4000."""
+    import sys
+    import types
+    stores = sys.modules.setdefault("omniwall_kept", types.ModuleType("omniwall_kept")).__dict__
+    store = stores.setdefault("big" if big else "small", {})
+    if key in store:
+        store[key] = store.pop(key)                   # used last: to the end of the line
+    else:
+        while len(store) >= (60 if big else 4000):    # a long session: drop the one unused longest rather than grow without end
+            del store[next(iter(store))]
+        store[key] = make()
+    return store[key]
+
+
+def pocket_columns(cells, pitch, edge, count=None):
+    """x of the hook pocket columns across an object `cells` wide: one at every
+    seam between cells (cells - 1), or `count` of them (Zeid, 2026-10-30): both
+    end seams always, then pairs working inward from the edges, and for an odd
+    count the centre seam. An odd count on an odd width (no centre seam) would be
+    lopsided, so it is refused."""
+    seams = list(range(1, cells))
+    n = len(seams) if count is None else int(count)
+    if n >= len(seams):
+        keep = seams
+    else:
+        assert n >= 2, f"at least 2 pocket columns (asked for {n})"
+        assert n % 2 == 0 or len(seams) % 2, (f"{n} pocket columns can't be centred on {cells} cells "
+                                              "(Zeid, 2026-10-30: no lopsided layouts)")
+        k = n // 2
+        keep = seams[:k] + seams[len(seams) - k:]
+        if n % 2:
+            keep.append(cells // 2)
+    return [s * pitch - edge for s in sorted(keep)]
+
+
 def dovetail_xy(cx, y_front, y_back, head_half, neck_half, flat, flank_deg, z0, z1, front_chamfer=0.0):
     """Dovetail prism: flat-sided head at the front (y_front), flanks back to the
     neck, neck running back to y_back. Plan profile extruded from z0 to z1.
@@ -110,8 +168,156 @@ def pocket_void(dm, H, y_panel, z_lo):
         void = void - v_groove_prism(x_face, inward, zc, yb, y_ridge_end,
                                      r["height"], r["flank_angle"], r["tip_radius"])
     bw = dv["block_width"] / 2 + sc
-    channel = Pos(dv["block_width"] / 2, (y0 - 1 + yb) / 2, (z_lo + top) / 2) * Box(2 * bw, yb - y0 + 1, top - z_lo)
+    # The spine channel runs on up `tooth_notch` over the seat for Slot hook 1U's tooth.
+    top_n = top + pk.get("tooth_notch", 0.0)
+    channel = Pos(dv["block_width"] / 2, (y0 - 1 + yb) / 2, (z_lo + top_n) / 2) * Box(2 * bw, yb - y0 + 1, top_n - z_lo)
     return void + channel
+
+
+def notch_gable(dm, H, y_panel):
+    """45 deg gable over the tooth notch's flat top (pocket_void with its seat at H),
+    for pockets printed upright: the spine channel's width, from behind the back face to the lips."""
+    dv, pk = dm["dovetail"], dm["pocket"]
+    cx, bw = dv["block_width"] / 2, dv["block_width"] / 2 + pk["side_clearance"]
+    yb = y_panel + dv["block_depth"] + pk["spine_clearance"]
+    zn, e = H + pk["top_clearance"] + pk.get("tooth_notch", 0.0), 0.02
+    g = Plane.XZ * Polygon((cx - bw - e, zn - e), (cx + bw + e, zn - e), (cx, zn + bw + e), align=None)
+    return Pos(0, y_panel - 1, 0) * extrude(g, -(yb - y_panel + 1))   # Plane.XZ extrudes toward -y; from y_panel - 1 to yb
+
+
+def seat_rows(dm, rows, picked=None):
+    """Hook rows with a seat, counted from the bottom (0) up: `picked` lists rows
+    counted from the top (1 = top row), or None for the default: the top row only
+    (one channel) on parts under segmented.min_rows, the top and the bottom row on
+    taller ones (Zeid, 2026-10-31)."""
+    sg = dm["segmented"]
+    if picked is None:
+        picked = [1] if rows < sg["min_rows"] else [1, rows]
+    rs = sorted({rows - int(k) for k in picked}, reverse=True)
+    assert rs and all(0 <= r < rows for r in rs), f"hook rows {picked} outside 1..{rows}"
+    assert all(a - b >= sg["rows_apart"] for a, b in zip(rs, rs[1:])), \
+        f"hook rows {picked}: seats must be {sg['rows_apart']}+ rows apart"
+    return rs
+
+
+def seat_rows_2u(dm, rows):
+    """Hook rows with a seat, from the bottom (0) up, on a part 3+ rows tall hung on
+    Slot hook 2Us (Zeid, 2026-12-13): the top row, and from segmented.rows_apart_2u + 2
+    rows tall the last row but one, so a second 2U fills the bottom two rows. A 2U's
+    head runs one row on below its seat and goes in through the window under the
+    lips like a 1U's, so the next seat down is rows_apart_2u rows lower at least.
+    One row shorter (4 rows) that leaves the bottom row, where only a 1U fits
+    (row 0: Zeid, 2026-12-13, "or at least put a 1u at the bottom"); shorter still,
+    the part hangs on the top hooks alone."""
+    ap = dm["segmented"]["rows_apart_2u"]
+    return [rows - 1, 1] if rows - 2 >= ap else [rows - 1, 0] if rows - 1 >= ap else [rows - 1]
+
+
+def segmented_pocket_void(dm, seats, back=False, z_bottom=0.0, long_head=0.0):
+    """Cut-out for one hook column with a seat at each z in `seats` (hook tops, as
+    pocket_void's H, panel front at y = 0): under each seat the dovetail lips
+    (segmented.lip, a 45 deg lead-in ramp at their bottom), the snap ridges under
+    the seat and the tooth notch over it, and a full-width window under the lips
+    (segmented.window, plus long_head: one pitch for a Slot hook 2U, whose head runs
+    that much further down) the head goes in by; under the lowest seat the pocket is
+    open down past z_bottom instead. Printed upright (back False) each seat and
+    notch gets a 45 deg gable; printed on its back (the drawer housing) the spine
+    channel and the floor get 45 deg gables along their length. Print-tested as
+    pocket-test/segmented's plate()."""
+    dv, pk, sg = dm["dovetail"], dm["pocket"], dm["segmented"]
+    lip, window = sg["lip"], sg["window"] + long_head
+    cx = dv["block_width"] / 2
+    w_hook = max(dv["head_width"], dv["block_width"]) / 2           # hook front's half width
+    wp = w_hook + pk["side_clearance"]                              # pocket's (and spine channel's) half width
+    wn = dv["neck_width"] / 2 + pk["side_clearance"]                # half width between the lips
+    yb = dv["block_depth"] + pk["spine_clearance"]                  # back of the lips
+    yf = dv["block_depth"] + dv["depth"] + pk["depth_clearance"]    # pocket floor
+    notch = pk.get("tooth_notch", 0.0)
+    e = 0.02    # ramps and gables start a hair outside the walls on their 45 deg lines, so no flat strip is left
+
+    def channel(z0, z1):
+        v = Pos(cx, (yb - 1) / 2, (z0 + z1) / 2) * Box(2 * wp, yb + 1, z1 - z0)
+        if back:
+            v = v + Pos(0, 0, z0) * extrude(Polygon((cx - wp - e, yb), (cx + wp + e, yb), (cx, yb + wp + e), align=None), z1 - z0)
+        return v
+
+    void = None
+    seats = sorted(seats, reverse=True)
+    for S in seats:
+        last = S == seats[-1]
+        zr = S - lip                                                # bottom of the lips
+        zw = z_bottom - 1 if last else zr - window                  # bottom of the window (or past the part's bottom)
+        ze = S - (wp - w_hook)                                      # gable eaves (upright)
+        lips = pocket_void(dm, S, 0.0, zr)
+        if not back:
+            lips = lips & Pos(cx, yf / 2, (zr - 1 + ze) / 2) * Box(20, yf + 10, ze - zr + 1)
+        ramp = Plane.XZ * Polygon((cx - wp - e, zr - e), (cx + wp + e, zr - e), (cx + wn, zr + wp - wn),
+                                  (cx - wn, zr + wp - wn), align=None)
+        ramp = Pos(0, yf, 0) * extrude(ramp, yf + 1)                 # Plane.XZ extrudes toward -y
+        win = Pos(cx, (yf - 1) / 2, (zw + zr) / 2) * Box(2 * wp, yf + 1, zr - zw)
+        top = S + notch if notch else (S if back else ze)
+        seg = lips + ramp + win + channel(zw, top)
+        if back:
+            floor = Polygon((cx - wp - e, yf), (cx + wp + e, yf), (cx, yf + wp + e), align=None)
+            seg = seg + Pos(0, 0, zw) * extrude(floor, S - zw)
+        else:
+            roof = extrude(Plane.XZ * Polygon((cx - wp - e, ze - e), (cx + wp + e, ze - e), (cx, ze + wp), align=None), -(yf + 1))
+            seg = seg + Pos(0, -1, 0) * roof
+            if notch:
+                seg = seg + notch_gable(dm, S, 0.0)
+        void = seg if void is None else void + seg
+    return void
+
+
+def hook_overlaps(body, hooks, lift=0.0, out=(0.0,), stop_at=None):
+    """Worst overlap (mm3) of body, raised `lift` and `out` from the panel (each
+    value tried), with any of the hooks. `body` may be a list with one shape for
+    each hook (the part of the body that hook can reach, see segmented_fit).
+    stop_at: stop at the first `out` whose overlap reaches it (for a caller that
+    only asks whether any does). A pair whose bounding boxes are apart shares
+    nothing and is not intersected."""
+    bodies = body if isinstance(body, list) else [body] * len(hooks)
+    pairs = [(b, b.bounding_box(), h, h.bounding_box()) for b, h in zip(bodies, hooks) if b is not None and b.solids()]
+    worst = 0.0
+    for dy in out:
+        for b0, bb, h, hb in pairs:
+            if bb.min.Y + dy > hb.max.Y or bb.max.Y + dy < hb.min.Y or bb.min.Z + lift > hb.max.Z or bb.max.Z + lift < hb.min.Z \
+                    or bb.min.X > hb.max.X or bb.max.X < hb.min.X:
+                continue
+            r = (Pos(0, dy, lift) * b0) & h
+            worst = max(worst, sum(s.volume for s in r.solids()) if r is not None else 0.0)
+        if stop_at is not None and worst >= stop_at:
+            break
+    return worst
+
+
+def segmented_fit(dm, body, hooks):
+    """(worst overlap pushing the part straight on held segmented.push high, worst
+    overlap pushing it down to its seats, held heights it goes on straight at) for
+    a part (or a slice of its back) on its seated hooks. Kept between builds under
+    the body's and the hooks' signatures (see kept)."""
+    push = dm["segmented"]["push"]
+    sweep = [12, 9, 7, 6, 5, 4, 3, 2.5, 2, 1.5, 1, 0.5, 0.25, 0]
+    heights = [l / 2 for l in range(round(2 * (push - 4)), round(2 * (push + 6)) + 1)]
+
+    def work():
+        # A hook only meets the part of the body that comes within its bounding box at some
+        # height and distance tried: cut that out of the body once per hook and intersect the
+        # hook with it (the same overlaps, from smaller shapes).
+        up, far, m = max(heights + [push]), max(sweep), 0.5
+        near = []
+        for h in hooks:
+            hb = h.bounding_box()
+            reach = Pos(hb.min.X - m, hb.min.Y - far - m, hb.min.Z - up - m) \
+                * Box(hb.size.X + 2 * m, hb.size.Y + far + 2 * m, hb.size.Z + up + 2 * m, align=Align.MIN)
+            near.append(body & reach)
+        on = hook_overlaps(near, hooks, push, sweep)
+        down = max(hook_overlaps(near, hooks, push * i / 20) for i in range(21))
+        # nearest the panel first: a height that doesn't go on straight shows it there
+        ok = [l for l in heights if hook_overlaps(near, hooks, l, sweep[::-1], stop_at=1e-4) < 1e-4]
+        return on, down, ok
+
+    return kept(("segmented_fit", shape_sig(body), tuple(shape_sig(h) for h in hooks), push), work)
 
 
 def keep_below_y(shape, y, h):
@@ -196,7 +402,17 @@ def slot_hook_1u(panel, root):
     # The dovetail front reaches down to the same bottom, keeping its top (and
     # so the snap) where it was.
     front, _ = hook_front(dm, H + d, hook["panel_front_y"], spine_start=y_c, pitch=panel["pitch"])
-    return body + Pos(0, 0, -d) * front
+    return body + Pos(0, 0, -d) * front + slot_tooth(hook)
+
+
+def slot_tooth(hook):
+    """Slot hook 1U's front tooth: over the slot's top edge in front of the steel,
+    `gap` off it, so a part's back can't tip the hook's top into the slot while
+    the part is fitted (Zeid, 2026-10-31). Profile in y-z across the hook's thickness."""
+    T, H, YP = hook["printed"]["tooth"], hook["height"], hook["panel_front_y"]
+    y0, y1, zt, c = YP + T["gap"], YP + T["depth"], H + T["height"], T["chamfer"]
+    prof = Polygon((y0, H - T["below"]), (y1, H - T["below"]), (y1, zt), (y0 + c, zt), (y0, zt - c), align=None)
+    return extrude(Plane.YZ * prof, hook["thickness"])
 
 
 def slot_hook_2u(panel, root, lower_foot=None):
@@ -270,3 +486,87 @@ def slot_hook_2u(panel, root, lower_foot=None):
         out = out & mirror(out, Plane.YZ.offset(t / 2))
         out = out.solids()[0] if len(out.solids()) == 1 else out
     return out
+
+
+# ---------------------------------------------------------------- hooks in a part's 3MF
+HOOK_NAMES = {"slot_hook_1u": "Slot hook 1U", "bridge_hook_1u": "Bridge hook 1U", "slot_hook_2u": "Slot hook 2U"}
+
+
+def segmented_lines(dm, back, hook_sets):
+    """Report lines for a segmented part (or a slice of its back round one
+    column): for each (hook name, hooks on its seats), how it goes on: pushed
+    straight on held segmented.push high, then pushed down onto the seats."""
+    push = dm["segmented"]["push"]
+    out = []
+    for name, hks in hook_sets:
+        on, down, ok = segmented_fit(dm, back, hks)
+        out.append(f"segmented fitting, {name}s: held {push} high, pushed straight on: worst overlap {on:.4f} mm3; pushed down "
+                   f"{push}: worst {down:.3f} mm3 per hook (the snap ridges riding over the heads); goes on straight held "
+                   + (f"{min(ok):.1f} to {max(ok):.1f} high" if ok else "never"))
+    return out
+
+
+def hook_count(kind, cols, seat_r):
+    """How many `kind` hooks a part takes: in every pocket column, one per seat on a
+    segmented part (seat_r: seated rows from the bottom, see seat_rows), else one
+    in every row up to the seat; a Slot hook 2U takes two of those rows."""
+    n = len(seat_r) if len(seat_r) > 1 else seat_r[0] + 1
+    if kind == "slot_hook_2u":
+        assert len(seat_r) == 1 and n % 2 == 0, \
+            "a Slot hook 2U needs one channel with an even number of hook rows (it doesn't fit top-and-bottom seats)"
+        n //= 2
+    return len(cols) * n
+
+
+def hook_plate(panel, root, kind, count, gap=10.0, width=300.0):
+    """(plate name, objects) for write_bambu_project: `count` hooks of `kind`
+    lying on their flat side as hook/build_hooks.py prints them, as separate
+    objects in rows `gap` apart (under the nozzle's height, so close is fine
+    printing by object), each with the hooks' own print settings from
+    hook/params.yaml (0.12 layers, 5 walls; the print preset itself stays the part's)."""
+    import yaml
+    from pathlib import Path
+    pr = yaml.safe_load((Path(root) / "hook" / "params.yaml").read_text(encoding="utf-8"))["print"]
+    own = {k: str(v) for k, v in {**pr["project"], **(pr.get(kind) or {})}.items() if k != "print_settings_id"}
+    make = {"slot_hook_1u": slot_hook_1u, "bridge_hook_1u": bridge_hook, "slot_hook_2u": slot_hook_2u}[kind]
+    flat = Rot(Y=-90) * make(panel, root)
+    bb = flat.bounding_box()
+    flat = Pos(-bb.center().X, -bb.center().Y, -bb.min.Z) * flat
+    w, d = flat.bounding_box().size.X, flat.bounding_box().size.Y
+    per = max(1, int((width + gap) // (w + gap)))
+    rows = -(-count // per)
+    objs = []
+    for i in range(count):
+        r, c = divmod(i, per)
+        n_r = min(per, count - r * per)
+        x = (c - (n_r - 1) / 2) * (w + gap)
+        y = ((rows - 1) / 2 - r) * (d + gap)
+        objs.append((f"{HOOK_NAMES[kind]} {i + 1}", Pos(x, y, 0) * flat, own))
+    return (f"{count} {HOOK_NAMES[kind]}s", objs)
+
+
+def placed_hooks(panel, root, kind, cols, tops, cx):
+    """`kind` hooks (slot_hook_1u, bridge_hook_1u or slot_hook_2u) in each pocket
+    column x of `cols`, their tops at each z of `tops`, in a part's frame (panel
+    front at y = 0; cx: the hook's own centre across)."""
+    if kind == "bridge_hook_1u":
+        hk, hy = bridge_hook(panel, root), panel["bridge_hook"]
+    else:   # Slot hook 2U has Slot hook 1U's top and panel face
+        hk, hy = (slot_hook_2u if kind == "slot_hook_2u" else slot_hook_1u)(panel, root), panel["slot_hook_1u"]
+    out = []
+    for xc in cols:
+        for t in tops:
+            h = Pos(xc - cx, -hy["panel_front_y"], t - hy["height"]) * hk
+            h.label = f"{HOOK_NAMES[kind]} x{xc:.1f} top z{t:.1f}"
+            out.append(h)
+    return out
+
+
+def hook_tops(kind, seats, row_tops):
+    """Where the hooks' tops go: on a segmented part (2+ seats) the seats; else
+    every row up to the seat (row_tops), a Slot hook 2U in every other one from the top."""
+    if len(seats) > 1:
+        assert kind != "slot_hook_2u", "a Slot hook 2U doesn't fit top-and-bottom seats"
+        return list(seats)
+    tops = sorted(row_tops, reverse=True)
+    return tops[::2] if kind == "slot_hook_2u" else tops

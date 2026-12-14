@@ -19,6 +19,8 @@ unit:
 bin:
   cells: 3                   # set by each folder
   rows: 2                    # set by each folder: housing rows tall (a hook in every row of every column)
+  channels: null             # pocket columns across the back: null = one at every seam (cells - 1); a number keeps both ends and works inward from the edges (Zeid, 2026-10-30; configurator)
+  hook_rows: null            # rows that take hooks, counted from the top (1 = top row): null = top and bottom on parts 3+ rows tall (segmented pockets, Zeid 2026-10-31), else one channel down every row; the configurator can pick others (at least 2 rows apart)
   gap: 0.3                   # as the drawers and trays: width = cells x pitch - gap, so bins tile with them
   depth: 65                  # given (Zeid, 2026-10-27: bins to 65 like the drawers; was 60): front lines up with the 65 deep drawer housings and the trays
   wall: 2.4                  # assumed: side and front walls (6 perimeters at 0.4)
@@ -55,6 +57,8 @@ label:                       # the arc drawers' U holder for the bin label (../.
   below_rim: 3.0             # assumed: side rails' tops this far below the front rim
 
 grid:                        # the drop-in grid: rests on a ledge round the inside, snaps in with a spring tab each side
+  seats: true                # the ledge and tab grooves in the bin (false: a plain bin that takes no grid)
+  include: true              # the grid as a part, in the 3MF (false: the bin alone, still with its ledge)
   thickness: 8.0             # assumed: rib depth, guides the tools upright
   below_rim: 1.0             # assumed: grid top under the lowest rim
   clearance: 0.4             # assumed (the trays' dish uses 0.4): grid to bin, back and front
@@ -66,8 +70,9 @@ grid:                        # the drop-in grid: rests on a ledge round the insi
   square_cell: 13.0          # assumed: square pattern, target cell (stretched to fill the frame); markers are ~12
   hex_flats: 13.0            # assumed: hex pattern, across the flats
   mixed:                     # assumed: back row big holes, middle rows small, a slot at the front
-    big: [13.0, 4]           # diameter, count: markers, fat handles
-    small: [9.0, 6, 2]       # diameter, count per row, rows: pencils, picks, hex keys
+    big: [13.0, null]        # diameter, count: markers, fat handles (null: as many as fit across)
+    small: [8.6, null, null] # diameter, count per row, rows: pencils, picks, hex keys (null: as many as fit; 8.6 as the caddy, takes a hex pencil)
+    slot_min: 8.0            # assumed: with the rows left null, the front slot keeps at least this depth
   min_hole_area: 40          # cells cut down by the frame smaller than this are left solid
 
 snap:                        # Zeid picked spring tabs (option B, 2026-10-19)
@@ -97,3 +102,6 @@ print:                       # Bambu Studio settings written into every 3MF, so 
 coupon:                      # test prints (test-prints/, git-ignored)
   half_width: 8.0            # as the trays: pocket coupon, the back wall round one pocket, upright
   ring_below_ledge: 3.0      # snap test: the bin's top band, from this far under the ledge, with the full grid
+
+# hooks as parts in the 3MF (the configurator): null, or slot_hook_1u, bridge_hook_1u, slot_hook_2u: that many hooks as separate objects on a plate of their own, with ../hook/params.yaml's print settings
+hook_parts: null

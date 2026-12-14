@@ -33,6 +33,13 @@ colors:
   grid: "#e8a33d"
   holder: "#e6e8ec"
   stripper: "#2b5fb3"
+  case: "#e6e8ec"            # the Gridfinity drawer's case, its drawers by height, its pulls and its hooks
+  1-row drawer: "#3b74d4"
+  2-row drawer: "#3b74d4"
+  3-row drawer: "#3b74d4"
+  scoop: "#2b5fb3"
+  Slot hook: "#3b74d4"
+  arm: "#e6e8ec"             # the support bracket's arm
 
 categories:
   - id: hooks
@@ -48,13 +55,21 @@ categories:
     blurb: >-
       Arc drawers: a housing that hangs on the hooks and a drawer that slides
       out on two rear pins and tilts down 31° at the end of its travel. Units
-      tile edge to edge with 0.3 mm between them.
+      tile edge to edge with 0.3 mm between them. Gridfinity drawers: cases 7
+      cells wide and 229 mm deep whose drawers slide straight out and carry a
+      4 × 5 Gridfinity baseplate in the floor.
   - id: trays
     name: Trays
     blurb: >-
       Low trays for small parts, one row tall and 65 mm deep, like the drawers. They hang on the
       same hooks by dovetail pockets in
       their back wall and print upright without supports.
+  - id: supports
+    name: Supports
+    blurb: >-
+      Arms that hang under another part and hold its bottom up. Every Omniwall
+      part's bottom sits at the same height against the panel's rows, so one arm
+      fits under any of them.
   - id: tool-bins
     name: Tool bins
     blurb: >-
@@ -334,6 +349,132 @@ parts:
       - omniwall/arc-drawer/3x2x90/print/arc_drawer_3x2x90_handle_pin_print.stl
       - omniwall/arc-drawer/3x2x90/step/arc_drawer_3x2x90_assembly_closed.step
 
+  - id: gridfinity-drawer-1
+    kind: assembly
+    category: drawers
+    name: Gridfinity drawer 1 row
+    folder: omniwall/gridfinity-drawer/1
+    front: [0, 1, 0]
+    status: design
+    summary: One 1-row drawer in a sleeve. 229 mm deep, 4 × 5 Gridfinity units in each drawer floor.
+    how: >-
+      The drawers slide straight out to a floor stop after 174.5 mm and lift out
+      past it. The lowest case. It has the least leverage on its hooks, so hang it under other parts or load it lightly.
+    specs:
+      Case: 177.5 × 228.6 × 25.1 mm (W × D × H)
+      Drawer: "20.6 mm tall, 2U bins with a lip"
+      Drawer inside: 168 × 210 mm, a Gridfinity baseplate in the floor
+      Hooks: 6 Slot hook 1Us, one row (too short for a Slot hook 2U)
+      Grid: 7 cells wide
+    print: Case on its back, drawers upright, scoops on their backs. No supports. 3 walls on case and drawers (set in the 3MF). Not printed yet.
+    downloads:
+      - omniwall/gridfinity-drawer/1/print/gridfinity_drawer_1_all_parts.3mf
+      - omniwall/gridfinity-drawer/1/print/gridfinity_drawer_1_case_print.stl
+      - omniwall/gridfinity-drawer/1/print/gridfinity_drawer_1_1row_drawer_print.stl
+      - omniwall/gridfinity-drawer/1/print/gridfinity_drawer_1_scoop_print.stl
+      - omniwall/gridfinity-drawer/1/print/gridfinity_drawer_1_scoop_pin_print.stl
+
+  - id: gridfinity-drawer-2
+    kind: assembly
+    category: drawers
+    name: Gridfinity drawer 2 rows
+    folder: omniwall/gridfinity-drawer/2
+    front: [0, 1, 0]
+    status: design
+    summary: One 2-row drawer in a sleeve. 229 mm deep, 4 × 5 Gridfinity units in each drawer floor.
+    how: >-
+      The drawers slide straight out to a floor stop after 174.5 mm and lift out
+      past it. One channel per hook column with a Slot hook 2U in it.
+    specs:
+      Case: 177.5 × 228.6 × 50.5 mm (W × D × H)
+      Drawer: "46.0 mm tall, 5U bins with a lip, 6U without"
+      Drawer inside: 168 × 210 mm, a Gridfinity baseplate in the floor
+      Hooks: 6 Slot hook 2Us, one down each column
+      Grid: 7 cells wide
+    print: Case on its back, drawers upright, scoops on their backs. No supports. 3 walls on case and drawers (set in the 3MF). Not printed yet.
+    downloads:
+      - omniwall/gridfinity-drawer/2/print/gridfinity_drawer_2_all_parts.3mf
+      - omniwall/gridfinity-drawer/2/print/gridfinity_drawer_2_case_print.stl
+      - omniwall/gridfinity-drawer/2/print/gridfinity_drawer_2_2row_drawer_print.stl
+      - omniwall/gridfinity-drawer/2/print/gridfinity_drawer_2_scoop_print.stl
+      - omniwall/gridfinity-drawer/2/print/gridfinity_drawer_2_scoop_pin_print.stl
+
+  - id: gridfinity-drawer-3
+    kind: assembly
+    category: drawers
+    name: Gridfinity drawer 3 rows
+    folder: omniwall/gridfinity-drawer/3
+    front: [0, 1, 0]
+    status: design
+    summary: One 3-row drawer in a sleeve. 229 mm deep, 4 × 5 Gridfinity units in each drawer floor.
+    how: >-
+      The drawers slide straight out to a floor stop after 174.5 mm and lift out
+      past it. Sits on Slot hook 2Us in its top two rows: hold it 16.7 mm high, push it on, push it down.
+    specs:
+      Case: 177.5 × 228.6 × 75.9 mm (W × D × H)
+      Drawer: "71.4 mm tall, 9U bins with a lip, 10U without"
+      Drawer inside: 168 × 210 mm, a Gridfinity baseplate in the floor
+      Hooks: 6 Slot hook 2Us, top two rows
+      Grid: 7 cells wide
+    print: Case on its back, drawers upright, scoops on their backs. No supports. 3 walls on case and drawers (set in the 3MF). Not printed yet.
+    downloads:
+      - omniwall/gridfinity-drawer/3/print/gridfinity_drawer_3_all_parts.3mf
+      - omniwall/gridfinity-drawer/3/print/gridfinity_drawer_3_case_print.stl
+      - omniwall/gridfinity-drawer/3/print/gridfinity_drawer_3_3row_drawer_print.stl
+      - omniwall/gridfinity-drawer/3/print/gridfinity_drawer_3_scoop_print.stl
+      - omniwall/gridfinity-drawer/3/print/gridfinity_drawer_3_scoop_pin_print.stl
+
+  - id: gridfinity-drawer-1-1-1-1
+    kind: assembly
+    category: drawers
+    name: Gridfinity drawer 1+1+1+1
+    folder: omniwall/gridfinity-drawer/1-1-1-1
+    front: [0, 1, 0]
+    status: design
+    summary: Four 1-row drawers in a cabinet 4 rows tall. 229 mm deep, 4 × 5 Gridfinity units in each drawer floor.
+    how: >-
+      The drawers slide straight out to a floor stop after 174.5 mm and lift out
+      past it. Fixed 3 mm shelves between the drawers, 3 mm roof and floor. Sits on Slot hook 2Us in its top two rows and Slot hook 1Us in its bottom row.
+    specs:
+      Case: 177.5 × 228.6 × 101.3 mm (W × D × H)
+      Drawer: "21.07 mm tall each, 2U bins with a lip"
+      Drawer inside: 168 × 210 mm, a Gridfinity baseplate in the floor
+      Hooks: 6 Slot hook 2Us (top two rows) and 6 Slot hook 1Us (bottom row)
+      Grid: 7 cells wide
+    print: Case on its back, drawers upright, scoops on their backs. No supports. 3 walls on case and drawers (set in the 3MF). Not printed yet.
+    downloads:
+      - omniwall/gridfinity-drawer/1-1-1-1/print/gridfinity_drawer_1-1-1-1_all_parts.3mf
+      - omniwall/gridfinity-drawer/1-1-1-1/print/gridfinity_drawer_1-1-1-1_case_print.stl
+      - omniwall/gridfinity-drawer/1-1-1-1/print/gridfinity_drawer_1-1-1-1_1row_drawer_print.stl
+      - omniwall/gridfinity-drawer/1-1-1-1/print/gridfinity_drawer_1-1-1-1_scoop_print.stl
+      - omniwall/gridfinity-drawer/1-1-1-1/print/gridfinity_drawer_1-1-1-1_scoop_pin_print.stl
+
+  - id: gridfinity-drawer-1-1-2-2
+    kind: assembly
+    category: drawers
+    name: Gridfinity drawer 1+1+2+2
+    folder: omniwall/gridfinity-drawer/1-1-2-2
+    front: [0, 1, 0]
+    status: design
+    summary: Two 1-row drawers over two 2-row drawers in a cabinet 6 rows tall. 229 mm deep, 4 × 5 Gridfinity units in each drawer floor.
+    how: >-
+      The drawers slide straight out to a floor stop after 174.5 mm and lift out
+      past it. Fixed 3 mm shelves between the drawers, 3 mm roof and floor. Sits on Slot hook 2Us in its top two and bottom two rows.
+    specs:
+      Case: 177.5 × 228.6 × 152.1 mm (W × D × H)
+      Drawer: "21.07 and 46.47 mm tall, 2U bins with a lip, 5U with a lip or 6U without"
+      Drawer inside: 168 × 210 mm, a Gridfinity baseplate in the floor
+      Hooks: 12 Slot hook 2Us, top two and bottom two rows
+      Grid: 7 cells wide
+    print: Case on its back, drawers upright, scoops on their backs. No supports. 3 walls on case and drawers (set in the 3MF). Not printed yet.
+    downloads:
+      - omniwall/gridfinity-drawer/1-1-2-2/print/gridfinity_drawer_1-1-2-2_all_parts.3mf
+      - omniwall/gridfinity-drawer/1-1-2-2/print/gridfinity_drawer_1-1-2-2_case_print.stl
+      - omniwall/gridfinity-drawer/1-1-2-2/print/gridfinity_drawer_1-1-2-2_1row_drawer_print.stl
+      - omniwall/gridfinity-drawer/1-1-2-2/print/gridfinity_drawer_1-1-2-2_2row_drawer_print.stl
+      - omniwall/gridfinity-drawer/1-1-2-2/print/gridfinity_drawer_1-1-2-2_scoop_print.stl
+      - omniwall/gridfinity-drawer/1-1-2-2/print/gridfinity_drawer_1-1-2-2_scoop_pin_print.stl
+
   - id: tray-cove-3x1x65
     kind: assembly
     category: trays
@@ -438,6 +579,35 @@ parts:
       - omniwall/tray/ramp-8x2x120/print/tray_ramp_8x2x120_print.stl
       - omniwall/tray/ramp-8x2x120/print/tray_ramp_8x2x120_print.step
       - omniwall/tray/ramp-8x2x120/step/tray_ramp_8x2x120_assembly.step
+
+  - id: bracket-2x120
+    kind: assembly
+    category: supports
+    name: Support bracket 2 × 120
+    folder: omniwall/bracket/2x120
+    front: [0, 1, 0]
+    status: design
+    summary: Separate arms that hang under any Omniwall part, one per slot column, and hold its bottom up.
+    how: >-
+      Each arm hangs on one Slot hook 2U in the two rows right under the part.
+      It is a T-beam: a flat top the full width, and under it a thin web with a
+      honeycomb through it and a bead along the slant.
+      Its flat top lies 0.1 mm under the part's bottom, so a loaded shelf, tray,
+      bin or drawer case settles onto it. Use two near the part's ends or more
+      across: arms are 24 mm wide and can hang in neighbouring slot columns. A
+      rough sum, with nothing pull-tested: 1.6 kg resting on one arm's tip pulls
+      its hook 50 N.
+    specs:
+      Size: 24 × 120 × 50.7 mm (W × reach × H)
+      Tip: 6 mm thick
+      Hooks: 1 Slot hook 2U per arm
+      Grid: one slot column, 2 rows
+    print: Top face down, no supports. PETG, 0.2 mm layers, 4 walls; two arms on a plate each (1 h 18 min and 26.2 g an arm), hooks on plate 3 at 0.12 mm, 5 walls (all set in the 3MF).
+    downloads:
+      - omniwall/bracket/2x120/print/bracket_2x120_all_parts.3mf
+      - omniwall/bracket/2x120/print/bracket_2x120_arm_print.stl
+      - omniwall/bracket/2x120/print/bracket_2x120_arm_print.step
+      - omniwall/bracket/2x120/step/bracket_2x120_assembly.step
 
   - id: tray-dish-3x1x65
     kind: assembly

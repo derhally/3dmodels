@@ -1,0 +1,123 @@
+# Omniwall deep Gridfinity drawer (own design, 2026-12-13): a drawer about 230 mm
+# deep that does not tilt and holds Gridfinity bins on a baseplate moulded into
+# its floor (Zeid, 2026-12-13). Panel, hook and pocket values come from
+# ../panel.yaml; the scoop pull, its snap pins and the label holder come from
+# ../arc-drawer/params.yaml (scoop_pins:, handle:, label:), so the arc drawer's
+# printed scoop, pins and labels fit this drawer too. All sizes in mm.
+# Source tags: given (Zeid), spec (Gridfinity), derived, assumed (chosen; test prints check it).
+#
+# Why 7 cells: Omniwall widths step by 25.4 and Gridfinity by 42. 7 cells are
+# 177.5 outside and 4 Gridfinity units are 168.0 inside; the 4.75 left on each
+# side is one case wall (2.4), the sliding gap (0.35) and the drawer wall (2.0).
+# Other pairs: 4 cells / 2 units (8.65 per side), 9 / 5 (9.15), 12 / 7 (5.25).
+
+# This file holds the shared values. Each size is a folder (1, 2, 3, 1-1-1-1,
+# 1-1-2-2) whose params.yaml sets unit.bays and overrides anything else, section
+# by section, as in the arc drawer:  build.py <size folder>
+
+unit:
+  cells: 7                 # derived: best match for 4 Gridfinity units (see above). Other widths (Zeid, 2026-12-13: "can i also customize the width?"): 4 to 12 cells build; see gridfinity.across
+  gap: 0.3                 # as the arc drawer: width = cells x pitch - gap, so units tile
+  bays: [2]                # given (Zeid, 2026-12-13: 1+1+1+1, 1+1+2+2, 1, 2, 3): the drawers from the top down, each 1 to 3 panel rows tall. One entry is a sleeve, more a cabinet with a shelf between drawers
+  depth: null              # given (Zeid, 2026-12-14: "control the depth by # of grid finity squares or by mm"): the furthest the case may reach from the panel, mm. null = gridfinity.deep squares. A Gridfinity floor takes as many squares as fit in it and the case ends there (5 squares in 229 to 270); a flat floor makes the case exactly this deep
+  min_deep: 2              # assumed: shortest drawer inside, in Gridfinity squares (102.6 mm case): 43.5 stays in at the stop, so it still pulls out 48.5
+  max_depth: 315.0         # derived: the case prints on its back, so its depth is the print height (H2C: 325 less a margin). 7 squares are 312.6
+  max_rows: 6              # assumed: tallest case offered; the wall load sums stop there and the case is 152 x 178 on the bed
+  channels: null           # hook pocket columns: null = one at every seam between cells (6 on 7 cells), as the other Omniwall parts
+  channel_rows: [1, 2]     # case heights (rows) hung on one channel down each column, which the case slides down over from its own height above. Add 4 for two Slot hook 2Us a column in a 4-row case (Zeid's idea, 2026-12-13; a 102 mm slide over 24 ridge pairs, untested), 6 for three. Other heights get seats the hooks go into from the back
+  hook_rows: null          # rows with a hook seat, counted from the top: null = made for Slot hook 2Us (Zeid, 2026-12-13): one channel up to 2 rows; from 3 rows a seat on the top row, from 5 rows also on the last row but one (a 2U there fills the bottom two rows), at 4 rows also on the bottom row (a Slot hook 1U; Zeid, 2026-12-13: "or at least put a 1u at the bottom"). A list picks Slot/Bridge hook 1U seats by hand, 2 rows apart or more, and no 2U fits then
+  file_prefix: gridfinity_drawer
+
+hook_parts: null           # slot_hook_2u, slot_hook_1u or bridge_hook_1u: adds the hooks to the 3MF on a plate of their own (as the other builders). null = no hooks in the 3MF; the case is then checked on Slot hook 2Us (Zeid, 2026-12-13: "we should be relying on the 2u hook, not the 1u"), a 1-row sleeve on Slot hook 1Us (a 2U is 2 rows tall)
+
+gridfinity:
+  pitch: 42.0              # spec: grid
+  across: null             # units across the drawer: null = as many as fit the width with side walls of at least bay.side (7 cells: 4, with nothing spare). A number here forces that count
+  deep: 5                  # given (Zeid: "around 230 mm" deep; 2026-12-14: any number of squares): squares from back to front, 2 to 7. The case is deep x 42 + 18.575 from the panel: 102.6, 144.6, 186.6, 228.6, 270.6, 312.6. unit.depth (mm) takes its place when set
+  pocket_bottom: 36.3      # spec: baseplate pocket, flat bottom (corner radius 1.15)
+  bottom_chamfer: 0.7      # spec: 45 deg, bottom of the pocket wall
+  straight: 1.8            # spec: vertical part of the pocket wall
+  top_chamfer: 2.15        # spec: 45 deg to the full 42 opening; cut short by ridge_flat
+  corner_radius: 4.0       # spec: pocket corners at the 42 opening (each chamfer changes it by its height)
+  ridge_flat: 0.4          # assumed: ridge tops are this wide instead of a knife edge (one extrusion line); the profile is 4.45 tall instead of 4.65, and a bin's 4.75 foot still stands on the pocket floor
+  bin_clearance: 0.5       # spec: a bin is n x 42 - 0.5 wide
+  height_unit: 7.0         # spec: bin height per unit
+  lip: 4.4                 # spec: stacking lip on top of a bin
+
+bay:                       # the space a drawer slides in; the case (sleeve or cabinet) is built round it
+  side: 2.4                # assumed: thinnest case side wall (5 to 6 wall lines); no track groove in it, so it can be thinner than the arc drawer's 3.2. Widths where the Gridfinity units leave more put the spare into these walls (9 cells: 6.8, 12 cells: 2.9)
+  cut: 3.825               # derived: bay height = rows x pitch - cut in a cabinet. With 3.0 shelves it leaves a 4-drawer cabinet a 3.0 roof and floor (Zeid, 2026-12-13: "why don't we make all the sides and shelves 3mm ?"): 4 x 3.825 = 0.3 gap + 3 shelves + roof + floor. One cut for every cabinet keeps a drawer good for any bay of its height. Was 2.55 with 1.6 shelves; the tallest bins then stood 1.05 under the roof, the least that lets the drawer tilt out past its stop, so thicker shelves cost one bin size: 1 row 2U with a lip, 2 rows 5U with a lip or 6U without, 3 rows 9U with a lip or 10U without
+  shelf: 3.0               # given (Zeid, 2026-12-13: "i think they need to be 3mm thick"; was 1.6): fixed shelf between two bays. It carries the open drawer above on its front edge. What the cuts leave over goes into the roof and the floor, half each: 2.175 with 2 drawers, 2.59 with 3, 3.0 with 4, 3.41 with 5, 3.825 with 6
+  sleeve_wall: 2.0         # assumed: roof and floor of a case with one drawer (the cabinet rule would leave 1.125). Its bay is rows x pitch - 4.3, so a sleeve's drawer is 0.475 lower than a cabinet's and the two do not swap
+  back_clearance: 0.5      # as the arc drawer: closed drawer back to the back plate
+  roof_relief_height: 0.8  # assumed: the roof's underside rises this much toward its front edge...
+  roof_relief_length: 24.0 # ...over this length, so the tallest bins in the back row clear it when the front is lifted to take the drawer out. It ends 11 in front of where the open drawer's rear bears on the roof
+
+drawer:
+  side_clearance: 0.35     # assumed: per side to the case walls (arc drawer 0.3; this drawer is 3 times as long)
+  top_gap: 0.5             # as the arc drawer: drawer top below the bay roof. Its rear top edge bears on the roof when the open drawer tips
+  wall: 2.0                # as the arc drawer: side walls
+  rear_wall: 2.0           # as the arc drawer
+  front_thickness: 6.0     # as the arc drawer: takes the scoop's 2 mm recess and the pin heads
+  handle: scoop            # scoop = the arc drawer's scoop on snap pins, its back plate in a 2 mm recess in the front; u = a curved U handle on a flat front with no recess (Zeid, 2026-12-13: "can you add a differnet handle that is a curved U shape, would be nice if the drawer didn't have the inset"), settings in u_handle:
+  floor: gridfinity        # gridfinity = the baseplate moulded into the floor; flat = a plain flat floor for loose parts (Zeid, 2026-12-13: "is there a way to turn off the gridfinity base on drawers?"). The flat floor is 3.5 thick (derived: the stop groove 1.2, its 45 deg gable 1.5, floor_skin), 1.75 lower than the baseplate's ridge tops. Width, depth and stop are the same, so either drawer fits either case
+  floor_skin: 0.8          # assumed: solid floor under the baseplate pockets (4 layers)
+  wall_drop: 2.0           # derived: side walls this far below the drawer's top in front of rear_full, so they pass under the roof's front edge when the front is lifted 2 deg (needs 1.5)
+  rear_full: 6.0           # assumed: the rear wall and this much of the side walls stay full height; they bear on the roof when the open drawer tips. Kept short: lifting the front 2.5 deg raises a point 8 mm from the rear by 0.35, inside the 0.5 top gap
+  corner_radius: 4.0       # as the arc drawer (Zeid, 2026-10-17): front plate's top two corners
+  bed_chamfer: 0.6         # assumed: 45 deg on the outside bottom edges, so first-layer squish cannot rub in the bay
+
+stop:                      # floor stop: bumps on the bay floor, grooves with a tooth under the drawer. Pull to the stop; lift the front to take the drawer out
+  inside: 43.5             # assumed: drawer length still in the bay at the stop: just under one bin row (42 + rear wall 2), so rows 1 to 4 are clear of the roof
+  bump_height: 1.0         # assumed: bump on the bay floor (test print). 1.2 needed 2.4 deg of lift, which put the tallest back-row bins into the roof
+  bump_width: 2.4          # assumed: across; its rear end is a 90 deg V nose
+  bump_length: 4.0         # assumed: nose tip to the top of its front ramp
+  bump_from_front: 9.0     # assumed: nose tip behind the bay's front edge; the bump ends 4.0 behind the edge and the groove's closed end is 3.0 into the back of the 6.0 front plate, so neither shows. Further forward = less lift needed
+  groove_width: 3.0        # assumed: groove under each inner Gridfinity ridge line (the ridge above it is 4.3 wide)
+  groove_depth: 1.2        # assumed: 0.2 over the bump; its ceiling is a 45 deg gable so it prints on the bed without a bridge
+  groove_past_bump: 1.0    # assumed: groove's closed front end beyond the bump's front, drawer closed
+  lift_check: [1.8, 2.0, 2.2, 2.5]   # the lift angles (deg) build.py tries when it takes each drawer out past the bumps
+  tooth_length: 3.0        # assumed: full-depth length of each tooth behind its V notch; a 45 deg ramp behind it lets the drawer ride over the bumps going in
+
+support_arms:              # ../bracket's arms under the case (Zeid, 2026-12-14: "having the bracket as an option is good for the case to rest on regardless"): in the assembly, the 3MF and the wall load sum
+  count: 0                 # given (a setting): how many, one per slot column, both end columns first. 0 = none
+  setback: 2.0             # assumed: the arms' tips end this far behind the case's front, so they reach under the front edge an open drawer bears on and do not show
+  rows: null               # the arms' height in rows: null = ../bracket/params.yaml's (2); 3 lowers the pull on each arm's hook to 0.6
+  style: null              # honeycomb or solid: null = ../bracket/params.yaml's (honeycomb)
+
+load:                      # build.py's rough wall load sum (report.txt); nothing here changes the model
+  contents_per_unit: 0.075 # assumed: kg of contents on each Gridfinity unit of floor per panel row of drawer height (small metal parts half filling the bins): 1.5 kg per row in the 4 x 5 drawer
+  density: 1.27            # PETG, g/cm3
+  solid_share: 0.8         # assumed: printed weight over solid weight (thin walls print solid, the back plate and front plates at 15 % infill)
+  top_arm: 12.0            # assumed: in the top row, a hook holds the panel this far above that row's bottom edge; the loaded case turns on its bottom back edge, so the top hooks' arm is (rows - 1) x pitch + this
+
+fit_test:                  # the stop test: print these two first (test-prints/, git-ignored)
+  case_front: 60.0         # assumed: front part of the lowest bay, with its bumps and the roof relief
+  drawer_rear: 60.0        # assumed: rear part of that bay's drawer, with the teeth (34.5 from the rear) and the full-height rear
+
+u_handle:                  # drawer.handle: u. A bar bent into a U seen from above, its two legs' ends on the flat front, held by the arc drawer plate handle's snap pins (pin C) in the plate handle's sockets; values here go on top of ../arc-drawer/params.yaml handle:. ../arc-drawer/handle_geometry.py u_handle_part
+  # It prints on its top, lying flat: the layers run along the bar and the legs, and the sockets lie sideways as teardrops.
+  boss_x: 32.0             # assumed: leg and pin centres either side of the middle; 55 clear between the legs at the front, the handle 73 wide
+  thick: 9.0               # assumed: the bar and the legs, seen from above: the socket's 6.8 chamber + 1.1 walls (the scoop's socket tubes have 1.0)
+  boss_height: 12.7        # = handle.boss_height: its height, which the socket's teardrop needs (2.2 of wall under its point)
+  clear: 13.0              # assumed: front to the bar's inside. Zeid's finger is 8.8 thick; the 10 mm plate handle test "reached out too far" (2026-10-19), so the bar ends 22 out (scoop 11, plate handle 14.1)
+  leg: 6.0                 # assumed: each leg runs straight out this far before it turns, so the socket (5.5 deep) keeps its walls
+  corner: null             # given (Zeid picked "A. Round corners" on a card, 2026-12-13): the outside corner radius; null = as round as the legs allow (16: the corners are quarter circles and 41 of the bar is straight). A smaller value makes a squarer U
+  corner_inside_min: 2.0   # assumed: the inside corner is the outside one less `thick`, and never sharper than this
+  below_top: 4.0           # assumed: its top below the front's top, the same on every drawer, so it sits in the middle of a 1-row front (21.07 tall) and a label holder fits under it from 2 rows up
+  top_chamfer: 0.8         # assumed: 45 deg round its top, which is on the bed as printed
+  round: 1.2               # assumed: rounds its bottom edges (the upper ones as printed)
+
+sides:                     # hexagon cut-outs through the case's two side walls (Zeid, 2026-12-13: "can we make the sides a hexagon pattern?"). The drawers stay closed
+  pattern: bays            # given (Zeid picked "A. A hexagon field per bay" on a card, 2026-12-13). none = solid walls; bays = a field of hexagons beside each drawer bay, the wall solid where a shelf, the roof or the floor joins it; whole = one honeycomb over the whole side (it cuts into about half of each shelf joint)
+  hex: 7.0                 # assumed: hexagon across its flats, pattern bays. Two rows fit beside a 1-row drawer. Flats face the back and the front, so as the case prints (on its back) each hexagon's top is a 4.0 bridge
+  rib: 2.2                 # assumed: wall left between hexagons (5 wall lines), pattern bays
+  hex_whole: 10.0          # assumed: the same for pattern whole (a 5.8 bridge)
+  rib_whole: 2.4           # assumed
+  edge_depth: 6.0          # assumed: solid wall kept in front of the back plate and behind the case's front edge
+  edge_bay: 2.5            # assumed: solid wall kept above and below each field, pattern bays (so 8.0 solid across a 3.0 shelf)
+  edge_whole: 5.0          # assumed: solid wall kept under the roof and over the floor, pattern whole
+
+print:                     # Bambu Studio settings on top of the shared template (bambu/project_settings.config)
+  case: {wall_loops: 3}    # assumed: as the tool bins and the 8-cell shelf: the 2.4 side walls print as wall lines only, and it hangs loaded
+  drawer: {wall_loops: 3}  # assumed: the 2.0 walls print as wall lines only

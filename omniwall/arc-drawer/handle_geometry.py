@@ -140,8 +140,44 @@ def scoop_pins_face_cut(T, ft):
     return handle_face_cut(T, ft) + extrude(Plane.YZ * prof, T["width"] / 2 + c, both=True)
 
 
+def u_handle_plan(T):
+    """The U handle seen from above (x across, y out from the face at y = 0): a bar `thick` wide
+    that leaves the face square on two legs, turns through a round corner at each end and runs
+    straight across the front, `clear` off the face. Returns (sketch, outer corner radius)."""
+    t, S = T["thick"], 2 * T["boss_x"]
+    reach = T["clear"] + t
+    ro = min(T.get("corner") or 1e9, reach - T["leg"], (S + t) / 2 - 0.01)   # as round as the legs' straight part allows
+    ri = max(ro - t, T["corner_inside_min"])
+    front = lambda sk, y: sk.vertices().filter_by(lambda v: abs(v.Y - y) < 0.01)
+    outer = Rectangle(S + t, reach, align=(Align.CENTER, Align.MIN))
+    outer = fillet(front(outer, reach), ro)
+    inner = Pos(0, -1) * Rectangle(S - t, T["clear"] + 1, align=(Align.CENTER, Align.MIN))
+    inner = fillet(front(inner, T["clear"]), ri)
+    return outer - inner, ro
+
+
+def u_handle_part(T):
+    """A curved U pull (Zeid, 2026-12-13) on a flat face: no recess, only the two pin holes. The
+    legs' ends sit on the face and hold the plate handle's sockets, so it takes the same snap pins
+    (pin C, full-length neck). Frame as the plate handle: z = 0 is its top. It prints on its top:
+    the U lies flat, the layers run along the bar and the legs (a pull bends them in the layer),
+    and the sockets lie sideways as teardrops with upright shoulders."""
+    H = T["boss_height"]
+    plan, _ = u_handle_plan(T)
+    h = Pos(0, 0, -H) * extrude(plan, H)
+    mid = lambda e: e @ 0.5
+    shown = lambda e, z: abs(mid(e).Z - z) < 1e-4 and mid(e).Y > 0.05      # the edges round the top or the bottom, not the ones on the face
+    h = chamfer(h.edges().filter_by(lambda e: shown(e, 0)), T["top_chamfer"])       # on the bed as printed: 45 deg
+    h = fillet(h.edges().filter_by(lambda e: shown(e, -H)), T["round"])
+    flip = Rot(0, 0, 180)                            # teardrops point down in use, up as printed
+    for x in (-T["boss_x"], T["boss_x"]):
+        h = h - bore_y(flip * (tear_xz(T["socket_entry"] / 2) & Rectangle(T["hole_width"], 20)), -1, T["socket_entry_depth"] + 0.01, x, -T["socket_down"])
+        h = h - bore_y(flip * tear_xz(T["socket_chamber"] / 2), T["socket_entry_depth"], T["socket_depth"], x, -T["socket_down"])
+    return h
+
+
 def pull_part(T):
-    return scoop_pins_part(T) if T.get("kind") == "scoop_pins" else handle_part(T)
+    return {"scoop_pins": scoop_pins_part, "u_handle": u_handle_part}.get(T.get("kind"), handle_part)(T)
 
 
 def pull_face_cut(T, ft):
@@ -149,5 +185,5 @@ def pull_face_cut(T, ft):
 
 
 def pull_print_rot(T):
-    """Print orientation: the scoop on its back, the plate handle on its top."""
+    """Print orientation: the scoop on its back, the plate handle and the U handle on their tops."""
     return Rot(90, 0, 0) if T.get("kind") == "scoop_pins" else Rot(180, 0, 0)

@@ -1,0 +1,27 @@
+case: 177.50 x 228.57 x 50.50 mm, volume 263698 mm3, solids 1, valid True
+bays from the top: [2] rows; case 177.5 wide x 50.5 tall x 228.57 deep; back plate 10.075; sleeve: roof and floor 2.000; side walls 2.4
+bay floors z 2.000 (+46.50, 2 rows); hook columns [25.25, 50.65, 76.05, 101.45, 126.85, 152.25]; hook bottoms [3.3, 28.7], seat z 46.40
+measured: pocket seats at z [46.4, 46.4, 46.4, 46.4, 46.4, 46.4] (expect 46.400 x6, either side of the tooth notch)
+hooks vs case: 1.677 mm3 total over 6 Slot hook 2Us (ridges reach 0.280 past the hook flank into its 0.23 notches: a small overlap is expected)
+drawers 172.00 wide x 218.00 long, inside 168 x 210 (4 x 5 Gridfinity); travel 174.5 (80 %), 43.5 stays in; tooth 34.5 from the rear
+2-row drawer: 172.00 x 220.40 x 46.00 mm, volume 148583 mm3, solids 1, valid True
+2-row drawer: 46.00 tall in a 46.50 bay; takes bins 5U with lip (39.4) or 6U without (42), 45.70 from pocket floor to roof; a bin in a pocket overlaps the drawer 0.000 mm3
+2-row drawer with the tallest bins in its back row, level, closed to the stop: worst overlap 0.000 mm3
+2-row drawer pulled level 0.2 to 1.0 past the stop: least overlap with the bumps 1.440 mm3; tipped nose-down 0.66 deg and pulled 0.3 past: 1.993 mm3 (the stop holds while these are over 0)
+2-row drawer front lifted at the stop and pulled out (deg: worst mm3): 1.8: 0.013, 2.0: 0.000, 2.2: 0.000, 2.5: 0.000; comes out lifted 2.0 to 2.5 deg, the front edge up 7.6 to 9.5 mm
+wall load (estimate, 1.5 kg of contents per row of drawer height): pull on each of the 6 top hooks 20 N with every drawer closed, 44 N with drawer 1 open at its stop
+gridfinity_drawer_2_case_print: side wall hexagons: 216 tops are flat bridges of 4.0 mm (216 hexagons 7 across flats in the case, pattern bays)
+gridfinity_drawer_2_case_print: 177.5 x 50.5 x 228.6, faces 1574, overhangs flatter than 45 deg: 6
+    90.0 deg from vertical, area 126.04 mm2, at (-70.3, 19.5, 11.1)
+    90.0 deg from vertical, area 7.96 mm2, at (-58.8, 24.4, 11.1)
+    90.0 deg from vertical, area 7.96 mm2, at (-33.4, 24.4, 11.1)
+    90.0 deg from vertical, area 7.96 mm2, at (-8.0, 24.4, 11.1)
+    90.0 deg from vertical, area 7.96 mm2, at (17.4, 24.4, 11.1)
+    90.0 deg from vertical, area 7.96 mm2, at (42.8, 24.4, 11.1)
+gridfinity_drawer_2_2row_drawer_print: 172.0 x 220.4 x 46.0, faces 620, overhangs flatter than 45 deg: 0
+gridfinity_drawer_2_scoop_print: 50.0 x 16.5 x 13.0, faces 46, overhangs flatter than 45 deg: 0
+gridfinity_drawer_2_scoop_pin_print: 9.0 x 8.7 x 3.5, faces 20, overhangs flatter than 45 deg: 0
+gridfinity_drawer_2_stop_test_case_front_print: side wall hexagons: 60 tops are flat bridges of 4.0 mm (216 hexagons 7 across flats in the case, pattern bays)
+gridfinity_drawer_2_stop_test_case_front_print: 177.5 x 50.5 x 60.0, faces 380, overhangs flatter than 45 deg: 0
+gridfinity_drawer_2_stop_test_drawer_rear_print: 172.0 x 60.0 x 46.0, faces 226, overhangs flatter than 45 deg: 0
+gridfinity_drawer_2_all_parts.3mf: 4 plates: case (1), drawer 1 (1), scoops and pins (3), 6 Slot hook 2Us (6)

@@ -18,6 +18,7 @@ unit:
 tray:
   cells: 3                 # given: 3 cells wide (the 6-cell Ramp sets 6)
   rows: 1                  # assumed: one housing row tall (Zeid's brief: low walls, trays not bins)
+  channels: null           # pocket columns across the back: null = one at every seam (cells - 1); a number keeps both ends and works inward from the edges (Zeid, 2026-10-30; configurator)
   gap: 0.3                 # as the arc drawer: width = cells x pitch - gap, so trays tile with drawers
   depth: 65                # given (Zeid, 2026-10-27: trays to 65 like the drawers; was 60): front lines up with the 65 deep drawer housings
   wall: 2.4                # assumed: side and front walls (6 perimeters at 0.4)
@@ -69,3 +70,6 @@ dish:                      # a low cradle on the hooks, and a coved dish that li
 
 coupon:                    # pocket test print (test-prints/, git-ignored): the back wall round one pocket, printed upright like the tray
   half_width: 8.0          # assumed
+
+# hooks as parts in the 3MF (the configurator): null, or slot_hook_1u, bridge_hook_1u, slot_hook_2u: that many hooks as separate objects on a plate of their own, with ../hook/params.yaml's print settings
+hook_parts: null

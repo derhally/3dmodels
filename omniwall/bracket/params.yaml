@@ -1,0 +1,66 @@
+# Omniwall support bracket (own design, 2026-12-14). Zeid: "what if we add support
+# for brackets on the bottom sleeve or case", "is the bracket just a separate piece
+# that I can add and then add whatever drawer on top of it?", "can i use the bracket
+# for any other omniwall model, like the 120mm shelf?", "it can be two arms that can
+# be added across", "it can be multiple brackets under the item that needs support".
+#
+# So: one arm per slot column, as many as wanted. An arm hangs on one Slot hook 2U
+# in the rows right under the part it holds up, and its flat top lies under that
+# part's bottom. Every Omniwall part's bottom sits at the same height against the
+# rows (0.15 above a row line), so one arm fits under any of them: trays, the
+# shelf, bins, drawer housings, Gridfinity cases and sleeves.
+#
+# This file holds the shared defaults; each size is a folder (such as 2x120) whose
+# params.yaml overrides them section by section, key by key.
+# Build with: build.py <folder>. All sizes in mm.
+# Source tags: given (Zeid), derived, assumed (chosen for the design).
+# Coordinates: x across from the arm's left face, y out from the panel face (back
+# face at y = 0), z up from the arm's bottom edge. Nothing here is printed yet.
+
+unit:
+  file_prefix: bracket     # start of every output file name (set by each folder)
+
+arm:
+  rows: 2                  # assumed: 2 rows tall, the least a Slot hook 2U takes. 3 puts the hook 25.4 higher above the arm's bottom edge, which it turns on: 1.7 times the lever, so 0.6 of the pull on the hook
+  reach: 120.0             # given (a setting): how far the top reaches out from the panel
+  count: 2                 # given (Zeid: two arms, or more across): arms in the 3MF
+  width: 24.0              # assumed: under one cell (25.4), so arms can hang in neighbouring slot columns 1.4 apart
+  gap: 0.3                 # as every Omniwall part: the bottom edge sits gap / 2 above a row line
+  rest_gap: 0.1            # assumed: air between the arm's top and the bottom of the part above (parts stacked on the wall have 0.3). The part settles onto the arm when loaded; 0 would hold it off its own hooks if the arm prints a hair tall
+  tip: 6.0                 # assumed: how thick the arm is at its tip
+  foot: 12.0               # assumed: how far out the bottom face reaches (the pocket's floor is 6.35 out, so 5.65 of wall in front of it)
+  tip_round: 4.0           # assumed: the tip's bottom corner seen from the side
+  foot_round: 8.0          # assumed: where the slant meets the bottom face, seen from the side
+  edge_round: 2.0          # assumed: one round along each side of the underside, from the foot along the slant and up the tip's end (so the tip's corners seen from above)
+  bed_chamfer: 0.8         # assumed: 45 deg round the top face, which lies on the bed
+
+  style: honeycomb         # given (Zeid, 2026-12-14: "a cutout to reduce the amount of filament, maybe use honeycomb"): honeycomb = a T-beam with a honeycomb web (light: below); solid = the plain wedge
+  light:                   # style honeycomb. The flat top stays as a flange, the back as a block round the pocket; between them a thin web with a bead along the slant
+    web: 3.4               # assumed: the web down the middle: 8 wall lines, so it prints solid with no infill
+    flange: 3.0            # assumed: the top, the full width (15 layers on the bed)
+    flange_edge: 0.6       # assumed: 45 deg on the flange's lower outer edge
+    gusset: 2.0            # assumed: 45 deg from the web into the flange and into the back block
+    bead_width: 8.0        # assumed: the web thickens to this along the slant, which carries the push to the foot
+    bead: 3.0              # assumed: the bead's full-width height above the slant; then it flares back to the web at 45 deg (it prints flaring out)
+    bead_chamfer: 1.5      # assumed: 45 deg on the bead's two outer edges
+    block_front: 2.0       # assumed: the back block ends this far in front of the foot
+    block_chamfer: 3.0     # assumed: 45 deg on the block's two front corners, seen from above
+    hex: 7.0               # as the Gridfinity cases' side walls: hexagon across its flats. Flats face up and down, so each top is a 4.0 bridge as it prints
+    rib: 2.2               # as the cases: wall left between hexagons
+    rim: 2.0               # assumed: solid web kept round the honeycomb
+
+pocket:                    # the trays' print-tested upright pocket; overrides panel.yaml dovetail_mount.pocket
+  spine_clearance: 0.15    # as the trays
+  flank_gap: 0.1           # as the trays
+  ridge_height: 0.40       # print-tested upright (Zeid, 2026-10-21); the arm prints top down, so its pocket stands the same way
+
+load:                      # build.py's rough sum for report.txt; nothing here changes the model
+  top_arm: 12.0            # assumed, as the Gridfinity cases' sum: a hook holds the panel this far above its row's bottom edge
+  hook_pull_caution: 50.0  # assumed: my own caution line for the pull on one hook. No hook has been pull-tested
+
+print:
+  arm:                     # each arm's own Bambu Studio settings
+    wall_loops: 4          # assumed: the top skin carries the pull to the hook, the slant the push to the foot
+
+# hooks as parts in the 3MF: slot_hook_2u (one per arm, on a plate of their own with ../hook/params.yaml's print settings) or null
+hook_parts: slot_hook_2u
