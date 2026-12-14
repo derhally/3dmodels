@@ -59,9 +59,13 @@ than its hook (a solid 24 × 50 section at the wall).
 Top face down on the bed, the length along the bed's depth. Nothing overhangs
 this way up: the pocket's seat is a floor, the slant faces up, and the layers
 run along the arm, so the pull along the top stays inside the layers. PETG,
-0.2 mm layers, 4 walls (set in the 3MF). The arms are separate objects, two or
-three to a plate (they print by object, 104 mm apart); the Slot hook 2Us are on
-a plate of their own with the hooks' settings (0.12 mm layers, 5 walls).
+0.2 mm layers, 4 walls (set in the 3MF). The arms are separate objects, one to a
+plate: printing by object, Bambu Studio refuses a second part beside one taller
+than the gantry rod's 47.4 mm clearance, and an arm stands 50.7. The Slot hook
+2Us are on a plate of their own with the hooks' settings (0.12 mm layers, 5
+walls). Sliced with Bambu Studio on zd-01 (2026-12-14), one arm: 120 reach
+1 h 13 min and 37.5 g; 222 reach 1 h 33 min and 63.8 g; 150 reach at 3 rows
+1 h 47 min and 64.2 g. A Slot hook 2U is 11 min and 1.2 g.
 
 ## Files
 

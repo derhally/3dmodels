@@ -544,6 +544,8 @@ if SEGMENTED:
         log(l)
 
 # ---------------------------------------------------------------- the drawers, one of each height
+if U.get("depth") and not FLAT:                     # a limit in mm: whole squares only, so the case usually ends short of it
+    log(f"depth limit {float(U['depth']):g}: {DEEP:g} squares fit, the case is {D:.2f} deep ({float(U['depth']) - D:.1f} to spare)")
 log(f"drawers {x1 - x0:.2f} wide x {D - y_back:.2f} long, inside {GX:.0f} x {GY:.0f} ({ACROSS} x {DEEP:g} Gridfinity); "
     f"travel {TRAVEL:.1f} ({TRAVEL / (D - y_back) * 100:.0f} %), {ST['inside']} stays in; tooth {y_bump - TRAVEL - y_back:.1f} from the rear")
 DRAWERS = {}                                         # (rows, bay height): (drawer, scoop, pins)
@@ -619,7 +621,7 @@ if stacked:
 # with every drawer loaded, closed, and with the tallest drawer out at its stop.
 LD = P["load"]
 grams = lambda s_: s_.volume / 1000 * LD["density"] * LD["solid_share"]
-per_row = LD["contents_per_unit"] * ACROSS * DEEP   # kg in a drawer per row of its height
+per_row = round(LD["contents_per_unit"] * ACROSS * DEEP, 2)   # kg in a drawer per row of its height
 arm = (ROWS - 1) * pitch + LD["top_arm"]             # top hooks above the case's bottom back edge, which it turns on
 moment = grams(c) / 1000 * 9.81 * c.center().Y
 worst_n = max(placed, key=lambda t: t[1])[0]
@@ -746,8 +748,10 @@ for k in range(0, N, PER_PLATE):
                  (f"pin {n}a", Pos(xa + sw + gap + pw / 2, y, 0) * centred(pnp)),
                  (f"pin {n}b", Pos(xa + sw + 2 * gap + 1.5 * pw, y, 0) * centred(pnp))]
     plates.append((f"{PULL}s and pins" + (f" {k // PER_PLATE + 1}" if N > PER_PLATE else ""), objs))
-if N_ARMS:                                           # the support arms, separate objects, two or three to a plate
-    plates += arm_plates("support", arm_p, N_ARMS, gap, bed_w, {k: str(v) for k, v in BR.get("print", {}).get("arm", {}).items()})
+if N_ARMS:                                           # the support arms, separate objects, one to a plate (arm_plates says why)
+    CONFIG = bambu_config(TEMPLATE)
+    plates += arm_plates("support", arm_p, N_ARMS, gap, bed_w, {k: str(v) for k, v in BR.get("print", {}).get("arm", {}).items()},
+                         float(CONFIG["extruder_clearance_height_to_rod"]) if CONFIG["print_sequence"] == "by object" else None)
 if P.get("hook_parts"):                              # the hooks as parts, when params.yaml asks
     plates += [hook_plate(panel, ROOT, k, len(hook_cols) * len(tops)) for k, tops in hook_sets()]
     if N_ARMS:                                       # and a Slot hook 2U for each arm

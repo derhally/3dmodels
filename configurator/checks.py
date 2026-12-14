@@ -148,6 +148,11 @@ def evaluate(kind, report, cfg=None, ok=True, error=""):
             add("Bins", "ok", "; ".join(f"{k}-row drawer: {gf[k]['bins'][0]}U with a lip, {gf[k]['bins'][1]}U without" for k in ks if gf[k].get("bins")))
         if any(gf[k].get("flat") for k in ks):
             add("Flat floor", "ok", "; ".join(f"{k}-row drawer: {gf[k]['flat'][0]} mm deep to the top of its side walls, {gf[k]['flat'][1]} mm to the roof" for k in ks if gf[k].get("flat")))
+    for l in lines:                                  # a depth given in mm rounds down to whole Gridfinity squares
+        m = re.match(r"depth limit ([\d.]+): ([\d.]+) squares fit, the case is ([\d.]+) deep \(([\d.]+) to spare\)", l)
+        if m:
+            add("Depth", "ok", f"{m.group(2)} squares fit in {m.group(1)} mm: the case is {float(m.group(3)):.1f} mm deep, {m.group(4)} mm short of it. "
+                               "A flat floor would use it all")
     over = [float(m.group(1)) for l in lines for m in [re.match(r"drawer \d+ lifted .* under drawer \d+ .*: worst overlap ([\d.]+) mm3", l)] if m]
     if over:
         add("Clears the drawer above", "ok" if max(over) < 0.01 else "fail",

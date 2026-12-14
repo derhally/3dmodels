@@ -75,8 +75,8 @@ and at 200, 240 and 300 mm; only 5 squares is sliced.
 
 Zeid, 2026-12-14: "having the bracket as an option is good for the case to rest
 on regardless". `support_arms.count` adds that many of [`../bracket`](../bracket/)'s
-arms under the case: in the assembly, in the 3MF (separate objects, two or
-three to a plate, with a Slot hook 2U each) and in the wall load sum. Each arm
+arms under the case: in the assembly, in the 3MF (separate objects, one
+to a plate, with a Slot hook 2U each) and in the wall load sum. Each arm
 goes in a slot column in the two rows below the case, both end columns first,
 and reaches to 2 mm behind the case's front, so it also lies under the front
 edge an open drawer bears on. The report gives the pull on the hooks two ways,

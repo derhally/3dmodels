@@ -306,7 +306,7 @@ types:
       - {id: rows, label: Height, kind: int, min: 2, max: 3, default: 2, unit: rows, set: {arm: {rows: "= rows"}},
          note: "The free rows it needs right under the part. 3 rows puts the hook 25 mm higher above the arm's bottom edge, which lowers the pull on that hook to 0.6 of the 2-row arm's."}
       - {id: count, label: Arms, kind: int, min: 1, max: 8, default: 2, unit: arms, in_name: "_{count}arms", set: {arm: {count: "= count"}},
-         note: "Each arm goes in one slot column, 25.4 mm apart or more, anywhere under the part. Two near the part's ends is the least; every arm added shares the load. They are separate objects in the 3MF, two or three to a plate."}
+         note: "Each arm goes in one slot column, 25.4 mm apart or more, anywhere under the part. Two near the part's ends is the least; every arm added shares the load. They are separate objects in the 3MF, one to a plate."}
       - id: hook_parts
         label: Hooks
         kind: choice

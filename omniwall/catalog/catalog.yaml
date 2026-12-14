@@ -600,7 +600,7 @@ parts:
       Tip: 6 mm thick
       Hooks: 1 Slot hook 2U per arm
       Grid: one slot column, 2 rows
-    print: Top face down, no supports. PETG, 0.2 mm layers, 4 walls; two arms as separate objects, hooks on plate 2 at 0.12 mm, 5 walls (all set in the 3MF).
+    print: Top face down, no supports. PETG, 0.2 mm layers, 4 walls; two arms on a plate each (1 h 13 min and 37.5 g an arm), hooks on plate 3 at 0.12 mm, 5 walls (all set in the 3MF).
     downloads:
       - omniwall/bracket/2x120/print/bracket_2x120_all_parts.3mf
       - omniwall/bracket/2x120/print/bracket_2x120_arm_print.stl

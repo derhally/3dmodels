@@ -4,6 +4,7 @@ hooks vs arm: 0.000 mm3 over 1 Slot hook 2U (ridges 0.40 tall, room for 0.48 in 
 hook in the arm: z 4.60 to 50.40 of the arm's 50.70 (the finger behind the panel reaches highest)
 arm load (estimate): the hook holds the panel 37.4 mm above the arm's bottom edge; a weight resting on the tip, 120 mm out, pulls it 31 N per kg, so 50 N (my caution line) is 1.6 kg on one arm's tip or 3.2 kg spread evenly along it; under a part that tips forward on its own hooks, one arm takes up to 1.9 N m of that turning at 50 N
 bracket_2x120_arm_print: 24.0 x 120.0 x 50.7, top face on the bed, faces 53, overhangs flatter than 45 deg: 0
-plate bracket_2x120 arms: 2 objects, 152.0 x 120.0 on the 330 x 320 bed
+plate bracket_2x120 arm 1: 1 object, 24.0 x 120.0 on the 330 x 320 bed
+plate bracket_2x120 arm 2: 1 object, 24.0 x 120.0 on the 330 x 320 bed
 plate 2 Slot hook 2Us: 2 objects, 101.6 x 11.2 on the 330 x 320 bed
-bracket_2x120_all_parts.3mf: 2 arms as separate objects (104 mm apart, own settings {'wall_loops': '4'}), 2 Slot hook 2Us on a plate of their own
+bracket_2x120_all_parts.3mf: 2 arms as separate objects on 2 plates (own settings {'wall_loops': '4'}), 2 Slot hook 2Us on a plate of their own

@@ -77,7 +77,7 @@ try:
             page.wait_for_function("!document.querySelector('.cfg-busy') && !document.getElementById('build').disabled", timeout=900_000)
             r = {"config": cfg, "seconds": round(time.time() - t, 1), "title": page.text_content("#result-title"),
                  "chip": page.inner_text("#result-chip"), "before": before, "view": page.inner_text("#caption"),
-                 "checks": [li.inner_text().replace("\n", " | ") for li in page.query_selector_all("#checks li")],
+                 "checks": [f"{li.get_attribute('class')}: " + li.inner_text().replace("\n", " | ") for li in page.query_selector_all("#checks li")],
                  "files": [a.get_attribute("download") for a in page.query_selector_all("#files a")]}
             link = page.query_selector("#files li.main a")
             if link:

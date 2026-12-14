@@ -141,14 +141,15 @@ log(f"{stem}: {pb.size.X:.1f} x {pb.size.Y:.1f} x {pb.size.Z:.1f}, top face on t
 for b in sorted(bad, key=lambda t: -t[1])[:10]:
     log(f"    {b[0]:.1f} deg from vertical, area {b[1]} mm2, at ({b[2].X:.1f}, {b[2].Y:.1f}, {b[2].Z:.1f})")
 
-# One Bambu Studio project: every arm a separate object, side by side with their
-# length along the bed's depth, far enough apart to print by object
-# (bambu_object_gap); as many to a plate as its width takes, the rest on further plates.
+# One Bambu Studio project: every arm a separate object, its length along the
+# bed's depth, one arm to a plate (arm_plates says why).
 gap = bambu_object_gap(TEMPLATE)
-bed_w, bed_d = bambu_bed(bambu_config(TEMPLATE))
+CONFIG = bambu_config(TEMPLATE)
+bed_w, bed_d = bambu_bed(CONFIG)
+rod = float(CONFIG["extruder_clearance_height_to_rod"]) if CONFIG["print_sequence"] == "by object" else None
 own = {k: str(v) for k, v in P.get("print", {}).get("arm", {}).items()}
 n = int(A["count"])
-plates = arm_plates(NAME, p, n, gap, bed_w, own)
+plates = arm_plates(NAME, p, n, gap, bed_w, own, rod)
 if P.get("hook_parts"):
     plates.append(hook_plate(panel, ROOT, HOOK, n))
 for pname, pobjs in plates:      # Bambu Studio silently drops objects off the plate when slicing
@@ -157,7 +158,7 @@ for pname, pobjs in plates:      # Bambu Studio silently drops objects off the p
     assert span[0] <= bed_w - 10 and span[1] <= bed_d - 10, f"{pname}: {span[0]:.1f} x {span[1]:.1f} doesn't fit the {bed_w:g} x {bed_d:g} bed"
     log(f"plate {pname}: {len(pobjs)} object{'s' * (len(pobjs) > 1)}, {span[0]:.1f} x {span[1]:.1f} on the {bed_w:g} x {bed_d:g} bed")
 write_bambu_project(plates, HERE / "print" / f"{NAME}_all_parts.3mf", template=TEMPLATE)
-log(f"{NAME}_all_parts.3mf: {n} arm{'s' * (n > 1)} as separate objects ({gap:g} mm apart, own settings {own})"
+log(f"{NAME}_all_parts.3mf: {n} arm{'s' * (n > 1)} as separate objects on {len(plates) - bool(P.get('hook_parts'))} plate{'s' * (len(plates) - bool(P.get('hook_parts')) > 1)} (own settings {own})"
     + (f", {n} {HOOK_NAMES[HOOK]}{'s' * (n > 1)} on a plate of their own" if P.get("hook_parts") else ""))
 (HERE / "report.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
 result = Compound(children=[arm, hk])

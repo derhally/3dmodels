@@ -96,20 +96,23 @@ def arm_lever(panel, A, top_arm):
     return (int(A["rows"]) - 1) * panel["pitch"] + top_arm
 
 
-def arm_plates(name, p, n, gap, bed_w, own):
+def arm_plates(name, p, n, gap, bed_w, own, rod=None):
     """Plates for write_bambu_project: `n` copies of the print-orientation arm `p`
-    as separate objects, side by side with their length along the bed's depth and
-    `gap` apart (bambu_object_gap: they print by object), as many to a plate as
-    its width takes and spread evenly over the plates."""
-    w = p.bounding_box().size.X
-    per = max(1, int((bed_w - 10 + gap) // (w + gap)))
+    as separate objects. Printing by object, Bambu Studio refuses two parts on a
+    plate when one is taller than the gantry rod's clearance (`rod`: the
+    template's extruder_clearance_height_to_rod, 47.4 on the H2C; a 2-row arm
+    stands 50.7), however far apart they are (sliced on zd-01, 2026-12-14). So
+    such arms go one to a plate, as the arc drawers' parts do. Shorter ones (or
+    rod None) go side by side, `gap` apart, as many as the plate's width takes."""
+    w, h = p.bounding_box().size.X, p.bounding_box().size.Z
+    per = 1 if rod is not None and h > rod else max(1, int((bed_w - 10 + gap) // (w + gap)))
     n_plates = -(-n // per)
     plates, i = [], 0
     for k in range(n_plates):
         m = -(-(n - i) // (n_plates - k))
         row = m * w + (m - 1) * gap
         objs = [(f"arm {i + j + 1}", Pos(-row / 2 + w / 2 + j * (w + gap), 0, 0) * p, own) for j in range(m)]   # noqa: F405
-        plates.append((f"{name} arms" + (f" {k + 1}" if n_plates > 1 else ""), objs))
+        plates.append((f"{name} arm{'s' * (per > 1)}" + (f" {k + 1}" if n_plates > 1 else ""), objs))
         i += m
     return plates
 
